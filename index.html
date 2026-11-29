@@ -1918,6 +1918,7 @@
           <div id="friendsStatus" class="friends-status" aria-live="polite">Do‘stlar xizmatiga ulanish uchun qidiruvni boshlang.</div>
           <div id="friendSearchResults"></div>
           <div class="friends-section"><h3>Kelgan so‘rovlar</h3><div id="friendRequestsList" class="friend-list"><div class="friend-empty">Hozircha so‘rov yo‘q.</div></div></div>
+          <div class="friends-section"><h3>Yuborilgan so‘rovlar</h3><div id="friendSentRequestsList" class="friend-list"><div class="friend-empty">Yuborilgan so‘rov yo‘q.</div></div></div>
           <div class="friends-section"><h3>O‘yin takliflari</h3><div id="friendInvitesList" class="friend-list"><div class="friend-empty">Taklif yo‘q.</div></div></div>
           <div class="friends-section"><h3>Do‘stlar ro‘yxati</h3><div id="friendList" class="friend-list"><div class="friend-empty">Hozircha do‘stlar yo‘q.</div></div></div>
         </section>
@@ -3334,6 +3335,14 @@
         await net.remove("sentRequests/" + fromId + "/" + id);
       } catch (e) { $("friendsStatus").textContent = netErr(e); }
     }
+    async function cancelFriendRequest(targetId) {
+      try {
+        const net = await ensureFriendsConnection(), id = String(profile.playerId);
+        await net.remove("friendRequests/" + targetId + "/" + id);
+        await net.remove("sentRequests/" + id + "/" + targetId);
+        $("friendsStatus").textContent = "Do‘stlik so‘rovi bekor qilindi.";
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
     async function removeFriend(friendId) {
       if (!confirm("Bu o‘yinchini do‘stlar ro‘yxatidan o‘chirasizmi?")) return;
       try {
@@ -3371,12 +3380,17 @@
       box.querySelectorAll("[data-lobby-invite]").forEach(b => b.addEventListener("click", () => sendRoomInvite(b.dataset.lobbyInvite)));
     }
     function renderFriendsLists() {
-      const req = $("friendRequestsList"), list = $("friendList"), invites = $("friendInvitesList");
+      const req = $("friendRequestsList"), sent = $("friendSentRequestsList"), list = $("friendList"), invites = $("friendInvitesList");
       if (!req || !list || !invites) return;
       const requestIds = Object.keys(friendRequestsCache || {});
       req.innerHTML = requestIds.length ? requestIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-request-accept="' + esc(id) + '">Qabul</button><button class="friend-action" data-request-reject="' + esc(id) + '">Rad</button>')).join("") : '<div class="friend-empty">Hozircha so‘rov yo‘q.</div>';
       req.querySelectorAll("[data-request-accept]").forEach(b => b.addEventListener("click", () => acceptFriendRequest(b.dataset.requestAccept)));
       req.querySelectorAll("[data-request-reject]").forEach(b => b.addEventListener("click", () => rejectFriendRequest(b.dataset.requestReject)));
+      if (sent) {
+        const sentIds = Object.keys(sentRequestsCache || {});
+        sent.innerHTML = sentIds.length ? sentIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-request-cancel="' + esc(id) + '">Bekor qilish</button>')).join("") : '<div class="friend-empty">Yuborilgan so‘rov yo‘q.</div>';
+        sent.querySelectorAll("[data-request-cancel]").forEach(b => b.addEventListener("click", () => cancelFriendRequest(b.dataset.requestCancel)));
+      }
       const friendIds = Object.keys(friendsCache || {}).filter(id => !friendsCache[id].blocked);
       list.innerHTML = friendIds.length ? friendIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-invite-friend="' + esc(id) + '">Taklif</button><button class="friend-action" data-remove-friend="' + esc(id) + '">O‘chirish</button>')).join("") : '<div class="friend-empty">Hozircha do‘stlar yo‘q.</div>';
       list.querySelectorAll("[data-invite-friend]").forEach(b => b.addEventListener("click", () => sendRoomInvite(b.dataset.inviteFriend)));
