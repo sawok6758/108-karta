@@ -5256,7 +5256,7 @@
         const rightX = Math.min(stageRect.width - halfW - 6, centerRect.right - stageRect.left + halfW + 9);
         const compact = stageRect.width < 460;
         const topSlots = count <= 2 ? [50] : count === 3 ? [32, 68] : count === 4 && compact ? [18, 50, 82] : count <= 5 ? [30, 70] : [18, 50, 82];
-        const lowerSlots = compact ? [25, 75] : [];
+        const lowerSlots = compact ? [18, 82] : [];
         let x = stageRect.width / 2;
         let y = stageRect.height / 2;
         if (i === 0) {
