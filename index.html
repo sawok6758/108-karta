@@ -1062,26 +1062,33 @@
     .rules-detailed { font-size:12.5px; line-height:1.62; }
     .rules-detailed li { padding:0 0 7px 2px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,.08); }
     .rules-detailed li b { color:#f5d98d; }
-    .friends-id-card { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:12px 0;border:1px solid rgba(232,194,106,.38);border-radius:13px;background:rgba(0,0,0,.22); }
-    .friends-id-card small { display:block;color:#cbd5e1;font-size:10px;letter-spacing:.8px;font-weight:800; }
-    .friends-id-card strong { display:block;margin-top:4px;color:#f7d97a;font:800 21px/1.2 ui-monospace,monospace;letter-spacing:2px; }
-    .friends-id-card button,.friends-search-row button,.friend-action { border:1px solid rgba(232,194,106,.45);border-radius:10px;padding:9px 11px;background:rgba(232,194,106,.13);color:#fdf3d0;font-weight:750;font-size:11px; }
-    .friends-search-row { display:flex;gap:7px;margin:8px 0; }
-    .friends-search-row input { flex:1;min-width:0;padding:11px;border:1px solid rgba(232,194,106,.35);border-radius:11px;background:rgba(0,0,0,.25);color:#fff;font-size:14px; }
-    .friends-section { margin-top:14px; }
-    .friends-section h3 { margin:0 0 7px;color:#e8c26a;font-size:12px;letter-spacing:.7px;text-transform:uppercase; }
-    .friends-status { min-height:18px;color:#cbd5e1;font-size:11px;margin:7px 0; }
-    .friend-card { display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.2); }
+    .friends-id-card { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;margin:9px 0;border:1px solid rgba(232,194,106,.32);border-radius:12px;background:linear-gradient(110deg,rgba(232,194,106,.10),rgba(0,0,0,.20)); }
+    .friends-id-card small { display:block;color:#cbd5e1;font-size:9px;letter-spacing:.65px;font-weight:800; }
+    .friends-id-card strong { display:block;margin-top:3px;color:#f7d97a;font:800 19px/1.2 ui-monospace,monospace;letter-spacing:1.7px; }
+    .friends-id-card button,.friends-search-row button,.friend-action { border:1px solid rgba(232,194,106,.38);border-radius:9px;padding:7px 10px;background:rgba(232,194,106,.12);color:#fdf3d0;font-weight:750;font-size:10px;white-space:nowrap; }
+    .friends-search-row { display:flex;gap:6px;margin:7px 0; }
+    .friends-search-row input { flex:1;min-width:0;padding:9px 10px;border:1px solid rgba(232,194,106,.30);border-radius:10px;background:rgba(0,0,0,.25);color:#fff;font-size:13px; }
+    .friends-section { margin-top:9px;padding:9px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(0,0,0,.13); }
+    .friends-section h3 { margin:0 0 7px;color:#e8c26a;font-size:11px;letter-spacing:.55px;text-transform:uppercase; }
+    .friends-section.friends-collapsible { padding:0;overflow:hidden; }
+    .friends-section summary { display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:11px 12px;color:#f2d88f;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase; }
+    .friends-section summary::-webkit-details-marker { display:none; }
+    .friends-section summary::after { content:"＋";color:#e8c26a;font-size:15px;line-height:1; }
+    .friends-section[open] summary::after { content:"−"; }
+    .friends-section .friend-list { padding:0 8px 8px; }
+    .friends-section-primary { border-color:rgba(232,194,106,.28);background:linear-gradient(145deg,rgba(232,194,106,.08),rgba(0,0,0,.18)); }
+    .friends-status { min-height:15px;color:#cbd5e1;font-size:10px;margin:6px 0; }
+    .friend-card { display:flex;align-items:center;gap:7px;padding:7px;margin:5px 0;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(0,0,0,.19); }
     .friend-card-main { flex:1;min-width:0; }
-    .friend-card-main b { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
-    .friend-card-main small { display:block;color:#aeb8c4;font:10px ui-monospace,monospace;margin-top:3px; }
+    .friend-card-main b { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px; }
+    .friend-card-main small { display:block;color:#aeb8c4;font:9px ui-monospace,monospace;margin-top:2px; }
     .friend-online { color:#4ade80!important; }
-    .friend-actions { display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end; }
-    .friend-action { padding:7px 8px;font-size:10px; }
-    .friend-empty { padding:12px;text-align:center;color:#9ca3af;border:1px dashed rgba(255,255,255,.14);border-radius:11px;font-size:11px; }
+    .friend-actions { display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end; }
+    .friend-action { padding:6px 8px;font-size:9px; }
+    .friend-empty { padding:10px;text-align:center;color:#9ca3af;border:1px dashed rgba(255,255,255,.13);border-radius:10px;font-size:10px; }
     .friend-badge { display:inline-flex;min-width:17px;height:17px;align-items:center;justify-content:center;margin-left:4px;padding:0 4px;border-radius:99px;background:#b45309;color:#fff;font-size:9px; }
     .friend-badge[hidden] { display:none; }
-    @media (max-width:380px) { .friend-card { gap:6px;padding:7px; } .friend-actions { gap:3px; } .friend-action { padding:6px;font-size:9px; } }
+    @media (max-width:380px) { .friend-card { gap:5px;padding:6px; } .friend-actions { gap:3px; } .friend-action { padding:5px 6px;font-size:9px; } .friends-section summary { padding:10px; } }
     @media (max-height:700px) { .game-settings-box { max-height:90vh; } .rules-detailed { font-size:11.5px; line-height:1.5; } }
 
     /* ===== PROFIL + EMOJI ===== */
@@ -1918,10 +1925,10 @@
           <div class="friends-search-row"><input id="friendSearchInput" type="text" maxlength="30" autocomplete="off" placeholder="9 xonali ID yoki ism"><button type="button" id="friendSearchBtn">QIDIRISH</button></div>
           <div id="friendsStatus" class="friends-status" aria-live="polite">Do‘stlar xizmatiga ulanish uchun qidiruvni boshlang.</div>
           <div id="friendSearchResults"></div>
-          <div class="friends-section"><h3>Kelgan so‘rovlar</h3><div id="friendRequestsList" class="friend-list"><div class="friend-empty">Hozircha so‘rov yo‘q.</div></div></div>
-          <div class="friends-section"><h3>Yuborilgan so‘rovlar</h3><div id="friendSentRequestsList" class="friend-list"><div class="friend-empty">Yuborilgan so‘rov yo‘q.</div></div></div>
-          <div class="friends-section"><h3>O‘yin takliflari</h3><div id="friendInvitesList" class="friend-list"><div class="friend-empty">Taklif yo‘q.</div></div></div>
-          <div class="friends-section"><h3>Do‘stlar ro‘yxati</h3><div id="friendList" class="friend-list"><div class="friend-empty">Hozircha do‘stlar yo‘q.</div></div></div>
+          <div class="friends-section friends-section-primary"><h3>👥 Do‘stlar ro‘yxati</h3><div id="friendList" class="friend-list"><div class="friend-empty">Hozircha do‘stlar yo‘q.</div></div></div>
+          <details class="friends-section friends-collapsible"><summary>📩 Kelgan so‘rovlar</summary><div id="friendRequestsList" class="friend-list"><div class="friend-empty">Hozircha so‘rov yo‘q.</div></div></details>
+          <details class="friends-section friends-collapsible"><summary>📤 Yuborilgan so‘rovlar</summary><div id="friendSentRequestsList" class="friend-list"><div class="friend-empty">Yuborilgan so‘rovlar yo‘q.</div></div></details>
+          <details class="friends-section friends-collapsible"><summary>🎮 O‘yin takliflari</summary><div id="friendInvitesList" class="friend-list"><div class="friend-empty">Taklif yo‘q.</div></div></details>
         </section>
 
         <section class="menu-pane" id="pane-table">
