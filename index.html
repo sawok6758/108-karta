@@ -4131,7 +4131,7 @@
     }
 
     function runGuestOptimisticAction(type, payload, runLocal, isValid) {
-      if (!Online.guest() || Online.idx !== 0) return false;
+      if (!Online.guest()) return false;
       if (Online.pendingAction) return true;
       if (!isValid()) return true;
       let snapshot;
