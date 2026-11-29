@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="67v">
+<html lang="uz" data-version="73v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 67v</title>
+  <title>108 Karta — 73v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1103,7 +1103,7 @@
     #profileName:focus { border-color:#f5c84c; }
     .emoji-btn { padding:0 12px; font-size:18px; }
     .player-zone { position:relative; }
-    .emoji-panel { position:absolute; right:8px; bottom:calc(100% - 4px); display:none; grid-template-columns:repeat(4,1fr); gap:6px; max-height:260px; overflow-y:auto; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:40; }
+    .emoji-panel { position:absolute; right:8px; bottom:calc(100% - 4px); display:none; grid-template-columns:repeat(5,1fr); gap:6px; max-height:min(310px,42vh); overflow-y:auto; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:40; }
     .emoji-panel.open { display:grid; }
     .emoji-item { font-size:26px; width:46px; height:46px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; line-height:1; }
     .emoji-item:active { transform:scale(.9); }
@@ -2141,26 +2141,30 @@
 
         <section class="menu-pane" id="pane-updates">
           <div class="pane-title">🆕 Yangilanishlar tarixi</div>
-          <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>O‘yin doimiy rivojlanishda</h3><p>Yangi imkoniyatlar va muhim tuzatishlar shu sahifada qayd etiladi.</p></div></div>
+          <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>60v</b></div><span class="release-date">2026-yil 28-noyabr</span></div>
-              <ul><li>Menyu bo‘limlarining mustaqil aylantirilishi yaxshilandi.</li><li>Loyiha, muallif va yangilanishlar sahifalarining dizayni qayta ishlanmoqda.</li><li>Matnlar oralig‘i va mobil ekranlarga moslashuv yaxshilandi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>73v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
+              <ul><li>O‘yin reaksiyalari yangilanib, 30 ta eng kerakli emoji qo‘shildi.</li><li>G‘alaba tovushi quvonchli, ko‘p qatlamli yangi kuyga almashtirildi.</li><li>Yangilanishlar tarixi 61v–73v oralig‘idagi muhim o‘zgarishlar bilan to‘ldirildi.</li></ul>
             </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>59v</b></div><span class="release-date">2026-yil 28-noyabr</span></div>
-              <ul><li>Loyiha haqida, muallif haqida va yangilanishlar tarixi bo‘limlari qo‘shildi.</li><li>Muallif profili, surat va aloqa havolalari joylashtirildi.</li><li>Sayt uchun yangi versiyani tekshirish va yangilash xabari mexanizmi qo‘shildi.</li></ul>
-            </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>58v</b></div><span class="release-date">2026-yil 27-noyabr</span></div>
-              <ul><li>iOS qurilmalarida qulayroq boshqaruv uchun bosib karta tanlash rejimi standart holatga moslashtirildi.</li><li>Firebase Realtime Database manzili loyihaga biriktirildi.</li></ul>
-            </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>57v</b></div><span class="release-date">2026-yil 27-noyabr</span></div>
-              <ul><li>Uch va undan ortiq o‘yinchili onlayn o‘yinlarda navbat uchun 60 soniyalik taymer qo‘shildi.</li><li>Vaqt tugashi bo‘yicha ogohlantirish va takroriy kechikishda o‘yinchini chiqarish qoidasi yaxshilandi.</li></ul>
-            </article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>72v</b></div></div><ul><li>Karta tashlash, kolodadan karta olish, navbat va natija uchun tovush effektlari alohida qayta ishlanib, yumshatildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>71v</b></div></div><ul><li>O‘yin tovushlarini yoqimliroq va yumshoqroq qilish bo‘yicha audio effektlar yangilandi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>70v</b></div></div><ul><li>Asosiy menyu Dark Gaming Pro uslubida qayta bezatildi.</li><li>Tugmalarga yengil bosilish animatsiyasi va mayin bosish tovushi qo‘shildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>69v</b></div></div><ul><li>Do‘stlar paneli, do‘stlar ro‘yxati va bo‘limlarni yig‘ib-ochish ko‘rinishi yaxshilandi.</li><li>Panel boshqaruvlari ixchamlashtirildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>68v</b></div></div><ul><li>Firebase Web App loyihaga ulandi.</li><li>Do‘stlar tizimi uchun anonim autentifikatsiya qo‘shildi va profil sinxronlashida foydalanuvchi UID saqlanishi ta’minlandi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>67v</b></div></div><ul><li>Chiquvchi do‘stlik so‘rovlari ro‘yxati va yuborilgan so‘rovni bekor qilish imkoniyati qo‘shildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>66v</b></div></div><ul><li>Har bir foydalanuvchi uchun avtomatik raqamli ID va do‘stlar tizimi yaratildi.</li><li>Do‘st takliflari, ID tekshiruvi va IDni saqlash jarayoni yaxshilandi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>65v</b></div></div><ul><li>O‘yinchilar panellari markaziy stol ustini yopib qo‘ymasligi uchun joylashuv qayta sozlandi.</li><li>Tor ekranlarda o‘yinchi qatorlari ixchamlashtirildi va stol maydoni moslashtirildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>64v</b></div></div><ul><li>2–6 o‘yinchi uchun joylashuv turli ekran o‘lchamlariga moslashtirildi.</li><li>Barcha o‘yinchi joylari stol chegarasida qolishi ta’minlandi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>63v</b></div></div><ul><li>Onlayn xonaga mehmon bo‘lib kirgan o‘yinchilarning harakatlarini bajarishdagi xatolar tuzatildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>62v</b></div></div><ul><li>Jarima kartalari mavjudligi haqidagi ichki ma’lumotlar umumiy o‘yin xabarlarida oshkor bo‘lmasligi uchun tuzatish kiritildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>61v</b></div></div><ul><li>Onlayn harakatlarda tezkor ko‘rinadigan optimistik interfeys yangilanishlari qo‘shildi.</li><li>Mobil ekran, yashirin koloda va faqat xona egasi bajarishi kerak bo‘lgan qoidalar bilan bog‘liq holatlar mustahkamlandi.</li><li>Mehmonlar uchun navbatni o‘tkazish va istak tanlash jarayonlari yaxshilandi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>60v</b></div><span class="release-date">2026-yil 28-noyabr</span></div><ul><li>Menyu bo‘limlarining mustaqil aylantirilishi yaxshilandi.</li><li>Loyiha, muallif va yangilanishlar sahifalarining dizayni qayta ishlanib, mobil ekranlarga moslashtirildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>59v</b></div><span class="release-date">2026-yil 28-noyabr</span></div><ul><li>Loyiha haqida, muallif haqida va yangilanishlar tarixi bo‘limlari qo‘shildi.</li><li>Muallif profili, surat va aloqa havolalari joylashtirildi.</li><li>Yangi versiyani tekshirish va yangilanish xabari mexanizmi qo‘shildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>58v</b></div><span class="release-date">2026-yil 27-noyabr</span></div><ul><li>iOS qurilmalarida qulay boshqaruv uchun bosib karta tanlash rejimi standart holatga moslashtirildi.</li><li>Firebase Realtime Database manzili loyihaga biriktirildi.</li></ul></article>
+            <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>57v</b></div><span class="release-date">2026-yil 27-noyabr</span></div><ul><li>Uch va undan ortiq o‘yinchili onlayn o‘yinlarda navbat uchun 60 soniyalik taymer qo‘shildi.</li><li>Takroriy kechikishda ogohlantirish va o‘yinchini chiqarish qoidasi yaxshilandi.</li></ul></article>
           </div>
-          <div class="future-note"><span>✦</span><div><b>Keyingi rejalar</b><p>O‘yin qulayligini oshirish, mobil qurilmalardagi ishlashni takomillashtirish, foydalanuvchi takliflarini ko‘rib chiqish va yangi imkoniyatlar qo‘shish. Bu rejalar hali bajarilgan yangilanishlar emas.</p></div></div>
+          <div class="future-note"><span>✦</span><div><b>Keyingi yangilanishlar</b><p>73v dan keyin chiqariladigan har bir yangi versiyaning bajarilgan ishlari shu ro‘yxatning eng yuqori qismiga qo‘shib boriladi. Bu yerda faqat amalga oshirilgan o‘zgarishlar qayd etiladi.</p></div></div>
         </section>
 
         <section class="menu-pane" id="pane-settings">
@@ -2719,7 +2723,7 @@
 
     /* ===== PROFIL + EMOJI ===== */
     // O‘yin ichidagi stikerlar
-    const EMOJI_LIST = ["😁", "😍", "😎", "👌", "🤝", "😂", "🤣", "🙂", "🤔", "🤫", "🥱", "😴", "😈", "👏", "🖕", "✊", "🫷", "🤌", "🫵", "🫂", "🧏‍♂️", "🙆‍♂️", "🗿"];
+    const EMOJI_LIST = ["😀", "😁", "😂", "🤣", "😅", "😊", "😉", "😍", "😎", "🥳", "🤔", "😮", "😱", "🤯", "😴", "😭", "😤", "😡", "🥺", "🙏", "👏", "🙌", "👍", "👎", "🤝", "💪", "🔥", "❤️", "💀", "✨"];
     const PROFILE_KEY = "karta108_profile_v1";
     const profile = { name: "", avatar: null };
     try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}")); } catch (e) {}
@@ -2910,7 +2914,13 @@
         softTone(196, 0.19, 0.075, 0);
       },
       win() {
-        [523, 659, 784, 1047].forEach((f, i) => softTone(f, 0.24, 0.085, i * 0.12));
+        /* 73v: quvonchli major akkordlari, yumshoq qatlam va qisqa yakuniy jiringlash. */
+        [[523,0],[659,0.105],[784,0.21],[1047,0.34],[1318,0.49]].forEach(([f, delay], i) => {
+          softTone(f, i === 4 ? 0.42 : 0.34, i === 4 ? 0.038 : 0.052, delay, "sine");
+        });
+        [[659,0.21],[784,0.34],[1047,0.49]].forEach(([f, delay]) => {
+          softTone(f * 0.5, 0.38, 0.022, delay, "sine");
+        });
       },
       lose() {
         softTone(392, 0.18, 0.055, 0);
