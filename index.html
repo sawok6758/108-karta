@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="74v">
+<html lang="uz" data-version="75v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 74v</title>
+  <title>108 Karta — 75v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1987,6 +1987,30 @@
       .table-stage { min-height:210px !important; }
       .table-stage > .table-center { inset:22% 24% !important; }
     }
+
+    /* 75v: navbat va yurish imkoniyati uchun miltillash/yorqin puls effektlari olib tashlandi */
+    .bot-box.ring-seat,
+    .bot-box.ring-seat.active-turn {
+      animation: none !important;
+      transition: none !important;
+      transform: translate(-50%, -50%) !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,.28) !important;
+    }
+    .bot-box.ring-seat.active-turn {
+      border: 2px solid var(--theme-accent, #e8c26a) !important;
+      box-shadow: none !important;
+    }
+    .deck-card.can-draw {
+      animation: none !important;
+      transform: none !important;
+      box-shadow: none !important;
+      border-color: var(--gold) !important;
+    }
+    .hand-fan-stage .playing-card.playable {
+      box-shadow: 0 5px 12px rgba(0,0,0,.28) !important;
+      border: 1.5px solid var(--gold) !important;
+    }
+    .hand-fan-stage .playing-card.not-playable { filter: none !important; }
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2155,6 +2179,10 @@
           <div class="pane-title">🆕 Yangilanishlar tarixi</div>
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
+            <article class="release-item release-current">
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>75v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
+              <ul><li>Navbatdagi o‘yinchi panelining pulsatsiyali miltillashi olib tashlandi.</li><li>Karta olish kolodasining takroriy kattalashib-kichrayishi va kuchli yaltirashi olib tashlandi.</li><li>Yurish mumkin bo‘lgan kartalardagi kuchli nur effekti va navbat kelganda kartalarning sakrab ko‘tarilishi olib tashlandi.</li><li>Navbat oddiy, doimiy chegara bilan ko‘rsatiladi; karta tanlash va o‘ynash boshqaruvlari saqlanadi.</li></ul>
+            </article>
             <article class="release-item release-current">
               <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>74v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Onlayn o‘yinda barcha o‘yinchilarga holat yangilanishlari bitta Firebase so‘rovida yuboriladi.</li><li>Yuborishlar navbat bilan bajarilib, eski o‘yin holati yangiroq holatni bosib ketishining oldi olindi.</li><li>O‘yinchilar stol atrofida aylana shaklida, soat strelkasi bo‘yicha joylashtirildi.</li><li>O‘rindiqlarni chizishda takroriy ekran o‘lchashlari kamaytirildi.</li></ul>
@@ -5876,7 +5904,7 @@
             arcDrop = Math.pow(norm, 2) * arcExtra;
           }
           const peek = card.id === handPeekId;
-          const lift = (isHumanTurn && playable ? -11 : 0) + (peek ? -18 : 0);
+          const lift = peek ? -18 : 0;
 
           cardEl.style.bottom = "auto";
           cardEl.style.top = `${TOP_PAD + row * ROW_GAP}px`;
