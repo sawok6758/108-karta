@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="64v">
+<html lang="uz" data-version="65v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1817,7 +1817,15 @@
       .release-date { font-size:9px; }
     }
 
-  </style>
+      /* 65v: keep player rows separate from the center table on phones. */
+    @media (max-width:600px) {
+      .table-stage { min-height:270px; }
+      .table-stage > .table-center { min-height:0; }
+    }
+    @media (max-height:700px) {
+      .table-stage { min-height:250px; }
+    }
+</style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
@@ -5250,10 +5258,16 @@
         const centerRect = centerEl ? centerEl.getBoundingClientRect() : stageRect;
         const halfW = box.offsetWidth / 2;
         const halfH = box.offsetHeight / 2;
-        const topY = Math.max(halfH + 6, centerRect.top - stageRect.top - halfH - 9);
-        const bottomY = Math.min(stageRect.height - halfH - 6, centerRect.bottom - stageRect.top + halfH + 9);
-        const leftX = Math.max(halfW + 6, centerRect.left - stageRect.left - halfW - 9);
-        const rightX = Math.min(stageRect.width - halfW - 6, centerRect.right - stageRect.left + halfW + 9);
+        // Seat rows use the stage edges; the table is resized into the free middle lane.
+        const topY = halfH + 6;
+        const bottomY = stageRect.height - halfH - 6;
+        const leftX = halfW + 6;
+        const rightX = stageRect.width - halfW - 6;
+        if (centerEl) {
+          const rowGap = Math.ceil(Math.max(...Array.from(botsRow.children).map(seat => seat.offsetHeight || 0)) + 18);
+          centerEl.style.top = rowGap + "px";
+          centerEl.style.bottom = rowGap + "px";
+        }
         const compact = stageRect.width < 460;
         const topSlots = count <= 2 ? [50] : count === 3 ? [32, 68] : count === 4 && compact ? [18, 50, 82] : count <= 5 ? [30, 70] : [18, 50, 82];
         const lowerSlots = compact ? [18, 82] : [];
