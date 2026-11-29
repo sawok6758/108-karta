@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="79v">
+<html lang="uz" data-version="80v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 79v</title>
+  <title>108 Karta — 80v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2062,7 +2062,51 @@
 
 
 
-  </style>
+  
+    /* 80v: restore the original full-size central cards and balanced circular seats */
+    .table-stage {
+      flex:0 0 clamp(300px,40vh,340px) !important;
+      min-height:clamp(300px,40vh,340px) !important;
+      width:100%; min-width:0; overflow:visible;
+    }
+    .table-stage > .table-center {
+      inset:24% 23% !important;
+      top:24% !important; bottom:24% !important;
+      min-width:0; min-height:0;
+      transform:none !important;
+      transform-origin:center center;
+      z-index:1;
+    }
+    .table-stage > .table-center::before { inset:-8px -8px !important; }
+    .table-stage .piles-zone { gap:12px !important; }
+    .bot-box.ring-seat {
+      width:clamp(88px,25vw,104px) !important;
+      max-width:104px !important;
+      min-width:0; padding:5px 5px !important;
+      box-sizing:border-box; z-index:5;
+    }
+    .bot-box.ring-seat.active-turn { z-index:6; }
+    .bot-box.ring-seat .bot-name { font-size:10px !important; gap:2px !important; line-height:1.2; }
+    .bot-box.ring-seat .bot-name .seat-nm { max-width:44px !important; }
+    .bot-box.ring-seat .bot-score { font-size:10px !important; white-space:nowrap; }
+    .bot-box.ring-seat .avatar { width:18px !important; height:18px !important; }
+    .bot-box.ring-seat .bot-cards-mini { min-height:14px !important; margin-top:3px !important; gap:2px !important; }
+    .bot-box.ring-seat .mini-back { width:10px !important; height:15px !important; }
+    .bot-box.ring-seat .ring-you-label,
+    .bot-box.ring-seat .ring-turn-label { font-size:8px !important; }
+    button, [role="button"] { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    @media (max-width:380px) {
+      .table-stage { flex-basis:clamp(300px,40vh,330px) !important; min-height:clamp(300px,40vh,330px) !important; }
+      .table-stage > .table-center { inset:24% 20% !important; }
+      .bot-box.ring-seat { width:88px !important; padding:4px !important; }
+      .bot-box.ring-seat .bot-name .seat-nm { max-width:39px !important; }
+    }
+    @media (max-width:600px) and (orientation:landscape) {
+      .table-stage { flex-basis:250px !important; min-height:250px !important; }
+      .table-stage > .table-center { inset:22% 20% !important; }
+    }
+
+</style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -5894,25 +5938,30 @@
         return box;
       });
 
-      // Avval barcha o'rindiqlar DOM'ga qo'shiladi, keyin o'lchamlar bir marta
-      // olinadi. Bu mobil brauzerda takroriy layout hisoblashlarini kamaytiradi.
-      const stageRect = botsRow.getBoundingClientRect();
-      const cx = stageRect.width / 2;
-      const cy = stageRect.height / 2;
-      seats.forEach((box, i) => {
-        const halfW = box.offsetWidth / 2;
-        const halfH = box.offsetHeight / 2;
-        const radiusX = Math.max(0, cx - halfW - 7);
-        const radiusY = Math.max(0, cy - halfH - 7);
-        // Ekran koordinatalarida burchakning oshishi soat strelkasi yo'nalishidir.
-        const angle = (90 + i * 360 / count) * Math.PI / 180;
-        let x = cx + Math.cos(angle) * radiusX;
-        let y = cy + Math.sin(angle) * radiusY;
-        x = Math.max(halfW + 5, Math.min(stageRect.width - halfW - 5, x));
-        y = Math.max(halfH + 5, Math.min(stageRect.height - halfH - 5, y));
-        box.style.left = `${x}px`;
-        box.style.top = `${y}px`;
-      });
+      // O'rindiqlar ko'rinadigan bo'lgach ham qayta joylashadi (mobil resize/orientation).
+      const layoutSeats = () => {
+        const stageRect = botsRow.getBoundingClientRect();
+        if (stageRect.width < 1 || stageRect.height < 1) return;
+        const cx = stageRect.width / 2;
+        const cy = stageRect.height / 2;
+        seats.forEach((box, i) => {
+          const halfW = box.offsetWidth / 2;
+          const halfH = box.offsetHeight / 2;
+          const radiusX = Math.max(0, cx - halfW - 6);
+          const radiusY = Math.max(0, cy - halfH - 6);
+          const angle = (90 + i * 360 / count) * Math.PI / 180;
+          const x = Math.max(halfW + 4, Math.min(stageRect.width - halfW - 4, cx + Math.cos(angle) * radiusX));
+          const y = Math.max(halfH + 4, Math.min(stageRect.height - halfH - 4, cy + Math.sin(angle) * radiusY));
+          box.style.left = x + "px";
+          box.style.top = y + "px";
+        });
+      };
+      layoutSeats();
+      if (!botsRow._seatResizeObserver && typeof ResizeObserver !== "undefined") {
+        botsRow._seatResizeObserver = new ResizeObserver(() => requestAnimationFrame(layoutSeats));
+        botsRow._seatResizeObserver.observe(botsRow);
+      }
+      requestAnimationFrame(layoutSeats);
     }
 
     function renderCenter() {
