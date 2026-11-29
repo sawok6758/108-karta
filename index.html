@@ -1080,6 +1080,7 @@
     .friend-action { padding:7px 8px;font-size:10px; }
     .friend-empty { padding:12px;text-align:center;color:#9ca3af;border:1px dashed rgba(255,255,255,.14);border-radius:11px;font-size:11px; }
     .friend-badge { display:inline-flex;min-width:17px;height:17px;align-items:center;justify-content:center;margin-left:4px;padding:0 4px;border-radius:99px;background:#b45309;color:#fff;font-size:9px; }
+    .friend-badge[hidden] { display:none; }
     @media (max-width:380px) { .friend-card { gap:6px;padding:7px; } .friend-actions { gap:3px; } .friend-action { padding:6px;font-size:9px; } }
     @media (max-height:700px) { .game-settings-box { max-height:90vh; } .rules-detailed { font-size:11.5px; line-height:1.5; } }
 
@@ -2115,6 +2116,7 @@
       <div id="lobbyRoom" style="display:none">
         <div class="option-label" style="text-align:center">Xona kodi (do'stlarga yuboring)</div>
         <div id="lobbyCode" class="lobby-code"></div>
+        <div class="friends-section"><h3>Do‘stlarni xonaga taklif qilish</h3><div id="lobbyFriendInviteList"><div class="friend-empty">Do‘stlar ro‘yxati yuklanmoqda…</div></div></div>
         <div id="lobbyPlayers"></div>
         <button type="button" class="start-btn lobby-ready-btn" id="lobbyReadyBtn">TAYYORMAN</button>
         <div class="lobby-collab" id="lobbyCollab">
@@ -2594,7 +2596,7 @@
       try { crypto.getRandomValues(bytes); } catch (e) { bytes[0] = Math.floor(Math.random() * 4294967295); }
       return String(100000000 + (bytes[0] % 900000000));
     }
-    if (!/^\\d{9}$/.test(String(profile.playerId || ""))) profile.playerId = makePlayerId();
+    if (!/^\d{9}$/.test(String(profile.playerId || ""))) profile.playerId = makePlayerId();
     function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} if (window.__k108QueueProfileSync) window.__k108QueueProfileSync(); }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     function myName() { return (profile.name || "").trim() || ({uz:"Siz",ru:"Вы",tr:"Siz",kk:"Сіз",en:"You"})[curLang]; }
@@ -3273,7 +3275,7 @@
       const q = box.dataset.query.toLowerCase();
       const list = Object.keys(usersCache).filter(id => id !== String(profile.playerId) && !friendIsBlocked(id))
         .map(id => ({ id, user: friendUser(id) }))
-        .filter(x => (q.length === 9 && /^\\d{9}$/.test(q) ? x.id === q : x.user.name.toLowerCase().includes(q))).slice(0, 20);
+        .filter(x => (q.length === 9 && /^\d{9}$/.test(q) ? x.id === q : x.user.name.toLowerCase().includes(q))).slice(0, 20);
       if (!list.length) { box.innerHTML = '<div class="friend-empty">Mos o‘yinchi topilmadi.</div>'; return; }
       box.innerHTML = list.map(x => {
         const isFriend = !!friendsCache[x.id], pending = !!sentRequestsCache[x.id];
@@ -3289,7 +3291,7 @@
       if (status) status.textContent = "Qidirilmoqda…";
       try {
         const net = await ensureFriendsConnection();
-        if (/^\\d{9}$/.test(q)) {
+        if (/^\d{9}$/.test(q)) {
           const user = await net.get("users/" + q);
           if (user) usersCache[q] = user; else delete usersCache[q];
           box.dataset.query = q;
@@ -3304,7 +3306,7 @@
     async function sendFriendRequest(targetId) {
       try {
         const net = await ensureFriendsConnection(), id = String(profile.playerId);
-        if (!/^\\d{9}$/.test(targetId) || targetId === id || friendsCache[targetId]) return;
+        if (!/^\d{9}$/.test(targetId) || targetId === id || friendsCache[targetId]) return;
         const target = usersCache[targetId] || await net.get("users/" + targetId);
         if (!target) { $("friendsStatus").textContent = "O‘yinchi topilmadi."; return; }
         await net.set("friendRequests/" + targetId + "/" + id, Object.assign(friendSummary(), { sentAt: Date.now() }));
@@ -3352,10 +3354,20 @@
       try {
         const net = await ensureFriendsConnection(), invite = friendInvitesCache[fromId];
         await net.remove("roomInvites/" + profile.playerId + "/" + fromId);
-        if (accept && invite && /^\\d{4}$/.test(String(invite.roomCode || ""))) {
+        if (accept && invite && /^\d{4}$/.test(String(invite.roomCode || ""))) {
           await ensureNet(); $("startOverlay").style.display = "none"; await joinRoom(String(invite.roomCode));
         }
       } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    function renderLobbyFriendInvites() {
+      const box = $("lobbyFriendInviteList"); if (!box) return;
+      const ids = Object.keys(friendsCache || {}).filter(id => !friendsCache[id].blocked);
+      if (!ids.length) { box.innerHTML = '<div class="friend-empty">Do‘stlar topilmadi. Avval asosiy menyudagi Do‘stlar bo‘limidan do‘st qo‘shing.</div>'; return; }
+      box.innerHTML = ids.map(id => {
+        const u = friendUser(id);
+        return friendCardHTML(id, u, '<button class="friend-action" data-lobby-invite="' + esc(id) + '">Taklif</button>');
+      }).join("");
+      box.querySelectorAll("[data-lobby-invite]").forEach(b => b.addEventListener("click", () => sendRoomInvite(b.dataset.lobbyInvite)));
     }
     function renderFriendsLists() {
       const req = $("friendRequestsList"), list = $("friendList"), invites = $("friendInvitesList");
@@ -3373,6 +3385,7 @@
       invites.querySelectorAll("[data-invite-accept]").forEach(b => b.addEventListener("click", () => answerRoomInvite(b.dataset.inviteAccept, true)));
       invites.querySelectorAll("[data-invite-reject]").forEach(b => b.addEventListener("click", () => answerRoomInvite(b.dataset.inviteReject, false)));
       const badge = $("friendNavBadge"); if (badge) { const n = requestIds.length + inviteIds.length; badge.hidden = !n; badge.textContent = String(n); }
+      renderLobbyFriendInvites();
     }
     function openFriendsPanel() {
       paintPlayerId();
@@ -3455,6 +3468,7 @@
         h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar }, 34)}<b>${esc(p.name)}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
+      renderLobbyFriendInvites();
       $("lobbyPlayers").querySelectorAll("[data-kick-seat]").forEach(b => b.addEventListener("click", () => {
         if (!Online.isHost || !Online.net) return;
         const seat = b.dataset.kickSeat;
@@ -5958,6 +5972,7 @@
     initOnlineExtras();
     initFriends();
     initMenuTabs();
+    openFriendsPanel().catch(() => {});
     if (loadSavedGame()) {
       document.querySelectorAll("#botSpeedGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.botSpeed));
       document.querySelectorAll("#botLevelGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.botLevel));
