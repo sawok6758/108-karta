@@ -2862,19 +2862,32 @@
     }
     function swish() {
       if (!settings.sound) return;
-      try { const a = getAC(), n = Math.floor(a.sampleRate * 0.12), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-        f.type = "highpass"; f.frequency.value = 2500; g.gain.value = 0.25 * settings.volume; s.buffer = buf; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); } catch (e) {}
+      try {
+        const a = getAC(), n = Math.floor(a.sampleRate * 0.16);
+        const buf = a.createBuffer(1, n, a.sampleRate), data = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          const x = i / n;
+          const envelope = Math.sin(Math.PI * x) * (0.72 + 0.28 * (1 - x));
+          data[i] = (Math.random() * 2 - 1) * envelope;
+        }
+        const source = a.createBufferSource(), low = a.createBiquadFilter(), high = a.createBiquadFilter(), gain = a.createGain();
+        high.type = "highpass"; high.frequency.value = 260;
+        low.type = "lowpass"; low.frequency.value = 1450; low.Q.value = 0.45;
+        gain.gain.setValueAtTime(0.0001, a.currentTime);
+        gain.gain.linearRampToValueAtTime(0.075 * settings.volume, a.currentTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.17);
+        source.buffer = buf; source.connect(high); high.connect(low); low.connect(gain); gain.connect(a.destination); source.start();
+      } catch (e) {}
     }
     const SFX = {
-      play() { tone(520, 0.07, "triangle", 0.18); tone(330, 0.09, "triangle", 0.12, 0.04); },
-      draw() { swish(); },
-      turn() { tone(660, 0.12, "sine", 0.18); tone(880, 0.16, "sine", 0.18, 0.1); },
-      bad() { tone(160, 0.28, "sawtooth", 0.14); },
-      win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.18, i * 0.12)); },
-      lose() { tone(330, 0.2, "triangle", 0.15); tone(247, 0.3, "triangle", 0.15, 0.18); },
-      emoji() { tone(900, 0.06, "sine", 0.12); }
+      /* Yumshoq karta tovushlari: keskin shovqin va baland signal ishlatilmaydi. */
+      play() { tone(430, 0.095, "sine", 0.105); tone(620, 0.075, "sine", 0.075, 0.035); },
+      draw() { swish(); tone(520, 0.12, "sine", 0.035, 0.025); },
+      turn() { tone(587, 0.13, "sine", 0.085); tone(740, 0.17, "sine", 0.075, 0.105); },
+      bad() { tone(294, 0.16, "sine", 0.07); tone(220, 0.19, "sine", 0.055, 0.105); },
+      win() { [523, 659, 784, 988].forEach((f, i) => tone(f, 0.23, "sine", 0.105, i * 0.115)); },
+      lose() { tone(392, 0.18, "sine", 0.065); tone(330, 0.22, "sine", 0.055, 0.16); },
+      emoji() { tone(784, 0.075, "sine", 0.07); }
     };
     function sfx(n) { if (settings.sound && settings.soundFx[n] !== false && SFX[n]) SFX[n](); }
     function vib(p) { if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
