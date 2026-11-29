@@ -4140,7 +4140,7 @@
       const id = `${Online.seat}-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
       const pending = { id, snapshot, timer: null };
       Online.pendingAction = pending;
-      try { runLocal(); }
+      try { if (typeof runLocal === "function") runLocal(); else { setStatus("Harakat tasdiqlanmoqda…"); renderAll(); } }
       catch (e) {
         Online.pendingAction = null;
         Object.keys(state).forEach(k => delete state[k]);
@@ -4156,6 +4156,7 @@
         Object.keys(state).forEach(k => delete state[k]);
         Object.assign(state, pending.snapshot, { botTimer: null });
         renderAll();
+        if (snapshot.statusMsg && rawSetStatus) rawSetStatus(snapshot.statusMsg.t, snapshot.statusMsg.a);
       };
       pending.timer = setTimeout(rollback, 12000);
       try {
@@ -4170,7 +4171,15 @@
       const _ra = renderAll; renderAll = function () { _ra.apply(this, arguments); soundDiff(); schedulePublish(); };
       const _pc = playCard; playCard = function (i, id) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("play", { cardId: id }, () => _pc.call(this, i, id), () => {
+          runGuestOptimisticAction("play", { cardId: id }, () => {
+            const p = state.players[0], at = p && p.hand.findIndex(x => x.id === id);
+            if (at < 0) return;
+            const c = p.hand.splice(at, 1)[0];
+            assignTossTransform(c);
+            state.discard.push(c);
+            setStatus("Karta yurishi tasdiqlanmoqda…");
+            renderAll();
+          }, () => {
             const p = state.players[0], c = p && p.hand.find(x => x.id === id);
             return !!(state.currentTurn === 0 && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && c && isCardPlayable(c, 0));
           }); return;
@@ -4179,19 +4188,19 @@
       };
       const _dr = handleDrawAction; handleDrawAction = function (i) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("draw", {}, () => _dr.call(this, i), () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && !!topDiscard() && (state.pendingDrawCount > 0 || !state.drawnThisTurn)); return;
+          runGuestOptimisticAction("draw", {}, null, () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && !!topDiscard() && (state.pendingDrawCount > 0 || !state.drawnThisTurn)); return;
         }
         return _dr.apply(this, arguments);
       };
       const _pa = handlePassAction; handlePassAction = function (i) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("pass", {}, () => _pa.call(this, i), () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && !!state.drawnThisTurn); return;
+          runGuestOptimisticAction("pass", {}, null, () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && !!state.drawnThisTurn); return;
         }
         return _pa.apply(this, arguments);
       };
       const _wi = applyWishSelection; applyWishSelection = function (i, s) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("wish", { suit: s }, () => _wi.call(this, i, s), () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
+          runGuestOptimisticAction("wish", { suit: s }, null, () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
         }
         return _wi.apply(this, arguments);
       };
