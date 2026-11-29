@@ -1852,6 +1852,129 @@
     @media (max-height:700px) {
       .table-stage { min-height:250px; }
     }
+
+    
+    /* ===== 70v: premium Dark Gaming Pro + Card Master menu polish ===== */
+    #startOverlay {
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(34,197,94,.16), transparent 42%),
+        radial-gradient(ellipse at 88% 88%, rgba(16,185,129,.10), transparent 38%),
+        linear-gradient(145deg, #050b09 0%, #071610 48%, #030806 100%);
+    }
+    #startOverlay .start-card.menu-shell {
+      max-width: 590px;
+      min-height: min(620px, 92vh);
+      border: 1px solid rgba(74,222,128,.34);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(12,27,21,.98), rgba(5,15,11,.985));
+      box-shadow: 0 26px 72px rgba(0,0,0,.72), 0 0 34px rgba(34,197,94,.075), inset 0 1px rgba(255,255,255,.07);
+    }
+    #startOverlay .menu-nav {
+      gap: 5px;
+      padding: 11px 6px;
+      background: linear-gradient(180deg, rgba(2,10,7,.88), rgba(7,20,14,.78));
+      border-right: 1px solid rgba(74,222,128,.20);
+    }
+    #startOverlay .nav-btn {
+      min-height: 48px;
+      padding: 7px 3px;
+      gap: 4px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: #b8cfc1;
+      background: rgba(255,255,255,.018);
+      transition: transform .14s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+    }
+    #startOverlay .nav-btn i { font-size: 20px; filter: drop-shadow(0 2px 5px rgba(0,0,0,.28)); }
+    #startOverlay .nav-btn span { font-size: 10px; letter-spacing: .12px; }
+    #startOverlay .nav-btn:hover {
+      color: #f0fff5;
+      background: rgba(34,197,94,.09);
+      border-color: rgba(74,222,128,.20);
+    }
+    #startOverlay .nav-btn.active {
+      color: #031109;
+      border-color: rgba(134,239,172,.85);
+      background: linear-gradient(145deg, #86efac, #22c55e 62%, #16a34a);
+      box-shadow: 0 5px 16px rgba(34,197,94,.22), inset 0 1px rgba(255,255,255,.45);
+    }
+    #startOverlay .menu-body { padding: 16px 15px; }
+    #startOverlay .menu-body .game-logo { margin-bottom: 15px; }
+    #startOverlay .menu-body .game-logo h1 {
+      background: linear-gradient(180deg,#ffffff 8%,#bbf7d0 55%,#4ade80 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 3px 14px rgba(34,197,94,.17));
+    }
+    #startOverlay .menu-body .game-logo p::before {
+      background: linear-gradient(90deg, transparent, #4ade80, transparent);
+      box-shadow: 0 0 12px rgba(74,222,128,.38);
+    }
+    #startOverlay .option-label,
+    #startOverlay .pane-title { color: #86efac; }
+    #startOverlay .option-group { margin-bottom: 13px; }
+    #startOverlay .segmented { gap: 6px; }
+    #startOverlay .seg-btn {
+      min-height: 39px;
+      border: 1px solid rgba(148,163,184,.20);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+      color: #e5f4ea;
+      box-shadow: inset 0 1px rgba(255,255,255,.045);
+      transition: transform .14s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    #startOverlay .seg-btn.active {
+      color: #04130a;
+      border-color: #86efac;
+      background: linear-gradient(145deg,#bbf7d0,#4ade80 68%,#22c55e);
+      box-shadow: 0 4px 13px rgba(34,197,94,.20), inset 0 1px rgba(255,255,255,.5);
+    }
+    #startOverlay .start-btn {
+      min-height: 46px;
+      padding: 12px 14px;
+      border: 1px solid rgba(187,247,208,.7);
+      border-radius: 13px;
+      background: linear-gradient(135deg,#4ade80,#16a34a 58%,#15803d);
+      color: #031109;
+      letter-spacing: .55px;
+      box-shadow: 0 8px 22px rgba(22,163,74,.25), inset 0 1px rgba(255,255,255,.4);
+    }
+    #startOverlay .menu-pane button:not(.nav-btn) {
+      border-radius: 12px;
+      transition: transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, filter .18s ease, border-color .18s ease;
+    }
+    #startOverlay .lang-row {
+      border-color: rgba(74,222,128,.19);
+      background: linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+      color: #e5f4ea;
+      font-size: 13.5px;
+      padding: 9px 11px;
+    }
+    #startOverlay .lang-row.active {
+      color: #04130a;
+      border-color: #86efac;
+      background: linear-gradient(135deg,#bbf7d0,#4ade80);
+    }
+    #startOverlay .rules-mini {
+      border-color: rgba(74,222,128,.16);
+      background: rgba(0,0,0,.25);
+    }
+    #startOverlay button:focus-visible {
+      outline: 2px solid #86efac;
+      outline-offset: 2px;
+    }
+    #startOverlay button:active:not(:disabled) {
+      transform: scale(.965);
+      filter: brightness(1.08);
+    }
+    #startOverlay button:disabled { cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) {
+      #startOverlay .nav-btn, #startOverlay .seg-btn, #startOverlay .menu-pane button {
+        transition: none !important;
+      }
+      #startOverlay .menu-pane.active { animation: none !important; }
+    }
+
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -6006,5 +6129,49 @@
   
 
 </script>
+
+<script>
+(() => {
+  // Menu-only soft click sound. Web Audio starts only after a user gesture.
+  let audioContext = null;
+  let lastClickAt = 0;
+  function playMenuClick() {
+    const now = Date.now();
+    if (now - lastClickAt < 65) return;
+    lastClickAt = now;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+      const t = audioContext.currentTime;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(620, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.045);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.055, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(t);
+      osc.stop(t + 0.08);
+    } catch (_) {
+      // Audio is optional; a blocked or unsupported audio context must not affect the game.
+    }
+  }
+  document.addEventListener("pointerdown", event => {
+    const button = event.target && event.target.closest ? event.target.closest("#startOverlay button") : null;
+    if (button && !button.disabled) playMenuClick();
+  }, true);
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const button = event.target && event.target.closest ? event.target.closest("#startOverlay button") : null;
+    if (button && !button.disabled) playMenuClick();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
