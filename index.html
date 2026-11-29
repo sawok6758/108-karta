@@ -5264,7 +5264,7 @@
         const leftX = halfW + 6;
         const rightX = stageRect.width - halfW - 6;
         if (centerEl) {
-          const rowGap = Math.ceil(box.offsetHeight + 18);
+          const rowGap = Math.ceil(Math.max(...Array.from(botsRow.children).map(seat => seat.offsetHeight || 0)) + 18);
           centerEl.style.top = rowGap + "px";
           centerEl.style.bottom = rowGap + "px";
         }
