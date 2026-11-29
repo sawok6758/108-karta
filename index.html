@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="60v">
+<html lang="uz" data-version="61v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1165,7 +1165,8 @@
     @media (max-width:380px) { .menu-nav { flex-basis:64px; } .nav-btn span { font-size:9.5px; } .menu-body { padding:12px 10px; } }
 
     /* ===== v15: qo'l kartalari + sudrab tashlash ===== */
-    .hand-fan-wrap { overflow: visible !important; justify-content: center !important; touch-action: none; }
+    .hand-fan-wrap { overflow: visible !important; justify-content: center !important; touch-action: none; padding-bottom: 18px !important; }
+    @media (max-height: 760px) and (max-width: 600px) { .hand-fan-wrap { padding-bottom: 22px !important; } }
     .hand-fan-stage { margin: 0 auto !important; }
     .hand-fan-stage .playing-card {
       touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -2035,15 +2036,6 @@
       <button type="button" data-sticker="♛" aria-label="Crown">♛</button>
     </div>
     <div class="chat-input-row"><input type="text" id="chatInput" maxlength="200" placeholder="Xabar yozing…" autocomplete="off"><button type="button" id="chatSend">Yuborish</button></div>
-  </div>
-  <div class="update-notice" id="updateNotice" role="dialog" aria-modal="true" aria-labelledby="updateNoticeTitle">
-    <div class="update-notice-card">
-      <div class="update-icon">🔄</div>
-      <h2 id="updateNoticeTitle">Yangi yangilanish mavjud!</h2>
-      <p id="updateNoticeText">108 Karta o‘yinining yangi versiyasi tayyor. Yangilab, yangi imkoniyatlardan foydalaning.</p>
-      <button type="button" id="applyUpdateBtn">YANGILASH</button>
-      <button type="button" class="later-btn" id="laterUpdateBtn">Keyinroq</button>
-    </div>
   </div>
   <div id="endOverlay" class="start-overlay" style="display:none">
     <div class="start-card" style="text-align:center">
@@ -3156,7 +3148,8 @@
     const Online = { active: false, isHost: false, started: false, spectator: false, pendingSeats: {}, code: null, seat: 0, idx: 0, n: 0, max: 6, net: null, players: {}, list: [], suggestions: {}, votes: {},
       matchId: "", matchIdSeen: "", viewSubscriptionKey: "", spectatorSubscriptionKey: "",
       guest() { return this.active && !this.isHost && !this.spectator; },
-      send(a) { if (this.started && !this.spectator) this.net.push(`rooms/${this.code}/actions`, Object.assign({ seat: this.idx }, a)); } };
+      pendingAction: null, lastAckBySeat: {}, seenActionIds: {},
+      send(a) { if (!this.started || this.spectator || !this.net) return Promise.reject(new Error("offline")); return this.net.push(`rooms/${this.code}/actions`, Object.assign({ seat: this.idx }, a)); } };
     const $ = id => document.getElementById(id);
     const toMap = v => { const o = {}; if (Array.isArray(v)) v.forEach((x, i) => { if (x) o[i] = x; }); else if (v) Object.assign(o, v); return o; };
     const FB_KEY = "karta108_fb";
@@ -3572,6 +3565,7 @@
       if (state.nextStarter !== null) v.nextStarter = map(state.nextStarter);
       v.lastRoundDeltas = {};
       Object.keys(state.lastRoundDeltas || {}).forEach(k => { v.lastRoundDeltas[map(+k)] = state.lastRoundDeltas[k]; });
+      v._ackActionId = Online.lastAckBySeat && Online.lastAckBySeat[g] || "";
       if (hideAllHands) v.spectator = true;
       return JSON.stringify(v);
     }
@@ -3589,7 +3583,14 @@
     function applyView(json) {
       if (Online.ended) return;
       if (typeof NetworkDiagnostics !== "undefined") NetworkDiagnostics.noteView();
-      const v = JSON.parse(json), was = state.roundFinished;
+      const v = JSON.parse(json);
+      const pending = Online.pendingAction;
+      if (pending) {
+        if (String(v._ackActionId || "") !== pending.id) return;
+        clearTimeout(pending.timer);
+        Online.pendingAction = null;
+      }
+      const was = state.roundFinished;
       // Firebase immediately replays the last cached value when a listener is
       // attached. During a match transition that value may belong to the old
       // match; never let it roll the client back to the previous winner screen.
@@ -3626,7 +3627,14 @@
     }
     function hostAct(a) {
       if (Online.ended) return;
-      const g = a.seat, P = state.players[g]; if (!P || !state.online) return;
+      const g = Number(a && a.seat), P = Number.isInteger(g) ? state.players[g] : null;
+      if (!P || !state.online || g < 0 || g >= state.players.length) return;
+      const actionId = a && a.actionId ? String(a.actionId) : "";
+      if (actionId && Online.seenActionIds[actionId]) {
+        Online.lastAckBySeat[g] = actionId;
+        schedulePublish();
+        return;
+      }
       const myTurn = state.currentTurn === g && !state.roundFinished && !state.matchOver;
       if (a.type === "play" && myTurn && state.awaitingWishForPlayer === null) { const c = P.hand.find(x => x.id === a.cardId); if (c && isCardPlayable(c, g)) playCard(g, a.cardId); }
       else if (a.type === "draw" && myTurn) handleDrawAction(g);
@@ -3636,6 +3644,12 @@
         if (!roundModalReadyAt || Date.now() >= roundModalReadyAt) advanceRound();
       }
       else if (a.type === "emoji") emitEmoji(g, a.e);
+      if (actionId) {
+        Online.seenActionIds[actionId] = true;
+        Online.lastAckBySeat[g] = actionId;
+        const seenKeys = Object.keys(Online.seenActionIds);
+        if (seenKeys.length > 200) delete Online.seenActionIds[seenKeys[0]];
+      }
       schedulePublish();
     }
     let emoFirst = true, lastEmoT = 0;
@@ -4116,14 +4130,80 @@
       });
     }
 
+    function runGuestOptimisticAction(type, payload, runLocal, isValid) {
+      if (!Online.guest() || Online.idx !== 0) return false;
+      if (Online.pendingAction) return true;
+      if (!isValid()) return true;
+      let snapshot;
+      try { snapshot = JSON.parse(JSON.stringify(state)); }
+      catch (e) { return true; }
+      const id = `${Online.seat}-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
+      const pending = { id, snapshot, timer: null };
+      Online.pendingAction = pending;
+      try { if (typeof runLocal === "function") runLocal(); else { setStatus("Harakat tasdiqlanmoqda…"); renderAll(); } }
+      catch (e) {
+        Online.pendingAction = null;
+        Object.keys(state).forEach(k => delete state[k]);
+        Object.assign(state, snapshot, { botTimer: null });
+        renderAll();
+        return true;
+      }
+      const rollback = () => {
+        if (Online.pendingAction !== pending) return;
+        Online.pendingAction = null;
+        clearTimeout(pending.timer);
+        clearTimeout(state.botTimer);
+        Object.keys(state).forEach(k => delete state[k]);
+        Object.assign(state, pending.snapshot, { botTimer: null });
+        renderAll();
+        if (snapshot.statusMsg && rawSetStatus) rawSetStatus(snapshot.statusMsg.t, snapshot.statusMsg.a);
+      };
+      pending.timer = setTimeout(rollback, 12000);
+      try {
+        Promise.resolve(Online.send(Object.assign({ type, actionId: id }, payload))).catch(rollback);
+      } catch (e) { rollback(); }
+      return true;
+    }
+
     function initOnline() {
       rawSetStatus = setStatus;
       setStatus = function (t, a) { state.statusMsg = { t, a: !!a }; return rawSetStatus.apply(this, arguments); };
       const _ra = renderAll; renderAll = function () { _ra.apply(this, arguments); soundDiff(); schedulePublish(); };
-      const _pc = playCard; playCard = function (i, id) { if (Online.guest() && i === 0) return Online.send({ type: "play", cardId: id }); return _pc.apply(this, arguments); };
-      const _dr = handleDrawAction; handleDrawAction = function (i) { if (Online.guest() && i === 0) return Online.send({ type: "draw" }); return _dr.apply(this, arguments); };
-      const _pa = handlePassAction; handlePassAction = function (i) { if (Online.guest() && i === 0) return Online.send({ type: "pass" }); return _pa.apply(this, arguments); };
-      const _wi = applyWishSelection; applyWishSelection = function (i, s) { if (Online.guest() && i === 0) return Online.send({ type: "wish", suit: s }); return _wi.apply(this, arguments); };
+      const _pc = playCard; playCard = function (i, id) {
+        if (Online.guest() && i === 0) {
+          runGuestOptimisticAction("play", { cardId: id }, () => {
+            const p = state.players[0], at = p && p.hand.findIndex(x => x.id === id);
+            if (at < 0) return;
+            const c = p.hand.splice(at, 1)[0];
+            assignTossTransform(c);
+            state.discard.push(c);
+            setStatus("Karta yurishi tasdiqlanmoqda…");
+            renderAll();
+          }, () => {
+            const p = state.players[0], c = p && p.hand.find(x => x.id === id);
+            return !!(state.currentTurn === 0 && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && c && isCardPlayable(c, 0));
+          }); return;
+        }
+        return _pc.apply(this, arguments);
+      };
+      const _dr = handleDrawAction; handleDrawAction = function (i) {
+        if (Online.guest() && i === 0) {
+          runGuestOptimisticAction("draw", {}, null, () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && !!topDiscard() && (state.pendingDrawCount > 0 || !state.drawnThisTurn)); return;
+        }
+        return _dr.apply(this, arguments);
+      };
+      const _pa = handlePassAction; handlePassAction = function (i) {
+        if (Online.guest() && i === 0) {
+          runGuestOptimisticAction("pass", {}, () => _pa.call(this, i), () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && !!state.drawnThisTurn); return;
+        }
+        return _pa.apply(this, arguments);
+      };
+      const _wi = applyWishSelection; applyWishSelection = function (i, s) {
+        if (Online.guest() && i === 0) {
+          runGuestOptimisticAction("wish", { suit: s }, () => _wi.call(this, i, s), () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
+        }
+        return _wi.apply(this, arguments);
+      };
       const _se = sendEmoji; sendEmoji = function (idx, e) {
         if (!Online.active || !Online.started) return _se(idx, e);
         if (idx !== 0) return;
@@ -5589,36 +5669,7 @@
       refreshResumeBtn();
     }
   
-    /* 59v: GitHub Pages versiya tekshiruvi. Lokal HTML faylda avtomatik tekshiruv o'chiriladi. */
-    (function initHostedUpdateCheck() {
-      const currentVersion = document.documentElement.getAttribute("data-version") || "0v";
-      const hosted = location.protocol === "https:" && /sawok6758\\.github\\.io$/i.test(location.hostname);
-      if (!hosted) return;
-      const notice = document.getElementById("updateNotice");
-      const applyBtn = document.getElementById("applyUpdateBtn");
-      const laterBtn = document.getElementById("laterUpdateBtn");
-      let latestUrl = "";
-      const versionNumber = value => parseInt(String(value || "").replace(/[^0-9]/g, ""), 10) || 0;
-      async function checkForUpdate() {
-        try {
-          const response = await fetch("./version.json?check=" + Date.now(), { cache: "no-store" });
-          if (!response.ok) return;
-          const data = await response.json();
-          if (versionNumber(data.version) > versionNumber(currentVersion)) {
-            latestUrl = data.url || (location.pathname + "?v=" + encodeURIComponent(data.version) + "&refresh=" + Date.now());
-            notice.classList.add("open");
-          }
-        } catch (error) { /* Internet unavailable: continue using the current version. */ }
-      }
-      if (applyBtn) applyBtn.addEventListener("click", () => {
-        if (latestUrl) location.replace(latestUrl);
-        else location.reload();
-      });
-      if (laterBtn) laterBtn.addEventListener("click", () => notice.classList.remove("open"));
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", checkForUpdate, { once:true });
-      else checkForUpdate();
-      window.addEventListener("online", checkForUpdate);
-    })();
+
 </script>
 </body>
 </html>
