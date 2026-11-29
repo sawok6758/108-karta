@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="65v">
+<html lang="uz" data-version="66v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 64v</title>
+  <title>108 Karta — 66v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1062,6 +1062,25 @@
     .rules-detailed { font-size:12.5px; line-height:1.62; }
     .rules-detailed li { padding:0 0 7px 2px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,.08); }
     .rules-detailed li b { color:#f5d98d; }
+    .friends-id-card { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:12px 0;border:1px solid rgba(232,194,106,.38);border-radius:13px;background:rgba(0,0,0,.22); }
+    .friends-id-card small { display:block;color:#cbd5e1;font-size:10px;letter-spacing:.8px;font-weight:800; }
+    .friends-id-card strong { display:block;margin-top:4px;color:#f7d97a;font:800 21px/1.2 ui-monospace,monospace;letter-spacing:2px; }
+    .friends-id-card button,.friends-search-row button,.friend-action { border:1px solid rgba(232,194,106,.45);border-radius:10px;padding:9px 11px;background:rgba(232,194,106,.13);color:#fdf3d0;font-weight:750;font-size:11px; }
+    .friends-search-row { display:flex;gap:7px;margin:8px 0; }
+    .friends-search-row input { flex:1;min-width:0;padding:11px;border:1px solid rgba(232,194,106,.35);border-radius:11px;background:rgba(0,0,0,.25);color:#fff;font-size:14px; }
+    .friends-section { margin-top:14px; }
+    .friends-section h3 { margin:0 0 7px;color:#e8c26a;font-size:12px;letter-spacing:.7px;text-transform:uppercase; }
+    .friends-status { min-height:18px;color:#cbd5e1;font-size:11px;margin:7px 0; }
+    .friend-card { display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.2); }
+    .friend-card-main { flex:1;min-width:0; }
+    .friend-card-main b { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
+    .friend-card-main small { display:block;color:#aeb8c4;font:10px ui-monospace,monospace;margin-top:3px; }
+    .friend-online { color:#4ade80!important; }
+    .friend-actions { display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end; }
+    .friend-action { padding:7px 8px;font-size:10px; }
+    .friend-empty { padding:12px;text-align:center;color:#9ca3af;border:1px dashed rgba(255,255,255,.14);border-radius:11px;font-size:11px; }
+    .friend-badge { display:inline-flex;min-width:17px;height:17px;align-items:center;justify-content:center;margin-left:4px;padding:0 4px;border-radius:99px;background:#b45309;color:#fff;font-size:9px; }
+    @media (max-width:380px) { .friend-card { gap:6px;padding:7px; } .friend-actions { gap:3px; } .friend-action { padding:6px;font-size:9px; } }
     @media (max-height:700px) { .game-settings-box { max-height:90vh; } .rules-detailed { font-size:11.5px; line-height:1.5; } }
 
     /* ===== PROFIL + EMOJI ===== */
@@ -1837,6 +1856,7 @@
       <nav class="menu-nav" id="menuNav">
         <button type="button" class="nav-btn active" data-tab="play"><i>🎮</i><span data-i18n="nBots"></span></button>
         <button type="button" class="nav-btn" data-tab="online"><i>🌐</i><span data-i18n="nOnl"></span></button>
+        <button type="button" class="nav-btn" data-tab="friends"><i>👥</i><span>Do‘stlar</span><span class="friend-badge" id="friendNavBadge" hidden>0</span></button>
         <button type="button" class="nav-btn" data-tab="table"><i>♜</i><span id="tableNavLabel">Stol dizayni</span></button>
         <button type="button" class="nav-btn" data-tab="profile"><i>👤</i><span data-i18n="nProf"></span></button>
         <button type="button" class="nav-btn" data-tab="stats"><i>📊</i><span data-i18n="nStats"></span></button>
@@ -1889,6 +1909,18 @@
           <button type="button" class="start-btn" id="onlineBtn" data-i18n="onlBtn"></button>
         </section>
 
+        <section class="menu-pane" id="pane-friends">
+          <div class="pane-title">👥 Do‘stlar</div>
+          <div class="friends-id-card"><div><small>SIZNING 9 XONALI ID RAQAMINGIZ</small><strong id="playerIdValue">---</strong></div><button type="button" id="copyPlayerIdBtn">NUSXA</button></div>
+          <p class="pane-text">Do‘stlaringizni ID raqami yoki ismi orqali toping.</p>
+          <div class="friends-search-row"><input id="friendSearchInput" type="text" maxlength="30" autocomplete="off" placeholder="9 xonali ID yoki ism"><button type="button" id="friendSearchBtn">QIDIRISH</button></div>
+          <div id="friendsStatus" class="friends-status" aria-live="polite">Do‘stlar xizmatiga ulanish uchun qidiruvni boshlang.</div>
+          <div id="friendSearchResults"></div>
+          <div class="friends-section"><h3>Kelgan so‘rovlar</h3><div id="friendRequestsList" class="friend-list"><div class="friend-empty">Hozircha so‘rov yo‘q.</div></div></div>
+          <div class="friends-section"><h3>O‘yin takliflari</h3><div id="friendInvitesList" class="friend-list"><div class="friend-empty">Taklif yo‘q.</div></div></div>
+          <div class="friends-section"><h3>Do‘stlar ro‘yxati</h3><div id="friendList" class="friend-list"><div class="friend-empty">Hozircha do‘stlar yo‘q.</div></div></div>
+        </section>
+
         <section class="menu-pane" id="pane-table">
           <div class="pane-title">♜ <span id="tablePaneTitle">Stol dizayni</span></div>
           <p class="pane-text" id="tablePaneHint">O‘yin stolining ko‘rinishini tanlang. Onlayn xonada tanlovni xona egasi belgilaydi.</p>
@@ -1903,6 +1935,7 @@
             <input type="text" id="profileName" maxlength="14" data-i18n-ph="name" autocomplete="off">
             <input type="file" id="avatarFile" accept="image/*" hidden>
           </div>
+          <div class="friends-id-card"><div><small>O‘YINCHI ID</small><strong id="profilePlayerId">---</strong></div><button type="button" id="profileCopyIdBtn">NUSXA</button></div>
           <div class="avatar-picker-title" id="avatarPickerTitle">Yoki premium belgini tanlang</div>
           <div class="avatar-emblem-grid" id="avatarEmblemGrid"></div>
         </section>
@@ -2556,7 +2589,13 @@
     const PROFILE_KEY = "karta108_profile_v1";
     const profile = { name: "", avatar: null };
     try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}")); } catch (e) {}
-    function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
+    function makePlayerId() {
+      const bytes = new Uint32Array(1);
+      try { crypto.getRandomValues(bytes); } catch (e) { bytes[0] = Math.floor(Math.random() * 4294967295); }
+      return String(100000000 + (bytes[0] % 900000000));
+    }
+    if (!/^\\d{9}$/.test(String(profile.playerId || ""))) profile.playerId = makePlayerId();
+    function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} if (window.__k108QueueProfileSync) window.__k108QueueProfileSync(); }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     function myName() { return (profile.name || "").trim() || ({uz:"Siz",ru:"Вы",tr:"Siz",kk:"Сіз",en:"You"})[curLang]; }
     function avatarHTML(p, size) {
@@ -3108,6 +3147,7 @@
         document.querySelectorAll(".menu-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + b.dataset.tab));
         const mb = document.querySelector(".menu-body"); if (mb) mb.scrollTop = 0;
         if (b.dataset.tab === "stats") renderStats();
+      if (b.dataset.tab === "friends") openFriendsPanel();
       }));
       // Batafsil qoidalar oynasini ochish — alohida funksiya orqali
       const openDetailedRules = () => {
@@ -3150,6 +3190,8 @@
       get(p) { return this.db.ref(p).once("value").then(s => s.val()); },
       remove(p) { return this.db.ref(p).remove(); },
       push(p, v) { return this.db.ref(p).push(v); },
+      update(v) { return this.db.ref().update(v); },
+      transaction(p, fn) { return this.db.ref(p).transaction(fn); },
       on(p, cb) { this.db.ref(p).on("value", s => cb(s.val())); },
       onAdd(p, cb) { this.db.ref(p).on("child_added", s => cb(s.val(), s.key)); }
     };
@@ -3162,6 +3204,201 @@
         localStorage.setItem(ONLINE_CLIENT_KEY, ONLINE_CLIENT_ID);
       }
     } catch (e) { ONLINE_CLIENT_ID = "p" + Math.random().toString(36).slice(2, 12); }
+
+    /* ===== DO‘STLAR VA AVTOMATIK O‘YINCHI ID ===== */
+    let friendsNet = null, friendsReadyForId = "", friendsCache = {}, friendRequestsCache = {}, sentRequestsCache = {}, friendInvitesCache = {}, usersCache = {}, presenceCache = {};
+    let friendsLoadPromise = null, friendsSyncTimer = null;
+    const friendSummary = () => ({ id: String(profile.playerId), name: myName(), avatar: profile.avatar || "" });
+    const friendIsBlocked = id => !!(friendsCache && friendsCache[id] && friendsCache[id].blocked);
+    function paintPlayerId() {
+      ["playerIdValue","profilePlayerId"].forEach(id => { const el = $(id); if (el) el.textContent = String(profile.playerId || "---"); });
+    }
+    async function claimPlayerId(net) {
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const id = String(profile.playerId || makePlayerId()), now = Date.now();
+        const record = { id: id, name: myName(), avatar: profile.avatar || "", clientKey: ONLINE_CLIENT_ID, createdAt: now, updatedAt: now };
+        const result = await net.transaction("users/" + id, current => {
+          if (!current) return record;
+          if (current.clientKey === ONLINE_CLIENT_ID) return Object.assign({}, current, record, { createdAt: current.createdAt || now });
+          return;
+        });
+        if (result && result.committed) {
+          profile.playerId = id; saveProfile(); paintPlayerId(); return id;
+        }
+        profile.playerId = makePlayerId(); saveProfile(); paintPlayerId();
+      }
+      throw new Error("ID raqamini band qilish imkoni bo‘lmadi. Qayta urinib ko‘ring.");
+    }
+    async function ensureFriendsConnection() {
+      if (friendsNet && friendsReadyForId === String(profile.playerId)) return friendsNet;
+      await withTO(ensureNet(), 30000);
+      const net = getNet(); if (!net) throw new Error("Firebase serveriga ulanib bo‘lmadi.");
+      const id = await withTO(claimPlayerId(net), 15000);
+      friendsNet = net; friendsReadyForId = id;
+      net.on("friends/" + id, v => { friendsCache = toMap(v); renderFriendsLists(); });
+      net.on("friendRequests/" + id, v => { friendRequestsCache = toMap(v); renderFriendsLists(); });
+      net.on("sentRequests/" + id, v => { sentRequestsCache = toMap(v); renderFriendSearchResults(); });
+      net.on("roomInvites/" + id, v => { friendInvitesCache = toMap(v); renderFriendsLists(); });
+      net.on("users", v => { usersCache = toMap(v); renderFriendsLists(); renderFriendSearchResults(); });
+      net.on("presence", v => { presenceCache = toMap(v); renderFriendsLists(); });
+      const connectedRef = net.db.ref(".info/connected"), presenceRef = net.db.ref("presence/" + id);
+      connectedRef.on("value", snap => {
+        if (snap.val() === true) {
+          presenceRef.onDisconnect().set({ online: false, lastSeen: Date.now() }).catch(() => {});
+          presenceRef.set({ online: true, lastSeen: Date.now() }).catch(() => {});
+        }
+      });
+      window.__k108QueueProfileSync = () => {
+        clearTimeout(friendsSyncTimer);
+        friendsSyncTimer = setTimeout(() => publishMyProfile().catch(() => {}), 700);
+      };
+      return net;
+    }
+    async function publishMyProfile() {
+      if (!friendsNet || !friendsReadyForId) return;
+      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
+      paintPlayerId();
+    }
+    function friendUser(id) {
+      const u = usersCache[id] || friendsCache[id] || {}, p = presenceCache[id] || {};
+      return { id: id, name: u.name || "O‘yinchi", avatar: u.avatar || "", online: !!p.online };
+    }
+    function friendCardHTML(id, user, actions) {
+      return '<div class="friend-card">' + avatarHTML({name:user.name,avatar:user.avatar},34) +
+        '<div class="friend-card-main"><b>' + esc(user.name) + '</b><small>ID: ' + esc(id) + ' · <span class="' + (user.online ? 'friend-online' : '') + '">' + (user.online ? 'Onlayn' : 'Oflayn') + '</span></small></div>' +
+        '<div class="friend-actions">' + actions + '</div></div>';
+    }
+    function renderFriendSearchResults() {
+      const box = $("friendSearchResults"); if (!box || !box.dataset.query) return;
+      const q = box.dataset.query.toLowerCase();
+      const list = Object.keys(usersCache).filter(id => id !== String(profile.playerId) && !friendIsBlocked(id))
+        .map(id => ({ id, user: friendUser(id) }))
+        .filter(x => (q.length === 9 && /^\\d{9}$/.test(q) ? x.id === q : x.user.name.toLowerCase().includes(q))).slice(0, 20);
+      if (!list.length) { box.innerHTML = '<div class="friend-empty">Mos o‘yinchi topilmadi.</div>'; return; }
+      box.innerHTML = list.map(x => {
+        const isFriend = !!friendsCache[x.id], pending = !!sentRequestsCache[x.id];
+        const action = isFriend ? '<button class="friend-action" disabled>Do‘st</button>' : pending ? '<button class="friend-action" disabled>Yuborildi</button>' : '<button class="friend-action" data-friend-add="' + esc(x.id) + '">Qo‘shish</button>';
+        return friendCardHTML(x.id, x.user, action);
+      }).join("");
+      box.querySelectorAll("[data-friend-add]").forEach(b => b.addEventListener("click", () => sendFriendRequest(b.dataset.friendAdd)));
+    }
+    async function searchFriends() {
+      const input = $("friendSearchInput"), q = String(input && input.value || "").trim();
+      const status = $("friendsStatus"), box = $("friendSearchResults");
+      if (!q) { if (status) status.textContent = "ID raqami yoki ism kiriting."; return; }
+      if (status) status.textContent = "Qidirilmoqda…";
+      try {
+        const net = await ensureFriendsConnection();
+        if (/^\\d{9}$/.test(q)) {
+          const user = await net.get("users/" + q);
+          if (user) usersCache[q] = user; else delete usersCache[q];
+          box.dataset.query = q;
+          if (!user) box.innerHTML = '<div class="friend-empty">Bu ID bo‘yicha o‘yinchi topilmadi.</div>';
+          else renderFriendSearchResults();
+        } else {
+          usersCache = toMap(await net.get("users")); box.dataset.query = q; renderFriendSearchResults();
+        }
+        if (status) status.textContent = "Qidiruv yakunlandi.";
+      } catch (e) { if (status) status.textContent = netErr(e); }
+    }
+    async function sendFriendRequest(targetId) {
+      try {
+        const net = await ensureFriendsConnection(), id = String(profile.playerId);
+        if (!/^\\d{9}$/.test(targetId) || targetId === id || friendsCache[targetId]) return;
+        const target = usersCache[targetId] || await net.get("users/" + targetId);
+        if (!target) { $("friendsStatus").textContent = "O‘yinchi topilmadi."; return; }
+        await net.set("friendRequests/" + targetId + "/" + id, Object.assign(friendSummary(), { sentAt: Date.now() }));
+        await net.set("sentRequests/" + id + "/" + targetId, { sentAt: Date.now() });
+        $("friendsStatus").textContent = "Do‘stlik so‘rovi yuborildi."; renderFriendSearchResults();
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    async function acceptFriendRequest(fromId) {
+      try {
+        const net = await ensureFriendsConnection(), id = String(profile.playerId);
+        const other = usersCache[fromId] || friendRequestsCache[fromId] || {}, mine = friendSummary();
+        const theirs = { id: fromId, name: other.name || "O‘yinchi", avatar: other.avatar || "" }, patch = {};
+        patch["friends/" + id + "/" + fromId] = theirs;
+        patch["friends/" + fromId + "/" + id] = mine;
+        patch["friendRequests/" + id + "/" + fromId] = null;
+        patch["sentRequests/" + fromId + "/" + id] = null;
+        await net.update(patch); $("friendsStatus").textContent = "Endi do‘stsiz.";
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    async function rejectFriendRequest(fromId) {
+      try {
+        const net = await ensureFriendsConnection(), id = String(profile.playerId);
+        await net.remove("friendRequests/" + id + "/" + fromId);
+        await net.remove("sentRequests/" + fromId + "/" + id);
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    async function removeFriend(friendId) {
+      if (!confirm("Bu o‘yinchini do‘stlar ro‘yxatidan o‘chirasizmi?")) return;
+      try {
+        const net = await ensureFriendsConnection(), id = String(profile.playerId), patch = {};
+        patch["friends/" + id + "/" + friendId] = null;
+        patch["friends/" + friendId + "/" + id] = null;
+        await net.update(patch);
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    async function sendRoomInvite(friendId) {
+      try {
+        if (!Online.active || !Online.code) { $("friendsStatus").textContent = "Taklif yuborish uchun avval online xona yarating yoki unga kiring."; return; }
+        const net = await ensureFriendsConnection();
+        await net.set("roomInvites/" + friendId + "/" + profile.playerId, Object.assign(friendSummary(), { roomCode: String(Online.code), sentAt: Date.now() }));
+        $("friendsStatus").textContent = "O‘yinga taklif yuborildi.";
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    async function answerRoomInvite(fromId, accept) {
+      try {
+        const net = await ensureFriendsConnection(), invite = friendInvitesCache[fromId];
+        await net.remove("roomInvites/" + profile.playerId + "/" + fromId);
+        if (accept && invite && /^\\d{4}$/.test(String(invite.roomCode || ""))) {
+          await ensureNet(); $("startOverlay").style.display = "none"; await joinRoom(String(invite.roomCode));
+        }
+      } catch (e) { $("friendsStatus").textContent = netErr(e); }
+    }
+    function renderFriendsLists() {
+      const req = $("friendRequestsList"), list = $("friendList"), invites = $("friendInvitesList");
+      if (!req || !list || !invites) return;
+      const requestIds = Object.keys(friendRequestsCache || {});
+      req.innerHTML = requestIds.length ? requestIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-request-accept="' + esc(id) + '">Qabul</button><button class="friend-action" data-request-reject="' + esc(id) + '">Rad</button>')).join("") : '<div class="friend-empty">Hozircha so‘rov yo‘q.</div>';
+      req.querySelectorAll("[data-request-accept]").forEach(b => b.addEventListener("click", () => acceptFriendRequest(b.dataset.requestAccept)));
+      req.querySelectorAll("[data-request-reject]").forEach(b => b.addEventListener("click", () => rejectFriendRequest(b.dataset.requestReject)));
+      const friendIds = Object.keys(friendsCache || {}).filter(id => !friendsCache[id].blocked);
+      list.innerHTML = friendIds.length ? friendIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-invite-friend="' + esc(id) + '">Taklif</button><button class="friend-action" data-remove-friend="' + esc(id) + '">O‘chirish</button>')).join("") : '<div class="friend-empty">Hozircha do‘stlar yo‘q.</div>';
+      list.querySelectorAll("[data-invite-friend]").forEach(b => b.addEventListener("click", () => sendRoomInvite(b.dataset.inviteFriend)));
+      list.querySelectorAll("[data-remove-friend]").forEach(b => b.addEventListener("click", () => removeFriend(b.dataset.removeFriend)));
+      const inviteIds = Object.keys(friendInvitesCache || {});
+      invites.innerHTML = inviteIds.length ? inviteIds.map(id => friendCardHTML(id, friendUser(id), '<button class="friend-action" data-invite-accept="' + esc(id) + '">Kirish</button><button class="friend-action" data-invite-reject="' + esc(id) + '">Yopish</button>')).join("") : '<div class="friend-empty">Taklif yo‘q.</div>';
+      invites.querySelectorAll("[data-invite-accept]").forEach(b => b.addEventListener("click", () => answerRoomInvite(b.dataset.inviteAccept, true)));
+      invites.querySelectorAll("[data-invite-reject]").forEach(b => b.addEventListener("click", () => answerRoomInvite(b.dataset.inviteReject, false)));
+      const badge = $("friendNavBadge"); if (badge) { const n = requestIds.length + inviteIds.length; badge.hidden = !n; badge.textContent = String(n); }
+    }
+    function openFriendsPanel() {
+      paintPlayerId();
+      if (friendsLoadPromise) return friendsLoadPromise;
+      friendsLoadPromise = ensureFriendsConnection().then(() => {
+        $("friendsStatus").textContent = "Ulandi. ID yoki ism orqali do‘st qidiring.";
+        return publishMyProfile();
+      }).catch(e => { $("friendsStatus").textContent = netErr(e); }).finally(() => { friendsLoadPromise = null; });
+      return friendsLoadPromise;
+    }
+    function initFriends() {
+      paintPlayerId();
+      ["copyPlayerIdBtn","profileCopyIdBtn"].forEach(id => {
+        const b = $(id); if (!b) return;
+        b.addEventListener("click", () => {
+          const value = String(profile.playerId || "");
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(() => { const s = $("friendsStatus"); if (s) s.textContent = "ID nusxalandi."; }).catch(() => { const s = $("friendsStatus"); if (s) s.textContent = "ID: " + value; });
+          else { const s = $("friendsStatus"); if (s) s.textContent = "ID: " + value; }
+        });
+      });
+      const sb = $("friendSearchBtn"), si = $("friendSearchInput");
+      if (sb) sb.addEventListener("click", searchFriends);
+      if (si) si.addEventListener("keydown", e => { if (e.key === "Enter") searchFriends(); });
+      const name = $("profileName"); if (name) name.addEventListener("change", () => publishMyProfile().catch(() => {}));
+    }
+
     const Online = { active: false, isHost: false, started: false, spectator: false, pendingSeats: {}, code: null, seat: 0, idx: 0, n: 0, max: 6, net: null, players: {}, list: [], suggestions: {}, votes: {},
       matchId: "", matchIdSeen: "", viewSubscriptionKey: "", spectatorSubscriptionKey: "",
       guest() { return this.active && !this.isHost && !this.spectator; },
@@ -3277,7 +3514,7 @@
       }
       Object.assign(Online, { net, active: true, isHost: true, code, seat: 0, idx: 0, max: 6 });
       await net.set(`rooms/${code}/meta`, { max: 6, status: "lobby", tableDesign: document.body.dataset.tableDesign || "classic-green", t: Date.now() });
-      await net.set(`rooms/${code}/players/0`, { name: myName(), avatar: profile.avatar || "", clientId: ONLINE_CLIENT_ID, connected: true });
+      await net.set(`rooms/${code}/players/0`, { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true });
       net.on(`rooms/${code}/players`, v => { Online.players = v; renderLobbyRoom(); });
       watchRoomMeta();
       listenEmoji(); lobbyMsg(""); showLobby(true); renderLobbyRoom();
@@ -3326,7 +3563,7 @@
       }
       if (seat === undefined || seat < 0) return lobbyMsg("Xona to'lgan. Bir xonada ko‘pi bilan 6 kishi o‘ynaydi.");
       const prior = pm[seat];
-      const playerRecord = { name: myName(), avatar: profile.avatar || "", clientId: ONLINE_CLIENT_ID, connected: true, ready: !!(prior && prior.ready), joinedAt: Date.now() };
+      const playerRecord = { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, ready: !!(prior && prior.ready), joinedAt: Date.now() };
       Object.assign(Online, { net, active: true, isHost: Number(seat) === 0, code, seat, max });
       if (meta.tableDesign) applyTableDesign(meta.tableDesign, false);
       await net.set(`rooms/${code}/players/${seat}`, playerRecord);
@@ -3492,7 +3729,7 @@
       clearTimeout(state.botTimer);
       state.online = true;
       const _nc = {};
-      state.players = Online.list.map((p, i) => { let nm = p.name || "Do'st"; _nc[nm] = (_nc[nm] || 0) + 1; if (_nc[nm] > 1) nm += " " + _nc[nm]; return { id: i, name: nm, avatar: p.avatar || "", isHuman: true, hand: [], score: 0, eliminated: false, leftByDisconnect: false, rejoinNextRound: false, missedTurns: 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 }; });
+      state.players = Online.list.map((p, i) => { let nm = p.name || "Do'st"; _nc[nm] = (_nc[nm] || 0) + 1; if (_nc[nm] > 1) nm += " " + _nc[nm]; return { id: i, name: nm, avatar: p.avatar || "", playerId: p.playerId || "", isHuman: true, hand: [], score: 0, eliminated: false, leftByDisconnect: false, rejoinNextRound: false, missedTurns: 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 }; });
       state.numPlayers = state.players.length;
       state.roundNumber = 1;
       state.roundFinished = false;
@@ -4270,6 +4507,7 @@
       state.players.push({
         id: 0,
         name: myName(),
+        playerId: profile.playerId,
         isHuman: true,
         hand: [],
         score: 0,
@@ -5718,6 +5956,7 @@
     initSocial();
     initOnline();
     initOnlineExtras();
+    initFriends();
     initMenuTabs();
     if (loadSavedGame()) {
       document.querySelectorAll("#botSpeedGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.botSpeed));
