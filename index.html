@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="77v">
+<html lang="uz" data-version="78v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 77v</title>
+  <title>108 Karta — 78v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2057,74 +2057,45 @@
       filter:drop-shadow(0 0 3px #f5c84c) drop-shadow(0 5px 7px rgba(0,0,0,.55)) !important;
     }
 
-    /* 77v: barcha 2–6 o'yinchi holatlari uchun o'qiladigan va to'qnashmaydigan stol */
+    /* 78v: clean responsive table geometry; preserve original card dimensions */
     .table-stage {
-      flex:0 0 clamp(300px,38vh,350px) !important;
-      min-height:clamp(300px,38vh,350px) !important;
+      flex:0 0 clamp(330px,42vh,390px) !important;
+      min-height:clamp(330px,42vh,390px) !important;
       width:100%; min-width:0; overflow:visible;
     }
     .table-stage > .table-center {
-      inset:34% 27% !important;
+      inset:24% 23% !important;
+      top:24% !important; bottom:24% !important;
       min-width:0; min-height:0;
       transform:none !important;
       transform-origin:center;
       z-index:1;
     }
-    .table-stage > .table-center::before { inset:-7px -7px !important; }
+    .table-stage > .table-center::before { inset:-8px -8px !important; }
     .bot-box.ring-seat {
-      width:clamp(112px,28vw,132px) !important;
-      max-width:132px !important;
-      min-width:0;
-      padding:7px 8px !important;
-      border-radius:13px;
-      z-index:5;
-      box-sizing:border-box;
+      width:clamp(106px,29vw,124px) !important;
+      max-width:124px !important;
+      min-width:0; padding:6px 7px !important;
+      box-sizing:border-box; z-index:5;
     }
     .bot-box.ring-seat.active-turn { z-index:6; }
-    .bot-box.ring-seat .bot-name {
-      display:flex; align-items:center; gap:4px !important;
-      font-size:11.5px !important; line-height:1.25;
-    }
-    .bot-box.ring-seat .bot-name .seat-nm {
-      max-width:76px !important; min-width:0;
-      font-size:11px !important;
-    }
+    .bot-box.ring-seat .bot-name { font-size:11px !important; gap:3px !important; line-height:1.25; }
+    .bot-box.ring-seat .bot-name .seat-nm { max-width:68px !important; font-size:11px !important; }
     .bot-box.ring-seat .bot-score { font-size:11px !important; white-space:nowrap; }
-    .bot-box.ring-seat .avatar { width:22px !important; height:22px !important; }
-    .bot-box.ring-seat .bot-cards-mini {
-      min-height:18px !important; margin-top:4px !important; gap:3px !important;
-    }
-    .bot-box.ring-seat .mini-back {
-      width:11px !important; height:16px !important; border-width:1px;
-    }
-    .bot-box.ring-seat .seat-number {
-      flex-basis:19px; width:19px; height:19px; font-size:11px;
-    }
+    .bot-box.ring-seat .avatar { width:21px !important; height:21px !important; }
+    .bot-box.ring-seat .bot-cards-mini { min-height:16px !important; margin-top:3px !important; gap:3px !important; }
+    .bot-box.ring-seat .mini-back { width:11px !important; height:16px !important; }
     .bot-box.ring-seat .ring-you-label,
-    .bot-box.ring-seat .ring-turn-label { font-size:10px !important; }
+    .bot-box.ring-seat .ring-turn-label { font-size:9px !important; }
     @media (max-width:380px) {
-      .table-stage {
-        flex-basis:clamp(290px,38vh,325px) !important;
-        min-height:clamp(290px,38vh,325px) !important;
-      }
-      .table-stage > .table-center { inset:35% 28% !important; }
-      .bot-box.ring-seat {
-        width:clamp(104px,30vw,116px) !important;
-        padding:6px 6px !important;
-      }
-      .bot-box.ring-seat .bot-name { font-size:10.5px !important; }
-      .bot-box.ring-seat .bot-name .seat-nm {
-        max-width:54px !important; font-size:10px !important;
-      }
-      .bot-box.ring-seat .bot-score { font-size:10px !important; }
-      .bot-box.ring-seat .avatar { width:20px !important; height:20px !important; }
+      .table-stage { flex-basis:clamp(330px,42vh,370px) !important; min-height:clamp(330px,42vh,370px) !important; }
+      .table-stage > .table-center { inset:25% 25% !important; }
+      .bot-box.ring-seat { width:clamp(102px,29vw,112px) !important; padding:5px !important; }
+      .bot-box.ring-seat .bot-name .seat-nm { max-width:53px !important; }
     }
     @media (max-width:600px) and (orientation:landscape) {
-      .table-stage {
-        flex-basis:250px !important; min-height:250px !important;
-      }
-      .table-stage > .table-center { inset:31% 29% !important; }
-      .bot-box.ring-seat { width:clamp(106px,19vw,120px) !important; }
+      .table-stage { flex-basis:300px !important; min-height:300px !important; }
+      .table-stage > .table-center { inset:23% 25% !important; }
     }
 
   </style>
@@ -5909,46 +5880,45 @@
         return box;
       });
 
-      // O'rindiqlarni stol chetiga joylaymiz va markaziy karta zonasidan
-      // avtomatik ravishda tashqariga suramiz. Navbat almashishi koordinatani o'zgartirmaydi.
+      // Responsive seat layout: reserve the center for the original-size card piles.
+      // The seat positions are based on player count, not on whose turn it is.
       const stageRect = botsRow.getBoundingClientRect();
-      const centerEl = document.querySelector("#tableStage > .table-center");
-      const centerRectRaw = centerEl ? centerEl.getBoundingClientRect() : null;
-      const centerBounds = centerRectRaw ? {
-        left: centerRectRaw.left - stageRect.left - 12,
-        right: centerRectRaw.right - stageRect.left + 12,
-        top: centerRectRaw.top - stageRect.top - 12,
-        bottom: centerRectRaw.bottom - stageRect.top + 12
-      } : null;
-      const cx = stageRect.width / 2;
-      const cy = stageRect.height / 2;
+      const centerEl = botsRow.parentElement.querySelector(":scope > .table-center");
+      const centerRect = centerEl ? centerEl.getBoundingClientRect() : null;
+      const cx = stageRect.width / 2, cy = stageRect.height / 2;
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      seats.forEach((box, i) => {
-        const halfW = box.offsetWidth / 2;
-        const halfH = box.offsetHeight / 2;
-        const radiusX = Math.max(0, cx - halfW - 6);
-        const radiusY = Math.max(0, cy - halfH - 6);
-        // Birinchi o'rindiq pastda; qolganlari soat strelkasi bo'yicha.
-        const angle = (90 + i * 360 / count) * Math.PI / 180;
-        const dx = Math.cos(angle), dy = Math.sin(angle);
-        let x = cx + dx * radiusX;
-        let y = cy + dy * radiusY;
-        x = clamp(x, halfW + 5, stageRect.width - halfW - 5);
-        y = clamp(y, halfH + 5, stageRect.height - halfH - 5);
-        const overlapsCenter = (px, py) => centerBounds &&
-          px + halfW > centerBounds.left && px - halfW < centerBounds.right &&
-          py + halfH > centerBounds.top && py - halfH < centerBounds.bottom;
-        // Agar panel markaziy karta maydoniga tegsa, yo'nalishni saqlagan holda
-        // stol chetiga qarab qadam-baqadam suriladi.
-        if (overlapsCenter(x, y)) {
-          for (let step = 1; step <= 36 && overlapsCenter(x, y); step++) {
-            const t = 1 + step * 0.035;
-            x = clamp(cx + dx * radiusX * t, halfW + 5, stageRect.width - halfW - 5);
-            y = clamp(cy + dy * radiusY * t, halfH + 5, stageRect.height - halfH - 5);
+      const center = centerRect ? {
+        left:centerRect.left-stageRect.left-10, right:centerRect.right-stageRect.left+10,
+        top:centerRect.top-stageRect.top-10, bottom:centerRect.bottom-stageRect.top+10
+      } : null;
+      const placed = [];
+      seats.forEach((box,i) => {
+        const w=box.offsetWidth, h=box.offsetHeight, hw=w/2, hh=h/2;
+        const rx=Math.max(hw+4,cx-hw-5), ry=Math.max(hh+4,cy-hh-5);
+        const base=(90+i*360/count)*Math.PI/180;
+        let best=null, bestCost=Infinity;
+        // Search around the ring for the nearest safe point. This prevents the
+        // active-turn decoration from moving a seat and avoids the card area.
+        for(let k=0;k<360;k+=3){
+          const a=base+k*Math.PI/180;
+          const x=clamp(cx+Math.cos(a)*rx,hw+3,stageRect.width-hw-3);
+          const y=clamp(cy+Math.sin(a)*ry,hh+3,stageRect.height-hh-3);
+          const hitCenter=center && x+hw>center.left && x-hw<center.right && y+hh>center.top && y-hh<center.bottom;
+          let overlap=0;
+          for(const p of placed){
+            const ox=Math.max(0,(w+p.w)/2+5-Math.abs(x-p.x));
+            const oy=Math.max(0,(h+p.h)/2+5-Math.abs(y-p.y));
+            overlap+=ox*oy;
           }
+          const anglePenalty=Math.abs(k>180?k-360:k);
+          const cost=(hitCenter?1e9:0)+overlap*1e5+anglePenalty;
+          if(cost<bestCost){bestCost=cost;best={x,y};}
+          if(cost===0) break;
         }
-        box.style.left = `${x}px`;
-        box.style.top = `${y}px`;
+        const pos=best||{x:cx,y:cy};
+        box.style.left=pos.x+"px";
+        box.style.top=pos.y+"px";
+        placed.push({x:pos.x,y:pos.y,w,h});
       });
     }
 
