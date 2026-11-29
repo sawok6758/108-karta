@@ -4194,13 +4194,13 @@
       };
       const _pa = handlePassAction; handlePassAction = function (i) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("pass", {}, null, () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && !!state.drawnThisTurn); return;
+          runGuestOptimisticAction("pass", {}, () => _pa.call(this, i), () => state.currentTurn === 0 && !state.roundFinished && !state.matchOver && !!state.drawnThisTurn); return;
         }
         return _pa.apply(this, arguments);
       };
       const _wi = applyWishSelection; applyWishSelection = function (i, s) {
         if (Online.guest() && i === 0) {
-          runGuestOptimisticAction("wish", { suit: s }, null, () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
+          runGuestOptimisticAction("wish", { suit: s }, () => _wi.call(this, i, s), () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
         }
         return _wi.apply(this, arguments);
       };
