@@ -1848,6 +1848,7 @@
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body>
 
@@ -3178,16 +3179,16 @@
 
     /* ===== ONLINE XONA ===== */
     // Firebase loyihasi sozlamalari (Project settings → Your apps → firebaseConfig) shu yerga qo'yiladi
-    const FIREBASE_CONFIG = { apiKey: "", authDomain: "", databaseURL: "https://karta-oyini-7d9aa-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "", appId: "" };
+    const FIREBASE_CONFIG = { apiKey: "AIzaSyDbltNwu0Znq_dw114ABRpOv_IhDsFBU-Y", authDomain: "karta-oyini-7d9aa.firebaseapp.com", databaseURL: "https://karta-oyini-7d9aa-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "karta-oyini-7d9aa", appId: "1:141354328353:web:67a0e91c2e11826a789e60" };
     const FirebaseNet = {
       init() {
         try {
-          if (!window.firebase || !firebase.database) { this.err = "nolib"; return false; }
+          if (!window.firebase || !firebase.database || !firebase.auth) { this.err = "nolib"; return false; }
           if (!FIREBASE_CONFIG.databaseURL) { this.err = "nourl"; return false; }
           const name = "k108_" + FIREBASE_CONFIG.databaseURL.replace(/[^a-z0-9]/gi, "").slice(0, 40);
           let app = firebase.apps.find(a => a.name === name);
           if (!app) app = firebase.initializeApp(Object.assign({}, FIREBASE_CONFIG), name);
-          this.db = app.database(); this.err = ""; return true;
+          this.db = app.database(); this.auth = app.auth(); this.err = ""; return true;
         } catch (e) { this.err = String((e && e.message) || e); return false; }
       },
       set(p, v) { return this.db.ref(p).set(v); },
@@ -3212,7 +3213,7 @@
     /* ===== DO‘STLAR VA AVTOMATIK O‘YINCHI ID ===== */
     let friendsNet = null, friendsReadyForId = "", friendsCache = {}, friendRequestsCache = {}, sentRequestsCache = {}, friendInvitesCache = {}, usersCache = {}, presenceCache = {};
     let friendsLoadPromise = null, friendsSyncTimer = null;
-    const friendSummary = () => ({ id: String(profile.playerId), name: myName(), avatar: profile.avatar || "" });
+    const friendSummary = () => ({ id: String(profile.playerId), name: myName(), avatar: profile.avatar || "", uid: FirebaseNet.auth && FirebaseNet.auth.currentUser ? FirebaseNet.auth.currentUser.uid : "" });
     const friendIsBlocked = id => !!(friendsCache && friendsCache[id] && friendsCache[id].blocked);
     function paintPlayerId() {
       ["playerIdValue","profilePlayerId"].forEach(id => { const el = $(id); if (el) el.textContent = String(profile.playerId || "---"); });
@@ -3220,7 +3221,7 @@
     async function claimPlayerId(net) {
       for (let attempt = 0; attempt < 12; attempt++) {
         const id = String(profile.playerId || makePlayerId()), now = Date.now();
-        const record = { id: id, name: myName(), avatar: profile.avatar || "", clientKey: ONLINE_CLIENT_ID, createdAt: now, updatedAt: now };
+        const record = { id: id, name: myName(), avatar: profile.avatar || "", uid: net.auth.currentUser.uid, clientKey: ONLINE_CLIENT_ID, createdAt: now, updatedAt: now };
         const result = await net.transaction("users/" + id, current => {
           if (!current) return record;
           if (current.clientKey === ONLINE_CLIENT_ID) return Object.assign({}, current, record, { createdAt: current.createdAt || now });
@@ -3260,7 +3261,7 @@
     }
     async function publishMyProfile() {
       if (!friendsNet || !friendsReadyForId) return;
-      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
+      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", uid: FirebaseNet.auth.currentUser.uid, clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
       paintPlayerId();
     }
     function friendUser(id) {
@@ -3312,7 +3313,7 @@
         const target = usersCache[targetId] || await net.get("users/" + targetId);
         if (!target) { $("friendsStatus").textContent = "O‘yinchi topilmadi."; return; }
         await net.set("friendRequests/" + targetId + "/" + id, Object.assign(friendSummary(), { sentAt: Date.now() }));
-        await net.set("sentRequests/" + id + "/" + targetId, { sentAt: Date.now() });
+        await net.set("sentRequests/" + id + "/" + targetId, { sentAt: Date.now(), uid: net.auth.currentUser.uid });
         $("friendsStatus").textContent = "Do‘stlik so‘rovi yuborildi."; renderFriendSearchResults();
       } catch (e) { $("friendsStatus").textContent = netErr(e); }
     }
@@ -3449,13 +3450,13 @@
     }
     const withTO = (pr, ms) => Promise.race([pr, new Promise((_, rj) => setTimeout(() => rj(new Error("timeout")), ms || 12000))]);
     function loadScript(u) { return new Promise((res, rej) => { const el = document.createElement("script"); el.src = u; el.onload = res; el.onerror = () => rej(new Error("load")); document.head.appendChild(el); setTimeout(() => rej(new Error("load")), 9000); }); }
-    const fbReady = () => !!(window.firebase && firebase.database);
+    const fbReady = () => !!(window.firebase && firebase.database && firebase.auth);
     async function loadFirebaseLib() {
       for (let i = 0; i < 8 && !fbReady(); i++) await new Promise(r => setTimeout(r, 250));
       if (fbReady()) return;
       const srcs = [["https://cdn.jsdelivr.net/npm/firebase@10.12.2/", ".js"], ["https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/", ".min.js"]];
       for (const [b, x] of srcs) {
-        try { await loadScript(b + "firebase-app-compat" + x); await loadScript(b + "firebase-database-compat" + x); } catch (e) {}
+        try { await loadScript(b + "firebase-app-compat" + x); await loadScript(b + "firebase-database-compat" + x); await loadScript(b + "firebase-auth-compat" + x); } catch (e) {}
         if (fbReady()) return;
       }
     }
@@ -3465,6 +3466,7 @@
       if (!fbReady()) await loadFirebaseLib();
       if (!fbReady()) throw new Error("nolib");
       if (!FirebaseNet.init()) throw new Error("initfail:" + FirebaseNet.err);
+      if (!FirebaseNet.auth.currentUser) await FirebaseNet.auth.signInAnonymously();
     }
     const guardNet = fn => async (...a) => {
       try { lobbyMsg("Ulanmoqda…"); await withTO(ensureNet(), 30000); await withTO(fn(...a)); }
