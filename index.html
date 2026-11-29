@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="76v">
+<html lang="uz" data-version="77v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 76v</title>
+  <title>108 Karta — 77v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2056,7 +2056,78 @@
     .hand-fan-stage .playing-card.img-card.playable {
       filter:drop-shadow(0 0 3px #f5c84c) drop-shadow(0 5px 7px rgba(0,0,0,.55)) !important;
     }
-</style>
+
+    /* 77v: barcha 2–6 o'yinchi holatlari uchun o'qiladigan va to'qnashmaydigan stol */
+    .table-stage {
+      flex:0 0 clamp(300px,38vh,350px) !important;
+      min-height:clamp(300px,38vh,350px) !important;
+      width:100%; min-width:0; overflow:visible;
+    }
+    .table-stage > .table-center {
+      inset:34% 27% !important;
+      min-width:0; min-height:0;
+      transform:none !important;
+      transform-origin:center;
+      z-index:1;
+    }
+    .table-stage > .table-center::before { inset:-7px -7px !important; }
+    .bot-box.ring-seat {
+      width:clamp(112px,28vw,132px) !important;
+      max-width:132px !important;
+      min-width:0;
+      padding:7px 8px !important;
+      border-radius:13px;
+      z-index:5;
+      box-sizing:border-box;
+    }
+    .bot-box.ring-seat.active-turn { z-index:6; }
+    .bot-box.ring-seat .bot-name {
+      display:flex; align-items:center; gap:4px !important;
+      font-size:11.5px !important; line-height:1.25;
+    }
+    .bot-box.ring-seat .bot-name .seat-nm {
+      max-width:76px !important; min-width:0;
+      font-size:11px !important;
+    }
+    .bot-box.ring-seat .bot-score { font-size:11px !important; white-space:nowrap; }
+    .bot-box.ring-seat .avatar { width:22px !important; height:22px !important; }
+    .bot-box.ring-seat .bot-cards-mini {
+      min-height:18px !important; margin-top:4px !important; gap:3px !important;
+    }
+    .bot-box.ring-seat .mini-back {
+      width:11px !important; height:16px !important; border-width:1px;
+    }
+    .bot-box.ring-seat .seat-number {
+      flex-basis:19px; width:19px; height:19px; font-size:11px;
+    }
+    .bot-box.ring-seat .ring-you-label,
+    .bot-box.ring-seat .ring-turn-label { font-size:10px !important; }
+    @media (max-width:380px) {
+      .table-stage {
+        flex-basis:clamp(290px,38vh,325px) !important;
+        min-height:clamp(290px,38vh,325px) !important;
+      }
+      .table-stage > .table-center { inset:35% 28% !important; }
+      .bot-box.ring-seat {
+        width:clamp(104px,30vw,116px) !important;
+        padding:6px 6px !important;
+      }
+      .bot-box.ring-seat .bot-name { font-size:10.5px !important; }
+      .bot-box.ring-seat .bot-name .seat-nm {
+        max-width:54px !important; font-size:10px !important;
+      }
+      .bot-box.ring-seat .bot-score { font-size:10px !important; }
+      .bot-box.ring-seat .avatar { width:20px !important; height:20px !important; }
+    }
+    @media (max-width:600px) and (orientation:landscape) {
+      .table-stage {
+        flex-basis:250px !important; min-height:250px !important;
+      }
+      .table-stage > .table-center { inset:31% 29% !important; }
+      .bot-box.ring-seat { width:clamp(106px,19vw,120px) !important; }
+    }
+
+  </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -5838,22 +5909,44 @@
         return box;
       });
 
-      // Avval barcha o'rindiqlar DOM'ga qo'shiladi, keyin o'lchamlar bir marta
-      // olinadi. Bu mobil brauzerda takroriy layout hisoblashlarini kamaytiradi.
+      // O'rindiqlarni stol chetiga joylaymiz va markaziy karta zonasidan
+      // avtomatik ravishda tashqariga suramiz. Navbat almashishi koordinatani o'zgartirmaydi.
       const stageRect = botsRow.getBoundingClientRect();
+      const centerEl = document.querySelector("#tableStage > .table-center");
+      const centerRectRaw = centerEl ? centerEl.getBoundingClientRect() : null;
+      const centerBounds = centerRectRaw ? {
+        left: centerRectRaw.left - stageRect.left - 12,
+        right: centerRectRaw.right - stageRect.left + 12,
+        top: centerRectRaw.top - stageRect.top - 12,
+        bottom: centerRectRaw.bottom - stageRect.top + 12
+      } : null;
       const cx = stageRect.width / 2;
       const cy = stageRect.height / 2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       seats.forEach((box, i) => {
         const halfW = box.offsetWidth / 2;
         const halfH = box.offsetHeight / 2;
-        const radiusX = Math.max(0, cx - halfW - 7);
-        const radiusY = Math.max(0, cy - halfH - 7);
-        // Ekran koordinatalarida burchakning oshishi soat strelkasi yo'nalishidir.
+        const radiusX = Math.max(0, cx - halfW - 6);
+        const radiusY = Math.max(0, cy - halfH - 6);
+        // Birinchi o'rindiq pastda; qolganlari soat strelkasi bo'yicha.
         const angle = (90 + i * 360 / count) * Math.PI / 180;
-        let x = cx + Math.cos(angle) * radiusX;
-        let y = cy + Math.sin(angle) * radiusY;
-        x = Math.max(halfW + 5, Math.min(stageRect.width - halfW - 5, x));
-        y = Math.max(halfH + 5, Math.min(stageRect.height - halfH - 5, y));
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        let x = cx + dx * radiusX;
+        let y = cy + dy * radiusY;
+        x = clamp(x, halfW + 5, stageRect.width - halfW - 5);
+        y = clamp(y, halfH + 5, stageRect.height - halfH - 5);
+        const overlapsCenter = (px, py) => centerBounds &&
+          px + halfW > centerBounds.left && px - halfW < centerBounds.right &&
+          py + halfH > centerBounds.top && py - halfH < centerBounds.bottom;
+        // Agar panel markaziy karta maydoniga tegsa, yo'nalishni saqlagan holda
+        // stol chetiga qarab qadam-baqadam suriladi.
+        if (overlapsCenter(x, y)) {
+          for (let step = 1; step <= 36 && overlapsCenter(x, y); step++) {
+            const t = 1 + step * 0.035;
+            x = clamp(cx + dx * radiusX * t, halfW + 5, stageRect.width - halfW - 5);
+            y = clamp(cy + dy * radiusY * t, halfH + 5, stageRect.height - halfH - 5);
+          }
+        }
         box.style.left = `${x}px`;
         box.style.top = `${y}px`;
       });
