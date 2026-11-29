@@ -1626,6 +1626,15 @@
       .bot-box.ring-seat .avatar { width:19px!important; height:19px!important; }
       .status-banner { font-size:11px; padding:6px 7px; }
     }
+    @media (max-width:420px) and (orientation:portrait) {
+      .bot-box.ring-seat { width:clamp(84px,28vw,108px); padding:4px 4px; }
+      .bot-box.ring-seat .bot-name { font-size:9px; gap:2px; }
+      .bot-box.ring-seat .bot-name .seat-nm { max-width:38px; }
+      .bot-box.ring-seat .bot-score { font-size:9px; }
+      .bot-box.ring-seat .avatar { width:17px!important; height:17px!important; }
+      .bot-box.ring-seat .seat-number { flex-basis:16px; width:16px; height:16px; font-size:9px; }
+      .bot-box.ring-seat .mini-back { width:9px; height:13px; }
+    }
     @media (max-width:600px) and (orientation:landscape) {
       .table-stage { min-height:145px; }
       .table-stage > .table-center { inset:22% 26%; }
@@ -5234,17 +5243,41 @@
         `;
         botsRow.appendChild(box);
 
-        // O‘yinchi panellari har qanday ekran kengligida to‘liq ko‘rinsin.
-        // Radius panelning haqiqiy o‘lchamidan va stol maydonidan hisoblanadi.
+        // Seat positions are assigned around the actual table bounds, not on
+        // a circular orbit that can place upper seats over the central piles.
         const stageRect = botsRow.getBoundingClientRect();
-        const safeX = Math.max(0, (stageRect.width - box.offsetWidth - 12) / 2);
-        const safeY = Math.max(0, (stageRect.height - box.offsetHeight - 12) / 2);
-        const radiusX = Math.min(36, stageRect.width ? safeX / stageRect.width * 100 : 0);
-        const radiusY = Math.min(34, stageRect.height ? safeY / stageRect.height * 100 : 0);
-        const x = 50 + radiusX * Math.cos(angle);
-        const y = 50 + radiusY * Math.sin(angle);
-        box.style.left = `${x}%`;
-        box.style.top = `${y}%`;
+        const centerEl = botsRow.parentElement.querySelector(".table-center");
+        const centerRect = centerEl ? centerEl.getBoundingClientRect() : stageRect;
+        const halfW = box.offsetWidth / 2;
+        const halfH = box.offsetHeight / 2;
+        const topY = Math.max(halfH + 6, centerRect.top - stageRect.top - halfH - 9);
+        const bottomY = Math.min(stageRect.height - halfH - 6, centerRect.bottom - stageRect.top + halfH + 9);
+        const leftX = Math.max(halfW + 6, centerRect.left - stageRect.left - halfW - 9);
+        const rightX = Math.min(stageRect.width - halfW - 6, centerRect.right - stageRect.left + halfW + 9);
+        const compact = stageRect.width < 460;
+        const topSlots = count <= 2 ? [50] : count === 3 ? [32, 68] : count === 4 && compact ? [18, 50, 82] : count <= 5 ? [30, 70] : [18, 50, 82];
+        const lowerSlots = compact ? [18, 82] : [];
+        let x = stageRect.width / 2;
+        let y = stageRect.height / 2;
+        if (i === 0) {
+          x = stageRect.width / 2;
+          y = bottomY;
+        } else if (i <= topSlots.length) {
+          x = stageRect.width * topSlots[i - 1] / 100;
+          y = topY;
+        } else if (compact && i - topSlots.length <= lowerSlots.length) {
+          x = stageRect.width * lowerSlots[i - topSlots.length - 1] / 100;
+          y = bottomY;
+        } else {
+          const side = i - topSlots.length;
+          x = side % 2 ? leftX : rightX;
+          y = stageRect.height / 2;
+        }
+        // Clamp after measurement so no panel can be cut off at screen edges.
+        x = Math.max(halfW + 5, Math.min(stageRect.width - halfW - 5, x));
+        y = Math.max(halfH + 5, Math.min(stageRect.height - halfH - 5, y));
+        box.style.left = `${x}px`;
+        box.style.top = `${y}px`;
       });
     }
 
