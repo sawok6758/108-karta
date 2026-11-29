@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="73v">
+<html lang="uz" data-version="74v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 73v</title>
+  <title>108 Karta — 74v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1975,6 +1975,18 @@
       #startOverlay .menu-pane.active { animation: none !important; }
     }
 
+
+    /* 74v: mobil qurilmalarda haqiqiy aylana joylashuvi */
+    .table-stage { min-height:clamp(280px,34vh,330px) !important; }
+    .table-stage > .table-center {
+      inset:24% 23% !important;
+      top:24% !important;
+      bottom:24% !important;
+    }
+    @media (max-width:600px) and (orientation:landscape) {
+      .table-stage { min-height:210px !important; }
+      .table-stage > .table-center { inset:22% 24% !important; }
+    }
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2143,6 +2155,10 @@
           <div class="pane-title">🆕 Yangilanishlar tarixi</div>
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
+            <article class="release-item release-current">
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>74v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
+              <ul><li>Onlayn o‘yinda barcha o‘yinchilarga holat yangilanishlari bitta Firebase so‘rovida yuboriladi.</li><li>Yuborishlar navbat bilan bajarilib, eski o‘yin holati yangiroq holatni bosib ketishining oldi olindi.</li><li>O‘yinchilar stol atrofida aylana shaklida, soat strelkasi bo‘yicha joylashtirildi.</li><li>O‘rindiqlarni chizishda takroriy ekran o‘lchashlari kamaytirildi.</li></ul>
+            </article>
             <article class="release-item release-current">
               <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>73v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>O‘yin reaksiyalari yangilanib, 30 ta eng kerakli emoji qo‘shildi.</li><li>G‘alaba tovushi quvonchli, ko‘p qatlamli yangi kuyga almashtirildi.</li><li>Yangilanishlar tarixi 61v–73v oralig‘idagi muhim o‘zgarishlar bilan to‘ldirildi.</li></ul>
@@ -4040,14 +4056,35 @@
       return JSON.stringify(v);
     }
     function spectatorView() { return viewFor(0, true); }
-    let pubT = null;
+    let pubT = null, pubInFlight = false, pubDirty = false;
+    function flushOnlineViews() {
+      if (!(Online.active && Online.isHost && Online.started && Online.net)) return;
+      if (pubInFlight || !pubDirty) return;
+      pubDirty = false;
+      pubInFlight = true;
+      // Har bir o'yinchi va kuzatuvchi ko'rinishi bitta atomic Firebase update'da
+      // yuboriladi. Bu alohida set() so'rovlari sonini kamaytiradi va eski
+      // snapshotlarning keyinroq kelib, yangi holatni bosib ketishiga yo'l qo'ymaydi.
+      const patch = {};
+      for (let g = 1; g < state.players.length; g++) {
+        patch[`rooms/${Online.code}/view/${g}`] = viewFor(g);
+      }
+      patch[`rooms/${Online.code}/spectatorView`] = spectatorView();
+      Promise.resolve(Online.net.update(patch)).catch(err => {
+        console.warn("Online view publish failed", err);
+      }).finally(() => {
+        pubInFlight = false;
+        if (pubDirty) {
+          clearTimeout(pubT);
+          pubT = setTimeout(flushOnlineViews, 35);
+        }
+      });
+    }
     function schedulePublish() {
-      if (!(Online.active && Online.isHost && Online.started)) return;
+      if (!(Online.active && Online.isHost && Online.started && Online.net)) return;
+      pubDirty = true;
       clearTimeout(pubT);
-      pubT = setTimeout(() => {
-        for (let g = 1; g < state.players.length; g++) Online.net.set(`rooms/${Online.code}/view/${g}`, viewFor(g));
-        Online.net.set(`rooms/${Online.code}/spectatorView`, spectatorView());
-      }, 40);
+      pubT = setTimeout(flushOnlineViews, 45);
     }
     let rawSetStatus = null;
     function applyView(json) {
@@ -5682,15 +5719,12 @@
       botsRow.innerHTML = "";
       if (!count) return;
 
-      // Seat 1 is at the bottom; remaining seats continue clockwise.
-      players.forEach((p, i) => {
-        const angle = (90 + i * 360 / count) * Math.PI / 180;
+      // Har bir qurilmada o'z o'rni pastda; keyingi o'rinlar soat strelkasi
+      // bo'yicha bir xil burchak oralig'ida joylashadi.
+      const seats = players.map((p, i) => {
         const box = document.createElement("div");
         const isCurrent = state.currentTurn === i && !state.roundFinished && !state.matchOver;
         box.className = `bot-box ring-seat ${i === 0 ? "my-ring-seat" : ""} ${isCurrent ? "active-turn" : ""} ${p.eliminated ? "eliminated" : ""}`;
-        box.style.left = "50%";
-        box.style.top = "50%";
-        box.style.setProperty("--seat-index", String(i + 1));
         const miniBacks = i === 0 ? "" : Array.from({ length: Math.min(p.hand.length, 3) })
           .map(() => `<span class="mini-back"></span>`).join("");
         box.innerHTML = `
@@ -5704,44 +5738,23 @@
           ${isCurrent ? `<span class="ring-turn-label">● NAVBAT</span>` : ""}
         `;
         botsRow.appendChild(box);
+        return box;
+      });
 
-        // Seat positions are assigned around the actual table bounds, not on
-        // a circular orbit that can place upper seats over the central piles.
-        const stageRect = botsRow.getBoundingClientRect();
-        const centerEl = botsRow.parentElement.querySelector(".table-center");
-        const centerRect = centerEl ? centerEl.getBoundingClientRect() : stageRect;
+      // Avval barcha o'rindiqlar DOM'ga qo'shiladi, keyin o'lchamlar bir marta
+      // olinadi. Bu mobil brauzerda takroriy layout hisoblashlarini kamaytiradi.
+      const stageRect = botsRow.getBoundingClientRect();
+      const cx = stageRect.width / 2;
+      const cy = stageRect.height / 2;
+      seats.forEach((box, i) => {
         const halfW = box.offsetWidth / 2;
         const halfH = box.offsetHeight / 2;
-        // Seat rows use the stage edges; the table is resized into the free middle lane.
-        const topY = halfH + 6;
-        const bottomY = stageRect.height - halfH - 6;
-        const leftX = halfW + 6;
-        const rightX = stageRect.width - halfW - 6;
-        if (centerEl) {
-          const rowGap = Math.ceil(Math.max(...Array.from(botsRow.children).map(seat => seat.offsetHeight || 0)) + 18);
-          centerEl.style.top = rowGap + "px";
-          centerEl.style.bottom = rowGap + "px";
-        }
-        const compact = stageRect.width < 460;
-        const topSlots = count <= 2 ? [50] : count === 3 ? [32, 68] : count === 4 && compact ? [18, 50, 82] : count <= 5 ? [30, 70] : [18, 50, 82];
-        const lowerSlots = compact ? [18, 82] : [];
-        let x = stageRect.width / 2;
-        let y = stageRect.height / 2;
-        if (i === 0) {
-          x = stageRect.width / 2;
-          y = bottomY;
-        } else if (i <= topSlots.length) {
-          x = stageRect.width * topSlots[i - 1] / 100;
-          y = topY;
-        } else if (compact && i - topSlots.length <= lowerSlots.length) {
-          x = stageRect.width * lowerSlots[i - topSlots.length - 1] / 100;
-          y = bottomY;
-        } else {
-          const side = i - topSlots.length;
-          x = side % 2 ? leftX : rightX;
-          y = stageRect.height / 2;
-        }
-        // Clamp after measurement so no panel can be cut off at screen edges.
+        const radiusX = Math.max(0, cx - halfW - 7);
+        const radiusY = Math.max(0, cy - halfH - 7);
+        // Ekran koordinatalarida burchakning oshishi soat strelkasi yo'nalishidir.
+        const angle = (90 + i * 360 / count) * Math.PI / 180;
+        let x = cx + Math.cos(angle) * radiusX;
+        let y = cy + Math.sin(angle) * radiusY;
         x = Math.max(halfW + 5, Math.min(stageRect.width - halfW - 5, x));
         y = Math.max(halfH + 5, Math.min(stageRect.height - halfH - 5, y));
         box.style.left = `${x}px`;
