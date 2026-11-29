@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="63v">
+<html lang="uz" data-version="64v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 60v</title>
+  <title>108 Karta — 64v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -5214,13 +5214,11 @@
       // Seat 1 is at the bottom; remaining seats continue clockwise.
       players.forEach((p, i) => {
         const angle = (90 + i * 360 / count) * Math.PI / 180;
-        const x = 50 + 46 * Math.cos(angle);
-        const y = 50 + 38 * Math.sin(angle);
         const box = document.createElement("div");
         const isCurrent = state.currentTurn === i && !state.roundFinished && !state.matchOver;
         box.className = `bot-box ring-seat ${i === 0 ? "my-ring-seat" : ""} ${isCurrent ? "active-turn" : ""} ${p.eliminated ? "eliminated" : ""}`;
-        box.style.left = `${x}%`;
-        box.style.top = `${y}%`;
+        box.style.left = "50%";
+        box.style.top = "50%";
         box.style.setProperty("--seat-index", String(i + 1));
         const miniBacks = i === 0 ? "" : Array.from({ length: Math.min(p.hand.length, 3) })
           .map(() => `<span class="mini-back"></span>`).join("");
@@ -5235,6 +5233,18 @@
           ${isCurrent ? `<span class="ring-turn-label">● NAVBAT</span>` : ""}
         `;
         botsRow.appendChild(box);
+
+        // O‘yinchi panellari har qanday ekran kengligida to‘liq ko‘rinsin.
+        // Radius panelning haqiqiy o‘lchamidan va stol maydonidan hisoblanadi.
+        const stageRect = botsRow.getBoundingClientRect();
+        const safeX = Math.max(0, (stageRect.width - box.offsetWidth - 12) / 2);
+        const safeY = Math.max(0, (stageRect.height - box.offsetHeight - 12) / 2);
+        const radiusX = Math.min(36, stageRect.width ? safeX / stageRect.width * 100 : 0);
+        const radiusY = Math.min(34, stageRect.height ? safeY / stageRect.height * 100 : 0);
+        const x = 50 + radiusX * Math.cos(angle);
+        const y = 50 + radiusY * Math.sin(angle);
+        box.style.left = `${x}%`;
+        box.style.top = `${y}%`;
       });
     }
 
