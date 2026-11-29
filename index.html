@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="75v">
+<html lang="uz" data-version="76v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 75v</title>
+  <title>108 Karta — 76v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2011,6 +2011,51 @@
       border: 1.5px solid var(--gold) !important;
     }
     .hand-fan-stage .playing-card.not-playable { filter: none !important; }
+
+    /* 76v: kichik ekranlarda joylar markaziy stolga tegmaydigan ixcham aylana */
+    .table-stage {
+      flex:0 0 clamp(250px,32vh,300px) !important;
+      min-height:clamp(250px,32vh,300px) !important;
+      overflow:visible;
+    }
+    .table-stage > .table-center {
+      inset:31% 29% !important;
+      min-width:0;
+      transform:scale(.82);
+      transform-origin:center center;
+      z-index:1;
+    }
+    .table-stage > .table-center::before { inset:-5px -5px !important; }
+    .bot-box.ring-seat {
+      width:clamp(86px,25vw,110px) !important;
+      max-width:110px !important;
+      padding:4px 5px !important;
+      z-index:5;
+    }
+    .bot-box.ring-seat.active-turn { z-index:6; }
+    .bot-box.ring-seat .bot-name { gap:2px !important; }
+    .bot-box.ring-seat .bot-name .seat-nm { max-width:46px !important; }
+    .bot-box.ring-seat .bot-cards-mini { min-height:12px !important; margin-top:2px !important; }
+    .bot-box.ring-seat .mini-back { width:8px !important; height:12px !important; }
+    @media (max-width:380px) {
+      .table-stage { flex-basis:clamp(245px,31vh,280px) !important; min-height:clamp(245px,31vh,280px) !important; }
+      .table-stage > .table-center { inset:33% 30% !important; transform:scale(.76); }
+      .bot-box.ring-seat { width:clamp(82px,24vw,96px) !important; }
+      .bot-box.ring-seat .bot-name { font-size:8px !important; }
+      .bot-box.ring-seat .bot-name .seat-nm { max-width:37px !important; }
+    }
+    /* 76v: mast mos kelmagan kartalar eski uslubdagidek xira, moslari aniqroq */
+    .hand-fan-stage .playing-card.not-playable,
+    .hand-fan-stage .playing-card.img-card.not-playable {
+      filter:brightness(.60) saturate(.70) drop-shadow(0 4px 6px rgba(0,0,0,.5)) !important;
+    }
+    .hand-fan-stage .playing-card.playable {
+      filter:drop-shadow(0 0 2px rgba(245,200,76,.95)) drop-shadow(0 4px 7px rgba(0,0,0,.52)) !important;
+      border-color:rgba(245,200,76,.85) !important;
+    }
+    .hand-fan-stage .playing-card.img-card.playable {
+      filter:drop-shadow(0 0 3px #f5c84c) drop-shadow(0 5px 7px rgba(0,0,0,.55)) !important;
+    }
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2179,6 +2224,10 @@
           <div class="pane-title">🆕 Yangilanishlar tarixi</div>
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
+            <article class="release-item release-current">
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
+              <ul><li>Onlayn o‘yin holatini tarqatishdagi sun’iy 45 ms kutish olib tashlandi; yangilanishlar darhol navbatga qo‘yiladi.</li><li>Dama tashlanganda mehmon qurilmasida mast tanlash paneli tasdiqni kutmasdan darhol ko‘rinadi; tanlangan mast tasdiqdan keyin avtomatik yuboriladi.</li><li>O‘yinchilar aylana joylashuvi va markaziy stol o‘lchamlari mobil ekranlarda bir-biriga chiqmasligi uchun ixchamlashtirildi.</li><li>Mos kelmaydigan kartalar xiralashtirildi, mos kartalar esa yengil ajratib ko‘rsatiladi.</li></ul>
+            </article>
             <article class="release-item release-current">
               <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>75v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Navbatdagi o‘yinchi panelining pulsatsiyali miltillashi olib tashlandi.</li><li>Karta olish kolodasining takroriy kattalashib-kichrayishi va kuchli yaltirashi olib tashlandi.</li><li>Yurish mumkin bo‘lgan kartalardagi kuchli nur effekti va navbat kelganda kartalarning sakrab ko‘tarilishi olib tashlandi.</li><li>Navbat oddiy, doimiy chegara bilan ko‘rsatiladi; karta tanlash va o‘ynash boshqaruvlari saqlanadi.</li></ul>
@@ -4111,8 +4160,10 @@
     function schedulePublish() {
       if (!(Online.active && Online.isHost && Online.started && Online.net)) return;
       pubDirty = true;
+      // Harakat tugashi bilan keyingi event loop'da yuboramiz; 45ms sun'iy
+      // kutish navbat, karta va dama istagi oynasini kechiktirardi.
       clearTimeout(pubT);
-      pubT = setTimeout(flushOnlineViews, 45);
+      pubT = setTimeout(flushOnlineViews, 0);
     }
     let rawSetStatus = null;
     function applyView(json) {
@@ -4120,8 +4171,10 @@
       if (typeof NetworkDiagnostics !== "undefined") NetworkDiagnostics.noteView();
       const v = JSON.parse(json);
       const pending = Online.pendingAction;
+      let queuedWish = null;
       if (pending) {
         if (String(v._ackActionId || "") !== pending.id) return;
+        queuedWish = pending.queuedWish || null;
         clearTimeout(pending.timer);
         Online.pendingAction = null;
       }
@@ -4158,6 +4211,11 @@
         roundModalReadyAt = 0;
         const scoreModal = $("scoreModal");
         if (scoreModal) scoreModal.classList.remove("open");
+      }
+      // Dama ustidan mast tanlovi karta tasdiqlanishi bilan navbatdagi
+      // mustaqil action sifatida yuboriladi.
+      if (queuedWish && state.awaitingWishForPlayer === 0 && Online.guest()) {
+        setTimeout(() => applyWishSelection(0, queuedWish), 0);
       }
     }
     function hostAct(a) {
@@ -4673,7 +4731,7 @@
       try { snapshot = JSON.parse(JSON.stringify(state)); }
       catch (e) { return true; }
       const id = `${Online.seat}-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
-      const pending = { id, snapshot, timer: null };
+      const pending = { id, type, snapshot, timer: null, queuedWish: null };
       Online.pendingAction = pending;
       try { if (typeof runLocal === "function") runLocal(); else { setStatus("Harakat tasdiqlanmoqda…"); renderAll(); } }
       catch (e) {
@@ -4712,7 +4770,12 @@
             const c = p.hand.splice(at, 1)[0];
             assignTossTransform(c);
             state.discard.push(c);
-            setStatus("Karta yurishi tasdiqlanmoqda…");
+            if (c.rank === "Q" && c.suit !== "spades") {
+              state.awaitingWishForPlayer = 0;
+              setStatus("Dama tashlandi! Mast tanlang:");
+            } else {
+              setStatus("Karta yurishi tasdiqlanmoqda…");
+            }
             renderAll();
           }, () => {
             const p = state.players[0], c = p && p.hand.find(x => x.id === id);
@@ -4735,6 +4798,12 @@
       };
       const _wi = applyWishSelection; applyWishSelection = function (i, s) {
         if (Online.guest() && i === 0) {
+          if (Online.pendingAction && Online.pendingAction.type === "play" && state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)) {
+            Online.pendingAction.queuedWish = s;
+            $("wishBar").classList.remove("open");
+            setStatus("Mast tanlovi yuborishga tayyor…");
+            return;
+          }
           runGuestOptimisticAction("wish", { suit: s }, () => _wi.call(this, i, s), () => state.awaitingWishForPlayer === 0 && ["spades","clubs","hearts","diamonds"].includes(s)); return;
         }
         return _wi.apply(this, arguments);
