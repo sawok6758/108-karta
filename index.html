@@ -3261,7 +3261,7 @@
     }
     async function publishMyProfile() {
       if (!friendsNet || !friendsReadyForId) return;
-      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
+      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", uid: FirebaseNet.auth.currentUser.uid, clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
       paintPlayerId();
     }
     function friendUser(id) {
