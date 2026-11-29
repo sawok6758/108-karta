@@ -2860,34 +2860,66 @@
         o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime((vol || 0.15) * settings.volume, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
         o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d); } catch (e) {}
     }
-    function swish() {
+    function noiseFx(duration, lowCut, highCut, peak, attack, release, delay) {
       if (!settings.sound) return;
       try {
-        const a = getAC(), n = Math.floor(a.sampleRate * 0.16);
-        const buf = a.createBuffer(1, n, a.sampleRate), data = buf.getChannelData(0);
-        for (let i = 0; i < n; i++) {
-          const x = i / n;
-          const envelope = Math.sin(Math.PI * x) * (0.72 + 0.28 * (1 - x));
-          data[i] = (Math.random() * 2 - 1) * envelope;
+        const a = getAC(), startAt = a.currentTime + (delay || 0);
+        const count = Math.max(1, Math.floor(a.sampleRate * duration));
+        const buffer = a.createBuffer(1, count, a.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < count; i++) {
+          const x = i / count;
+          const fade = Math.min(1, x / Math.max(0.001, attack)) *
+            Math.min(1, (1 - x) / Math.max(0.001, release));
+          samples[i] = (Math.random() * 2 - 1) * fade;
         }
-        const source = a.createBufferSource(), low = a.createBiquadFilter(), high = a.createBiquadFilter(), gain = a.createGain();
-        high.type = "highpass"; high.frequency.value = 260;
-        low.type = "lowpass"; low.frequency.value = 1450; low.Q.value = 0.45;
-        gain.gain.setValueAtTime(0.0001, a.currentTime);
-        gain.gain.linearRampToValueAtTime(0.075 * settings.volume, a.currentTime + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.17);
-        source.buffer = buf; source.connect(high); high.connect(low); low.connect(gain); gain.connect(a.destination); source.start();
+        const source = a.createBufferSource();
+        const high = a.createBiquadFilter(), low = a.createBiquadFilter();
+        const gain = a.createGain();
+        high.type = "highpass"; high.frequency.value = lowCut;
+        low.type = "lowpass"; low.frequency.value = highCut; low.Q.value = 0.55;
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.linearRampToValueAtTime(peak * settings.volume, startAt + Math.max(0.008, attack));
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        source.buffer = buffer;
+        source.connect(high); high.connect(low); low.connect(gain); gain.connect(a.destination);
+        source.start(startAt); source.stop(startAt + duration);
       } catch (e) {}
     }
+    function softTone(frequency, duration, peak, delay, type) {
+      tone(frequency, duration, type || "sine", peak, delay || 0);
+    }
     const SFX = {
-      /* Yumshoq karta tovushlari: keskin shovqin va baland signal ishlatilmaydi. */
-      play() { tone(430, 0.095, "sine", 0.105); tone(620, 0.075, "sine", 0.075, 0.035); },
-      draw() { swish(); tone(520, 0.12, "sine", 0.035, 0.025); },
-      turn() { tone(587, 0.13, "sine", 0.085); tone(740, 0.17, "sine", 0.075, 0.105); },
-      bad() { tone(294, 0.16, "sine", 0.07); tone(220, 0.19, "sine", 0.055, 0.105); },
-      win() { [523, 659, 784, 988].forEach((f, i) => tone(f, 0.23, "sine", 0.105, i * 0.115)); },
-      lose() { tone(392, 0.18, "sine", 0.065); tone(330, 0.22, "sine", 0.055, 0.16); },
-      emoji() { tone(784, 0.075, "sine", 0.07); }
+      /* 72v: har bir hodisa uchun alohida, yumshoq va qisqa tovush dizayni. */
+      play() {
+        noiseFx(0.075, 520, 2300, 0.075, 0.006, 0.055, 0);
+        softTone(390, 0.075, 0.065, 0.012);
+      },
+      draw() {
+        /* Karta kolodadan sirg'alib chiqayotgandek mayin qog'oz shildirashi. */
+        noiseFx(0.235, 260, 1750, 0.145, 0.035, 0.15, 0);
+        noiseFx(0.055, 700, 2400, 0.035, 0.004, 0.04, 0.045);
+        softTone(205, 0.105, 0.045, 0.025);
+      },
+      turn() {
+        softTone(587, 0.14, 0.075, 0);
+        softTone(784, 0.17, 0.065, 0.105);
+      },
+      bad() {
+        noiseFx(0.07, 180, 850, 0.055, 0.004, 0.06, 0);
+        softTone(196, 0.19, 0.075, 0);
+      },
+      win() {
+        [523, 659, 784, 1047].forEach((f, i) => softTone(f, 0.24, 0.085, i * 0.12));
+      },
+      lose() {
+        softTone(392, 0.18, 0.055, 0);
+        softTone(294, 0.23, 0.05, 0.15);
+      },
+      emoji() {
+        noiseFx(0.045, 900, 2800, 0.04, 0.003, 0.04, 0);
+        softTone(740, 0.08, 0.055, 0.008);
+      }
     };
     function sfx(n) { if (settings.sound && settings.soundFx[n] !== false && SFX[n]) SFX[n](); }
     function vib(p) { if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
