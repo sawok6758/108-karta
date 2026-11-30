@@ -5980,12 +5980,17 @@
       botsRow.innerHTML = "";
       if (!count) return;
 
-      // Har bir qurilmada o'z o'rni pastda; keyingi o'rinlar soat strelkasi
-      // bo'yicha bir xil burchak oralig'ida joylashadi.
-      const seats = players.map((p, i) => {
+      // Seat 1 is at the bottom; remaining seats continue clockwise.
+      players.forEach((p, i) => {
+        const angle = (90 + i * 360 / count) * Math.PI / 180;
+        const x = 50 + 46 * Math.cos(angle);
+        const y = 50 + 38 * Math.sin(angle);
         const box = document.createElement("div");
         const isCurrent = state.currentTurn === i && !state.roundFinished && !state.matchOver;
         box.className = `bot-box ring-seat ${i === 0 ? "my-ring-seat" : ""} ${isCurrent ? "active-turn" : ""} ${p.eliminated ? "eliminated" : ""}`;
+        box.style.left = `${x}%`;
+        box.style.top = `${y}%`;
+        box.style.setProperty("--seat-index", String(i + 1));
         const miniBacks = i === 0 ? "" : Array.from({ length: Math.min(p.hand.length, 3) })
           .map(() => `<span class="mini-back"></span>`).join("");
         box.innerHTML = `
@@ -5999,70 +6004,7 @@
           ${isCurrent ? `<span class="ring-turn-label">● NAVBAT</span>` : ""}
         `;
         botsRow.appendChild(box);
-        return box;
       });
-
-      // Joylashuv: har bir panelning haqiqiy o'lchami, markaziy karta maydoni
-      // va boshqa panellar bilan masofa hisobga olinadi. Sig'masa sahna balandlashadi.
-      const layoutSeats = () => {
-        const stageRect = botsRow.getBoundingClientRect();
-        if (stageRect.width < 1 || stageRect.height < 1) return;
-        const cx = stageRect.width / 2, cy = stageRect.height / 2;
-        const metrics = seats.map(box => ({
-          w: Math.max(box.offsetWidth, 84), h: Math.max(box.offsetHeight, 42)
-        }));
-        const gap = Math.max(7, Math.min(12, stageRect.width * 0.018));
-        const safeW = stageRect.width * 0.19;
-        const safeH = stageRect.height * 0.11;
-        let best = null;
-        // Burchaklarni ozgina aylantirib ko'rish: markaziy koloda va tashlangan
-        // kartalarga ham, qo'shni o'yinchi panellariga ham tegmaydigan variant tanlanadi.
-        for (let scale = 1; scale >= 0.72 && !best; scale -= 0.04) {
-          for (let turn = 0; turn < 360 && !best; turn += 5) {
-            const points = metrics.map((m, i) => {
-              const a = (90 + turn + i * 360 / count) * Math.PI / 180;
-              const rx = Math.max(0, (cx - m.w / 2 - gap) * scale);
-              const ry = Math.max(0, (cy - m.h / 2 - gap) * scale);
-              return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, w:m.w, h:m.h };
-            });
-            let valid = true;
-            for (let i = 0; i < points.length && valid; i++) {
-              const p = points[i];
-              if (p.x-p.w/2 < 2 || p.x+p.w/2 > stageRect.width-2 ||
-                  p.y-p.h/2 < 2 || p.y+p.h/2 > stageRect.height-2) { valid=false; break; }
-              if (Math.abs(p.x-cx) < safeW+p.w/2+gap && Math.abs(p.y-cy) < safeH+p.h/2+gap) { valid=false; break; }
-              for (let j = 0; j < i; j++) {
-                const q = points[j];
-                if (Math.abs(p.x-q.x) < (p.w+q.w)/2+gap &&
-                    Math.abs(p.y-q.y) < (p.h+q.h)/2+gap) { valid=false; break; }
-              }
-            }
-            if (valid) best = points;
-          }
-        }
-        // Juda tor ekranlarda ham panel ustma-ust tushmasligi uchun joylarni
-        // chetga chiqarish o'rniga sahnani kengaytiramiz va qayta hisoblaymiz.
-        if (!best) {
-          const needed = Math.max(360, seats.reduce((m,b)=>Math.max(m,b.offsetHeight),0)*2 + 190);
-          botsRow.parentElement.style.minHeight = needed + "px";
-          botsRow.parentElement.style.flexBasis = needed + "px";
-          if (!botsRow._layoutRetry) {
-            botsRow._layoutRetry = true;
-            requestAnimationFrame(() => { botsRow._layoutRetry = false; layoutSeats(); });
-          }
-          return;
-        }
-        seats.forEach((box, i) => {
-          box.style.left = best[i].x + "px";
-          box.style.top = best[i].y + "px";
-        });
-      };
-      layoutSeats();
-      if (!botsRow._seatResizeObserver && typeof ResizeObserver !== "undefined") {
-        botsRow._seatResizeObserver = new ResizeObserver(() => requestAnimationFrame(layoutSeats));
-        botsRow._seatResizeObserver.observe(botsRow);
-      }
-      requestAnimationFrame(layoutSeats);
     }
 
     function renderCenter() {
@@ -6179,7 +6121,7 @@
             arcDrop = Math.pow(norm, 2) * arcExtra;
           }
           const peek = card.id === handPeekId;
-          const lift = peek ? -18 : 0;
+          const lift = (isHumanTurn && playable ? -11 : 0) + (peek ? -18 : 0);
 
           cardEl.style.bottom = "auto";
           cardEl.style.top = `${TOP_PAD + row * ROW_GAP}px`;
