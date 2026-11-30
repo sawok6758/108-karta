@@ -2108,10 +2108,10 @@
 
 
     /* 81v: safe circular seating and reliable touch targets */
-    .table-stage { flex:0 0 clamp(340px,42vh,470px) !important; min-height:340px !important; }
-    .table-stage > .table-center { inset:34% 29% !important; z-index:1; }
+    .table-stage { flex:0 0 clamp(420px,48vh,490px) !important; min-height:420px !important; }
+    .table-stage > .table-center { inset:37% 31% !important; z-index:1; }
     .bots-row { z-index:5; overflow:visible; }
-    .bot-box.ring-seat { width:clamp(88px,25vw,116px) !important; max-width:116px !important; box-sizing:border-box; }
+    .bot-box.ring-seat { width:clamp(88px,22vw,104px) !important; max-width:104px !important; box-sizing:border-box; }
     .bot-box.ring-seat.active-turn { z-index:6; }
     .friend-action, .friends-search-row button, .friends-id-card button, .emoji-btn, .emoji-item {
       position:relative; z-index:2; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
@@ -2122,17 +2122,17 @@
     .emoji-panel { z-index:2147483000 !important; pointer-events:auto !important; }
     .emoji-item { min-width:46px; min-height:46px; }
     @media (max-width:600px) {
-      .table-stage { flex-basis:clamp(340px,43vh,470px) !important; min-height:340px !important; }
-      .table-stage > .table-center { inset:34% 29% !important; }
-      .bot-box.ring-seat { width:clamp(86px,25vw,108px) !important; padding:4px 5px !important; }
+      .table-stage { flex-basis:clamp(420px,48vh,490px) !important; min-height:420px !important; }
+      .table-stage > .table-center { inset:37% 31% !important; }
+      .bot-box.ring-seat { width:88px !important; padding:4px 5px !important; }
     }
     @media (max-width:380px) {
-      .table-stage { flex-basis:clamp(350px,45vh,470px) !important; min-height:350px !important; }
-      .table-stage > .table-center { inset:34% 29% !important; }
+      .table-stage { flex-basis:clamp(420px,48vh,490px) !important; min-height:420px !important; }
+      .table-stage > .table-center { inset:37% 31% !important; }
       .bot-box.ring-seat { width:86px !important; padding:4px !important; }
     }
     @media (max-width:600px) and (orientation:landscape) {
-      .table-stage { flex-basis:320px !important; min-height:320px !important; }
+      .table-stage { flex-basis:360px !important; min-height:360px !important; }
     }
 
 </style>
@@ -6012,8 +6012,8 @@
           w: Math.max(box.offsetWidth, 84), h: Math.max(box.offsetHeight, 42)
         }));
         const gap = Math.max(7, Math.min(12, stageRect.width * 0.018));
-        const safeW = stageRect.width * 0.35;
-        const safeH = stageRect.height * 0.25;
+        const safeW = stageRect.width * 0.19;
+        const safeH = stageRect.height * 0.11;
         let best = null;
         // Burchaklarni ozgina aylantirib ko'rish: markaziy koloda va tashlangan
         // kartalarga ham, qo'shni o'yinchi panellariga ham tegmaydigan variant tanlanadi.
@@ -6044,7 +6044,8 @@
         // chetga chiqarish o'rniga sahnani kengaytiramiz va qayta hisoblaymiz.
         if (!best) {
           const needed = Math.max(360, seats.reduce((m,b)=>Math.max(m,b.offsetHeight),0)*2 + 190);
-          botsRow.style.minHeight = needed + "px";
+          botsRow.parentElement.style.minHeight = needed + "px";
+          botsRow.parentElement.style.flexBasis = needed + "px";
           if (!botsRow._layoutRetry) {
             botsRow._layoutRetry = true;
             requestAnimationFrame(() => { botsRow._layoutRetry = false; layoutSeats(); });
