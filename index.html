@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="80v">
+<html lang="uz" data-version="81v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 80v</title>
+  <title>108 Karta — 81v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2106,6 +2106,35 @@
       .table-stage > .table-center { inset:22% 20% !important; }
     }
 
+
+    /* 81v: safe circular seating and reliable touch targets */
+    .table-stage { flex:0 0 clamp(340px,42vh,470px) !important; min-height:340px !important; }
+    .table-stage > .table-center { inset:34% 29% !important; z-index:1; }
+    .bots-row { z-index:5; overflow:visible; }
+    .bot-box.ring-seat { width:clamp(88px,25vw,116px) !important; max-width:116px !important; box-sizing:border-box; }
+    .bot-box.ring-seat.active-turn { z-index:6; }
+    .friend-action, .friends-search-row button, .friends-id-card button, .emoji-btn, .emoji-item {
+      position:relative; z-index:2; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      user-select:none; -webkit-user-select:none; cursor:pointer; min-height:38px;
+    }
+    .friend-action[data-action-busy="1"] { opacity:.6; }
+    .friend-card, .friend-actions, .friends-search-row { position:relative; }
+    .emoji-panel { z-index:2147483000 !important; pointer-events:auto !important; }
+    .emoji-item { min-width:46px; min-height:46px; }
+    @media (max-width:600px) {
+      .table-stage { flex-basis:clamp(340px,43vh,470px) !important; min-height:340px !important; }
+      .table-stage > .table-center { inset:34% 29% !important; }
+      .bot-box.ring-seat { width:clamp(86px,25vw,108px) !important; padding:4px 5px !important; }
+    }
+    @media (max-width:380px) {
+      .table-stage { flex-basis:clamp(350px,45vh,470px) !important; min-height:350px !important; }
+      .table-stage > .table-center { inset:34% 29% !important; }
+      .bot-box.ring-seat { width:86px !important; padding:4px !important; }
+    }
+    @media (max-width:600px) and (orientation:landscape) {
+      .table-stage { flex-basis:320px !important; min-height:320px !important; }
+    }
+
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2970,21 +2999,40 @@
         const pr = panel.getBoundingClientRect();
         if (pr.top < 8) panel.style.top = Math.min(window.innerHeight - pr.height - 8, r.bottom + 8) + "px";
       };
-      panel.querySelectorAll(".emoji-item").forEach(btn => btn.addEventListener("click", e => {
-        e.preventDefault();
-        e.stopPropagation();
+      let lastEmojiPointerAt = 0;
+      const chooseEmoji = (e, btn) => {
+        e.preventDefault(); e.stopPropagation();
         const emoji = btn.textContent;
         panel.classList.remove("open");
         if (Date.now() - lastEmojiAt < 1200) return;
         lastEmojiAt = Date.now();
         sendEmoji(0, emoji);
-      }));
-      emojiButton.addEventListener("click", e => {
-        e.preventDefault();
-        e.stopPropagation();
+      };
+      panel.querySelectorAll(".emoji-item").forEach(btn => {
+        btn.addEventListener("pointerup", e => {
+          if (e.pointerType !== "touch") return;
+          lastEmojiPointerAt = Date.now();
+          chooseEmoji(e, btn);
+        });
+        btn.addEventListener("click", e => {
+          if (Date.now() - lastEmojiPointerAt < 700) return;
+          chooseEmoji(e, btn);
+        });
+      });
+      const toggleEmojiPanel = e => {
+        e.preventDefault(); e.stopPropagation();
         const opening = !panel.classList.contains("open");
         panel.classList.toggle("open", opening);
         if (opening) placeEmojiPanel();
+      };
+      emojiButton.addEventListener("pointerup", e => {
+        if (e.pointerType !== "touch") return;
+        lastEmojiPointerAt = Date.now();
+        toggleEmojiPanel(e);
+      });
+      emojiButton.addEventListener("click", e => {
+        if (Date.now() - lastEmojiPointerAt < 700) return;
+        toggleEmojiPanel(e);
       });
       document.addEventListener("pointerdown", e => {
         if (!panel.contains(e.target) && !emojiButton.contains(e.target)) panel.classList.remove("open");
@@ -3773,22 +3821,38 @@
       // One delegated capture handler survives list re-renders and mobile tap quirks.
       if (!document.documentElement.dataset.friendActionsBound) {
         document.documentElement.dataset.friendActionsBound = "1";
-        document.addEventListener("click", event => {
-          const b = event.target && event.target.closest ? event.target.closest(
-            "[data-friend-add],[data-request-accept],[data-request-reject],[data-request-cancel],[data-invite-friend],[data-remove-friend],[data-invite-accept],[data-invite-reject],[data-lobby-invite]"
-          ) : null;
-          if (!b || b.disabled) return;
+        const friendActionSelector = "[data-friend-add],[data-request-accept],[data-request-reject],[data-request-cancel],[data-invite-friend],[data-remove-friend],[data-invite-accept],[data-invite-reject],[data-lobby-invite]";
+        let lastTouchActionAt = 0;
+        const runFriendAction = event => {
+          const b = event.target && event.target.closest ? event.target.closest(friendActionSelector) : null;
+          if (!b || b.disabled || b.dataset.actionBusy === "1") return;
           event.preventDefault();
           event.stopPropagation();
-          if (b.hasAttribute("data-friend-add")) sendFriendRequest(b.dataset.friendAdd);
-          else if (b.hasAttribute("data-request-accept")) acceptFriendRequest(b.dataset.requestAccept);
-          else if (b.hasAttribute("data-request-reject")) rejectFriendRequest(b.dataset.requestReject);
-          else if (b.hasAttribute("data-request-cancel")) cancelFriendRequest(b.dataset.requestCancel);
-          else if (b.hasAttribute("data-invite-friend")) sendRoomInvite(b.dataset.inviteFriend);
-          else if (b.hasAttribute("data-remove-friend")) removeFriend(b.dataset.removeFriend);
-          else if (b.hasAttribute("data-invite-accept")) answerRoomInvite(b.dataset.inviteAccept, true);
-          else if (b.hasAttribute("data-invite-reject")) answerRoomInvite(b.dataset.inviteReject, false);
-          else if (b.hasAttribute("data-lobby-invite")) sendRoomInvite(b.dataset.lobbyInvite);
+          b.dataset.actionBusy = "1";
+          let task;
+          if (b.hasAttribute("data-friend-add")) task = sendFriendRequest(b.dataset.friendAdd);
+          else if (b.hasAttribute("data-request-accept")) task = acceptFriendRequest(b.dataset.requestAccept);
+          else if (b.hasAttribute("data-request-reject")) task = rejectFriendRequest(b.dataset.requestReject);
+          else if (b.hasAttribute("data-request-cancel")) task = cancelFriendRequest(b.dataset.requestCancel);
+          else if (b.hasAttribute("data-invite-friend")) task = sendRoomInvite(b.dataset.inviteFriend);
+          else if (b.hasAttribute("data-remove-friend")) task = removeFriend(b.dataset.removeFriend);
+          else if (b.hasAttribute("data-invite-accept")) task = answerRoomInvite(b.dataset.inviteAccept, true);
+          else if (b.hasAttribute("data-invite-reject")) task = answerRoomInvite(b.dataset.inviteReject, false);
+          else if (b.hasAttribute("data-lobby-invite")) task = sendRoomInvite(b.dataset.lobbyInvite);
+          Promise.resolve(task).finally(() => { delete b.dataset.actionBusy; });
+        };
+        // Android/iOS taplarda pointerup darhol ishlaydi; keyingi sintetik click
+        // ikkinchi marta amal bajarmasligi uchun qisqa muddat bloklanadi.
+        document.addEventListener("pointerup", event => {
+          if (event.pointerType !== "touch") return;
+          if (event.target && event.target.closest && event.target.closest(friendActionSelector)) {
+            lastTouchActionAt = Date.now();
+            runFriendAction(event);
+          }
+        }, true);
+        document.addEventListener("click", event => {
+          if (Date.now() - lastTouchActionAt < 700) return;
+          runFriendAction(event);
         }, true);
       }
 
@@ -5938,22 +6002,58 @@
         return box;
       });
 
-      // O'rindiqlar ko'rinadigan bo'lgach ham qayta joylashadi (mobil resize/orientation).
+      // Joylashuv: har bir panelning haqiqiy o'lchami, markaziy karta maydoni
+      // va boshqa panellar bilan masofa hisobga olinadi. Sig'masa sahna balandlashadi.
       const layoutSeats = () => {
         const stageRect = botsRow.getBoundingClientRect();
         if (stageRect.width < 1 || stageRect.height < 1) return;
-        const cx = stageRect.width / 2;
-        const cy = stageRect.height / 2;
+        const cx = stageRect.width / 2, cy = stageRect.height / 2;
+        const metrics = seats.map(box => ({
+          w: Math.max(box.offsetWidth, 84), h: Math.max(box.offsetHeight, 42)
+        }));
+        const gap = Math.max(7, Math.min(12, stageRect.width * 0.018));
+        const safeW = stageRect.width * 0.35;
+        const safeH = stageRect.height * 0.25;
+        let best = null;
+        // Burchaklarni ozgina aylantirib ko'rish: markaziy koloda va tashlangan
+        // kartalarga ham, qo'shni o'yinchi panellariga ham tegmaydigan variant tanlanadi.
+        for (let scale = 1; scale >= 0.72 && !best; scale -= 0.04) {
+          for (let turn = 0; turn < 360 && !best; turn += 5) {
+            const points = metrics.map((m, i) => {
+              const a = (90 + turn + i * 360 / count) * Math.PI / 180;
+              const rx = Math.max(0, (cx - m.w / 2 - gap) * scale);
+              const ry = Math.max(0, (cy - m.h / 2 - gap) * scale);
+              return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, w:m.w, h:m.h };
+            });
+            let valid = true;
+            for (let i = 0; i < points.length && valid; i++) {
+              const p = points[i];
+              if (p.x-p.w/2 < 2 || p.x+p.w/2 > stageRect.width-2 ||
+                  p.y-p.h/2 < 2 || p.y+p.h/2 > stageRect.height-2) { valid=false; break; }
+              if (Math.abs(p.x-cx) < safeW+p.w/2+gap && Math.abs(p.y-cy) < safeH+p.h/2+gap) { valid=false; break; }
+              for (let j = 0; j < i; j++) {
+                const q = points[j];
+                if (Math.abs(p.x-q.x) < (p.w+q.w)/2+gap &&
+                    Math.abs(p.y-q.y) < (p.h+q.h)/2+gap) { valid=false; break; }
+              }
+            }
+            if (valid) best = points;
+          }
+        }
+        // Juda tor ekranlarda ham panel ustma-ust tushmasligi uchun joylarni
+        // chetga chiqarish o'rniga sahnani kengaytiramiz va qayta hisoblaymiz.
+        if (!best) {
+          const needed = Math.max(360, seats.reduce((m,b)=>Math.max(m,b.offsetHeight),0)*2 + 190);
+          botsRow.style.minHeight = needed + "px";
+          if (!botsRow._layoutRetry) {
+            botsRow._layoutRetry = true;
+            requestAnimationFrame(() => { botsRow._layoutRetry = false; layoutSeats(); });
+          }
+          return;
+        }
         seats.forEach((box, i) => {
-          const halfW = box.offsetWidth / 2;
-          const halfH = box.offsetHeight / 2;
-          const radiusX = Math.max(0, cx - halfW - 6);
-          const radiusY = Math.max(0, cy - halfH - 6);
-          const angle = (90 + i * 360 / count) * Math.PI / 180;
-          const x = Math.max(halfW + 4, Math.min(stageRect.width - halfW - 4, cx + Math.cos(angle) * radiusX));
-          const y = Math.max(halfH + 4, Math.min(stageRect.height - halfH - 4, cy + Math.sin(angle) * radiusY));
-          box.style.left = x + "px";
-          box.style.top = y + "px";
+          box.style.left = best[i].x + "px";
+          box.style.top = best[i].y + "px";
         });
       };
       layoutSeats();
