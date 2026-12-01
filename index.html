@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="86v">
+<html lang="uz" data-version="87v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 86v</title>
+  <title>108 Karta — 87v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2181,6 +2181,29 @@
 
     @media(max-width:600px){#voiceDock{right:8px;bottom:calc(9px + env(safe-area-inset-bottom));gap:6px;padding:7px 8px;border-radius:17px}#voiceDock .voice-control{width:43px;height:43px;border-radius:14px;font-size:19px}#voiceStatus{max-width:88px;min-width:62px;font-size:9px}}
 
+
+    /* ===== 87v HOTFIX: restore mobile menu pane sizing ===== */
+    #startOverlay .start-card.menu-shell{
+      display:flex!important;flex-direction:row!important;align-items:stretch!important;
+      width:calc(100% - 20px)!important;max-width:590px!important;min-width:0!important;
+      box-sizing:border-box!important;
+    }
+    #startOverlay .menu-nav{flex:0 0 72px!important;width:72px!important;min-width:72px!important;min-height:0!important;}
+    #startOverlay .menu-body{display:block!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;overflow-x:hidden!important;}
+    #startOverlay .menu-pane{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+    #startOverlay .menu-pane>*{max-width:100%;min-width:0;box-sizing:border-box;}
+    #startOverlay .menu-pane .future-note{display:flex!important;flex:0 1 auto!important;align-self:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+    #startOverlay .menu-pane .future-note>div{flex:1 1 auto!important;min-width:0!important;width:auto!important;}
+    #startOverlay .menu-pane .future-note p{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+    #startOverlay .menu-body .game-logo p{max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+    @media(max-width:600px){
+      #startOverlay .start-card.menu-shell{width:calc(100% - 20px)!important;max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;}
+      #startOverlay .menu-nav{flex-basis:68px!important;width:68px!important;min-width:68px!important;}
+      #startOverlay .menu-body{padding:12px 10px!important;height:100%!important;}
+    }
+    /* Voice controls belong to the game toolbar, never float over the menu or cards. */
+    #voiceDock{position:relative!important;right:auto!important;bottom:auto!important;flex:0 0 auto!important;}
+
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2352,7 +2375,11 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>86v</b></div><span class="release-date">2026-yil 1-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>87v</b></div><span class="release-date">2026-yil 1-dekabr</span></div>
+              <ul><li>Mobil qurilmalarda asosiy menyu bo‘limlari siqilib, matnlar ustma-ust chiqishiga sabab bo‘lgan joylashuv muammosi uchun tuzatish kiritildi.</li><li>Menyu yon paneli va asosiy kontent kengligi aniq ajratildi; yangilanishlar kartochkasi endi balandlikni sun’iy egallamasligi uchun cheklovlar qo‘shildi.</li><li>Ovozli chat boshqaruvlari o‘yin panelida qoladi va menyu yoki kartalar ustiga suzib chiqmaydi.</li></ul>
+            </article>
+            <article class="release-item">
+              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>86v</b></div><span class="release-date">2026-yil 1-dekabr</span></div><span class="release-date">2026-yil 1-dekabr</span></div>
               <ul><li>Onlayn xonalarga ixtiyoriy ovozli chatning dastlabki sinov versiyasi qo‘shildi: o‘yinchi mikrofonini o‘zi yoqadi yoki o‘chiradi.</li><li>Boshqa o‘yinchilar ovozini alohida yoqish va o‘chirish boshqaruvi qo‘shildi; mikrofon ruxsati berilmasa, karta o‘yini davom etadi.</li><li>Ovozli aloqa WebRTC orqali ishlaydi, Firebase faqat ulanish signallarini almashadi. Hozircha bepul STUN serverlari bilan sinov rejimida.</li><li>Ovozli chat o‘yin qoidalari, karta yurishlari va navbat tizimidan alohida ishlaydi. Turli telefon va tarmoqlarda sinov hali talab qilinadi.</li></ul>
             </article>
             <article class="release-item">
