@@ -630,6 +630,16 @@
       box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
     }
 
+    .act-btn.draw.pending-action:disabled {
+      opacity: .78;
+      animation: drawPendingPulse .85s ease-in-out infinite alternate;
+    }
+
+    @keyframes drawPendingPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.22); }
+    }
+
     .act-btn.pass {
       background: linear-gradient(135deg, #64748b, #475569);
       color: #fff;
@@ -4372,7 +4382,9 @@
         pubInFlight = false;
         if (pubDirty) {
           clearTimeout(pubT);
-          pubT = setTimeout(flushOnlineViews, 35);
+          // Old snapshot yuborilishi tugashi bilan eng so‘nggi holatni darhol jo‘natamiz.
+          // Qo‘shimcha 35ms kutish mehmonlarning navbat yangilanishini sekinlashtirardi.
+          pubT = setTimeout(flushOnlineViews, 0);
         }
       });
     }
@@ -4952,7 +4964,13 @@
       const id = `${Online.seat}-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
       const pending = { id, type, snapshot, timer: null, queuedWish: null };
       Online.pendingAction = pending;
-      try { if (typeof runLocal === "function") runLocal(); else { setStatus("Harakat tasdiqlanmoqda…"); renderAll(); } }
+      try {
+        if (typeof runLocal === "function") runLocal();
+        else {
+          setStatus(type === "draw" ? "Karta olinmoqda…" : "Harakat tasdiqlanmoqda…");
+          renderAll();
+        }
+      }
       catch (e) {
         Online.pendingAction = null;
         Object.keys(state).forEach(k => delete state[k]);
@@ -4987,11 +5005,34 @@
             const p = state.players[0], at = p && p.hand.findIndex(x => x.id === id);
             if (at < 0) return;
             const c = p.hand.splice(at, 1)[0];
+            const handEmpty = p.hand.length === 0;
             assignTossTransform(c);
             state.discard.push(c);
-            if (c.rank === "Q" && c.suit !== "spades" && p.hand.length > 0) {
+            // Faqat yashirin qo‘l/dasta ma'lumotiga bog‘liq bo‘lmagan
+            // holatlarni mehmon ekranida oldindan ko‘rsatamiz.
+            // Xona egasining tasdig‘i kelganda to‘liq rasmiy holat bilan almashtiriladi.
+            if (c.rank === "8") {
+              state.mustCoverEightOrAce = true;
+              setStatus(gameMsg(handEmpty ? "eightLast" : "eightPlayed", { name: p.name, card: gameCard(c) }));
+            } else if (c.rank === "A" && activePlayers().length === 2) {
+              state.mustCoverEightOrAce = true;
+              setStatus(gameMsg(handEmpty ? "aceTwoLast" : "aceTwoPlayed", { name: p.name, card: gameCard(c) }));
+            } else if (!handEmpty && c.rank === "Q" && c.suit === "spades") {
+              state.wishedSuit = "spades";
+              state.currentTurn = nextActiveIndex(0, 1);
+              setStatus(gameMsg("queenSpadePlayed", { name: p.name, next: state.players[state.currentTurn].name }));
+            } else if (!handEmpty && c.rank === "Q") {
               state.awaitingWishForPlayer = 0;
-              setStatus("Dama tashlandi! Mast tanlang:");
+              setStatus(gameMsg("queenPlayed", { card: gameCard(c) }));
+            } else if (!handEmpty && c.rank === "A") {
+              state.mustCoverEightOrAce = false;
+              const skippedIdx = nextActiveIndex(0, 1);
+              state.currentTurn = nextActiveIndex(skippedIdx, 1);
+              setStatus(gameMsg("aceSkipped", { name: p.name, card: gameCard(c), skipped: state.players[skippedIdx].name, next: state.players[state.currentTurn].name }));
+            } else if (!handEmpty && c.rank !== "6" && c.rank !== "7" && !(c.rank === "K" && c.suit === "spades")) {
+              state.mustCoverEightOrAce = false;
+              state.currentTurn = nextActiveIndex(0, 1);
+              setStatus(gameMsg("normalPlayed", { name: p.name, card: gameCard(c), next: state.players[state.currentTurn].name }));
             } else {
               setStatus("Karta yurishi tasdiqlanmoqda…");
             }
@@ -6130,7 +6171,7 @@
         return;
       }
 
-      const isHumanTurn = state.currentTurn === 0 && !me.eliminated && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null;
+      const isHumanTurn = state.currentTurn === 0 && !me.eliminated && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && !(Online.guest() && !!Online.pendingAction);
       const count = me.hand.length;
       const cardW = 84, cardH = 122;
       const TOP_PAD = 26, ROW_GAP = 36, MIN_STEP = 25, MAX_STEP = 54;
@@ -6199,6 +6240,8 @@
 
       const drawBtn = document.getElementById("drawBtn");
       const passBtn = document.getElementById("passBtn");
+      const waitingForDraw = Online.guest() && !!Online.pendingAction && Online.pendingAction.type === "draw";
+      drawBtn.classList.toggle("pending-action", waitingForDraw);
 
       if (state.pendingDrawCount > 0) {
         drawBtn.textContent = localizeRuntime(gameMsg("drawMore", { count: state.pendingDrawCount }));
