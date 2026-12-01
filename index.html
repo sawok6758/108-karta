@@ -2172,6 +2172,13 @@
     #voiceStatus .voice-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a7a7a7;margin-right:4px}
     #voiceStatus.voice-live .voice-dot{background:#6ee39a;box-shadow:0 0 8px #6ee39a}
     #voiceRemoteAudio{display:none}
+
+    #voiceDock{position:relative;right:auto;bottom:auto;flex:0 0 auto;gap:5px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    #voiceDock .voice-control{width:38px;height:38px;border-radius:12px;font-size:18px}
+    #voiceStatus{min-width:68px;max-width:76px;font-size:9px}
+    #voiceStatus strong{font-size:10px}
+    @media(max-width:600px){#voiceDock{gap:4px;padding:0}#voiceDock .voice-control{width:34px;height:34px;border-radius:10px;font-size:16px}#voiceStatus{display:none}}
+
     @media(max-width:600px){#voiceDock{right:8px;bottom:calc(9px + env(safe-area-inset-bottom));gap:6px;padding:7px 8px;border-radius:17px}#voiceDock .voice-control{width:43px;height:43px;border-radius:14px;font-size:19px}#voiceStatus{max-width:88px;min-width:62px;font-size:9px}}
 
 </style>
@@ -4798,7 +4805,7 @@
           '<div id="voiceStatus"><strong>Ovozli aloqa</strong><span class="voice-dot"></span><span id="voiceStatusText">O‘chiq</span></div>'+
           '<button type="button" class="voice-control voice-muted" id="voiceMicBtn" aria-label="Mikrofonni yoqish" aria-pressed="false" title="Mikrofon">🎙️</button>'+
           '<button type="button" class="voice-control" id="voiceSpeakerBtn" aria-label="Ovozni o‘chirish" aria-pressed="true" title="Ovozni boshqarish">🔊</button>';
-        document.body.appendChild(dock);
+        const topBar=$(".top-bar");(topBar||document.body).appendChild(dock);
         const audio=document.createElement("div");audio.id="voiceRemoteAudio";document.body.appendChild(audio);
         $("voiceMicBtn").addEventListener("click",()=>this.toggleMic());
         $("voiceSpeakerBtn").addEventListener("click",()=>this.toggleSpeaker());
