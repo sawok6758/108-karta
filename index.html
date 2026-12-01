@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="85v">
+<html lang="uz" data-version="86v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 85v</title>
+  <title>108 Karta — 86v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2345,7 +2345,11 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>85v</b></div><span class="release-date">2026-yil 1-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>86v</b></div><span class="release-date">2026-yil 1-dekabr</span></div>
+              <ul><li>Onlayn xonalarga ixtiyoriy ovozli chatning dastlabki sinov versiyasi qo‘shildi: o‘yinchi mikrofonini o‘zi yoqadi yoki o‘chiradi.</li><li>Boshqa o‘yinchilar ovozini alohida yoqish va o‘chirish boshqaruvi qo‘shildi; mikrofon ruxsati berilmasa, karta o‘yini davom etadi.</li><li>Ovozli aloqa WebRTC orqali ishlaydi, Firebase faqat ulanish signallarini almashadi. Hozircha bepul STUN serverlari bilan sinov rejimida.</li><li>Ovozli chat o‘yin qoidalari, karta yurishlari va navbat tizimidan alohida ishlaydi. Turli telefon va tarmoqlarda sinov hali talab qilinadi.</li></ul>
+            </article>
+            <article class="release-item">
+              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>85v</b></div><span class="release-date">2026-yil 1-dekabr</span></div><span class="release-date">2026-yil 1-dekabr</span></div>
               <ul><li>Mehmon o‘yinchilarda karta tashlashning ekrandagi dastlabki reaksiyasi tezlashtirildi: karta va stol holati server tasdig‘ini kutish paytida darhol ko‘rsatiladi.</li><li>Harakat tasdiqlanishi kutilayotganda tugmalarda aniq kutish holati ko‘rsatiladi va bir harakatning takroran yuborilishiga yo‘l qo‘ymaslik uchun boshqaruvlar vaqtincha bloklanadi.</li><li>Onlayn o‘yin holati yuborilishidagi ortiqcha kutish olib tashlandi; navbatdagi yangilanish avvalgi yuborish tugashi bilan darhol jo‘natiladi.</li><li>Maxsus kartalar, yashirin koloda va jarima hisob-kitoblari bo‘yicha yakuniy qaror xona egasida qoladi. O‘yin qoidalari o‘zgartirilmadi.</li></ul>
             </article>
             <article class="release-item">
@@ -4514,6 +4518,7 @@
     const endInfo = (seat, reason) => ({ seat: String(seat), name: (Online.names && Online.names[seat]) || "O'yinchi", reason, by: String(Online.seat), t: Date.now() });
     function showEnded(info) {
       if (Online.ended) return;
+      if (typeof VoiceChat !== "undefined") VoiceChat.stop();
       Online.ended = true;
       clearTimeout(state.botTimer);
       ["wishBar"].forEach(id => $(id).classList.remove("open"));
