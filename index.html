@@ -5008,6 +5008,7 @@
             const handEmpty = p.hand.length === 0;
             assignTossTransform(c);
             state.discard.push(c);
+            if (c.rank !== "Q") state.wishedSuit = null;
             // Faqat yashirin qo‘l/dasta ma'lumotiga bog‘liq bo‘lmagan
             // holatlarni mehmon ekranida oldindan ko‘rsatamiz.
             // Xona egasining tasdig‘i kelganda to‘liq rasmiy holat bilan almashtiriladi.
@@ -5018,10 +5019,16 @@
               state.mustCoverEightOrAce = true;
               setStatus(gameMsg(handEmpty ? "aceTwoLast" : "aceTwoPlayed", { name: p.name, card: gameCard(c) }));
             } else if (!handEmpty && c.rank === "Q" && c.suit === "spades") {
+              state.mustCoverEightOrAce = false;
+              state.pendingDrawCount = 0;
+              state.pendingDrawType = null;
               state.wishedSuit = "spades";
               state.currentTurn = nextActiveIndex(0, 1);
               setStatus(gameMsg("queenSpadePlayed", { name: p.name, next: state.players[state.currentTurn].name }));
             } else if (!handEmpty && c.rank === "Q") {
+              state.mustCoverEightOrAce = false;
+              state.pendingDrawCount = 0;
+              state.pendingDrawType = null;
               state.awaitingWishForPlayer = 0;
               setStatus(gameMsg("queenPlayed", { card: gameCard(c) }));
             } else if (!handEmpty && c.rank === "A") {
