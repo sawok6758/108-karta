@@ -4883,7 +4883,7 @@
         if(this.busy)return;this.busy=true;
         try{
           if(!this.active&&!await this.start())return;
-          if(this.micOn){this.micOn=false;if(this.stream)this.stream.getAudioTracks().forEach(t=>t.enabled=false);for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(null);this.paint();this.status("Mikrofon o‘chiq",false);return;}
+          if(this.micOn){this.micOn=false;for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(null);if(this.stream)this.stream.getTracks().forEach(t=>t.stop());this.stream=null;this.paint();this.status("Mikrofon o‘chiq",false);return;}
           const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
           this.stream=stream;const track=stream.getAudioTracks()[0];if(!track)throw new Error("Mikrofon topilmadi");
           for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(track);
@@ -4892,7 +4892,7 @@
         finally{this.busy=false;}
       },
       async toggleSpeaker(){
-        if(!this.active&&!await this.start())return;
+        if(!this.active){if(!await this.start())return;this.speakerOn=true;this.paint();this.status("Ovoz yoqilgan",false);return;}
         this.speakerOn=!this.speakerOn;
         document.querySelectorAll("#voiceRemoteAudio audio").forEach(a=>{a.muted=!this.speakerOn;if(this.speakerOn)a.play().catch(()=>{});});
         this.paint();this.status(this.speakerOn?(this.micOn?"Mikrofon yoqilgan":"Ovoz yoqilgan"):"Boshqalar ovozi o‘chiq",this.micOn);
