@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="87v">
+<html lang="uz" data-version="85v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 87v</title>
+  <title>108 Karta — 85v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2159,51 +2159,6 @@
       .table-stage { flex-basis:360px !important; min-height:360px !important; }
     }
 
-
-    /* ===== 108K VOICE CHAT UI ===== */
-    #voiceDock{position:fixed;z-index:1200;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;align-items:center;gap:9px;padding:9px 11px;border:1px solid rgba(223,190,105,.34);border-radius:20px;background:linear-gradient(145deg,rgba(10,35,25,.96),rgba(3,17,13,.96));box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    #voiceDock .voice-control{width:48px;height:48px;border:1px solid rgba(255,255,255,.13);border-radius:16px;display:grid;place-items:center;color:#f5e7c2;background:linear-gradient(145deg,#183d2c,#0b241a);font-size:21px;box-shadow:0 4px 12px #0005;transition:transform .15s,border-color .15s,box-shadow .15s;touch-action:manipulation}
-    #voiceDock .voice-control:active{transform:scale(.92)}
-    #voiceDock .voice-control[aria-pressed=true]{border-color:#79d69c;box-shadow:0 0 0 2px #55c98222,0 0 18px #43c87955}
-    #voiceDock .voice-control.voice-muted[aria-pressed=true]{border-color:#e47777;box-shadow:0 0 0 2px #e4777722,0 0 16px #e4777744}
-    #voiceDock .voice-control:disabled{opacity:.48}
-    #voiceStatus{max-width:118px;min-width:72px;color:#e8ddb9;font-size:10px;line-height:1.25;text-align:center}
-    #voiceStatus strong{display:block;color:#f5d98c;font-size:11px;margin-bottom:3px}
-    #voiceStatus .voice-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a7a7a7;margin-right:4px}
-    #voiceStatus.voice-live .voice-dot{background:#6ee39a;box-shadow:0 0 8px #6ee39a}
-    #voiceRemoteAudio{display:none}
-
-    #voiceDock{position:relative;right:auto;bottom:auto;flex:0 0 auto;gap:5px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-    #voiceDock .voice-control{width:38px;height:38px;border-radius:12px;font-size:18px}
-    #voiceStatus{min-width:68px;max-width:76px;font-size:9px}
-    #voiceStatus strong{font-size:10px}
-    @media(max-width:600px){#voiceDock{gap:4px;padding:0}#voiceDock .voice-control{width:34px;height:34px;border-radius:10px;font-size:16px}#voiceStatus{display:none}}
-
-    @media(max-width:600px){#voiceDock{right:8px;bottom:calc(9px + env(safe-area-inset-bottom));gap:6px;padding:7px 8px;border-radius:17px}#voiceDock .voice-control{width:43px;height:43px;border-radius:14px;font-size:19px}#voiceStatus{max-width:88px;min-width:62px;font-size:9px}}
-
-
-    /* ===== 87v HOTFIX: restore mobile menu pane sizing ===== */
-    #startOverlay .start-card.menu-shell{
-      display:flex!important;flex-direction:row!important;align-items:stretch!important;
-      width:calc(100% - 20px)!important;max-width:590px!important;min-width:0!important;
-      box-sizing:border-box!important;
-    }
-    #startOverlay .menu-nav{flex:0 0 72px!important;width:72px!important;min-width:72px!important;min-height:0!important;}
-    #startOverlay .menu-body{display:block!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;overflow-x:hidden!important;}
-    #startOverlay .menu-pane{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
-    #startOverlay .menu-pane>*{max-width:100%;min-width:0;box-sizing:border-box;}
-    #startOverlay .menu-pane .future-note{display:flex!important;flex:0 1 auto!important;align-self:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
-    #startOverlay .menu-pane .future-note>div{flex:1 1 auto!important;min-width:0!important;width:auto!important;}
-    #startOverlay .menu-pane .future-note p{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;}
-    #startOverlay .menu-body .game-logo p{max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important;}
-    @media(max-width:600px){
-      #startOverlay .start-card.menu-shell{width:calc(100% - 20px)!important;max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;}
-      #startOverlay .menu-nav{flex-basis:68px!important;width:68px!important;min-width:68px!important;}
-      #startOverlay .menu-body{padding:12px 10px!important;height:100%!important;}
-    }
-    /* Voice controls belong to the game toolbar, never float over the menu or cards. */
-    #voiceDock{position:relative!important;right:auto!important;bottom:auto!important;flex:0 0 auto!important;}
-
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2375,19 +2330,7 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>87v</b></div><span class="release-date">2026-yil 1-dekabr</span></div>
-              <ul><li>Mobil qurilmalarda asosiy menyu bo‘limlari siqilib, matnlar ustma-ust chiqishiga sabab bo‘lgan joylashuv muammosi uchun tuzatish kiritildi.</li><li>Menyu yon paneli va asosiy kontent kengligi aniq ajratildi; yangilanishlar kartochkasi endi balandlikni sun’iy egallamasligi uchun cheklovlar qo‘shildi.</li><li>Ovozli chat boshqaruvlari o‘yin panelida qoladi va menyu yoki kartalar ustiga suzib chiqmaydi.</li></ul>
-            </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>86v</b></div><span class="release-date">2026-yil 1-dekabr</span></div><span class="release-date">2026-yil 1-dekabr</span></div>
-              <ul><li>Onlayn xonalarga ixtiyoriy ovozli chatning dastlabki sinov versiyasi qo‘shildi: o‘yinchi mikrofonini o‘zi yoqadi yoki o‘chiradi.</li><li>Boshqa o‘yinchilar ovozini alohida yoqish va o‘chirish boshqaruvi qo‘shildi; mikrofon ruxsati berilmasa, karta o‘yini davom etadi.</li><li>Ovozli aloqa WebRTC orqali ishlaydi, Firebase faqat ulanish signallarini almashadi. Hozircha bepul STUN serverlari bilan sinov rejimida.</li><li>Ovozli chat o‘yin qoidalari, karta yurishlari va navbat tizimidan alohida ishlaydi. Turli telefon va tarmoqlarda sinov hali talab qilinadi.</li></ul>
-            </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>85v</b></div><span class="release-date">2026-yil 1-dekabr</span></div><span class="release-date">2026-yil 1-dekabr</span></div>
-              <ul><li>Mehmon o‘yinchilarda karta tashlashning ekrandagi dastlabki reaksiyasi tezlashtirildi: karta va stol holati server tasdig‘ini kutish paytida darhol ko‘rsatiladi.</li><li>Harakat tasdiqlanishi kutilayotganda tugmalarda aniq kutish holati ko‘rsatiladi va bir harakatning takroran yuborilishiga yo‘l qo‘ymaslik uchun boshqaruvlar vaqtincha bloklanadi.</li><li>Onlayn o‘yin holati yuborilishidagi ortiqcha kutish olib tashlandi; navbatdagi yangilanish avvalgi yuborish tugashi bilan darhol jo‘natiladi.</li><li>Maxsus kartalar, yashirin koloda va jarima hisob-kitoblari bo‘yicha yakuniy qaror xona egasida qoladi. O‘yin qoidalari o‘zgartirilmadi.</li></ul>
-            </article>
-            <article class="release-item">
-              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Onlayn o‘yin holatini tarqatishdagi sun’iy 45 ms kutish olib tashlandi; yangilanishlar darhol navbatga qo‘yiladi.</li><li>Dama tashlanganda mehmon qurilmasida mast tanlash paneli tasdiqni kutmasdan darhol ko‘rinadi; tanlangan mast tasdiqdan keyin avtomatik yuboriladi.</li><li>O‘yinchilar aylana joylashuvi va markaziy stol o‘lchamlari mobil ekranlarda bir-biriga chiqmasligi uchun ixchamlashtirildi.</li><li>Mos kelmaydigan kartalar xiralashtirildi, mos kartalar esa yengil ajratib ko‘rsatiladi.</li></ul>
             </article>
             <article class="release-item">
@@ -2419,7 +2362,7 @@
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>58v</b></div><span class="release-date">2026-yil 27-noyabr</span></div><ul><li>iOS qurilmalarida qulay boshqaruv uchun bosib karta tanlash rejimi standart holatga moslashtirildi.</li><li>Firebase Realtime Database manzili loyihaga biriktirildi.</li></ul></article>
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>57v</b></div><span class="release-date">2026-yil 27-noyabr</span></div><ul><li>Uch va undan ortiq o‘yinchili onlayn o‘yinlarda navbat uchun 60 soniyalik taymer qo‘shildi.</li><li>Takroriy kechikishda ogohlantirish va o‘yinchini chiqarish qoidasi yaxshilandi.</li></ul></article>
           </div>
-          <div class="future-note"><span>✦</span><div><b>Keyingi yangilanishlar</b><p>85v dan keyin chiqariladigan har bir yangi versiyaning bajarilgan ishlari shu ro‘yxatning eng yuqori qismiga qo‘shib boriladi. Bu yerda faqat amalga oshirilgan o‘zgarishlar qayd etiladi.</p></div></div>
+          <div class="future-note"><span>✦</span><div><b>Keyingi yangilanishlar</b><p>73v dan keyin chiqariladigan har bir yangi versiyaning bajarilgan ishlari shu ro‘yxatning eng yuqori qismiga qo‘shib boriladi. Bu yerda faqat amalga oshirilgan o‘zgarishlar qayd etiladi.</p></div></div>
         </section>
 
         <section class="menu-pane" id="pane-settings">
@@ -4552,7 +4495,6 @@
     const endInfo = (seat, reason) => ({ seat: String(seat), name: (Online.names && Online.names[seat]) || "O'yinchi", reason, by: String(Online.seat), t: Date.now() });
     function showEnded(info) {
       if (Online.ended) return;
-      if (typeof VoiceChat !== "undefined") VoiceChat.stop();
       Online.ended = true;
       clearTimeout(state.botTimer);
       ["wishBar"].forEach(id => $(id).classList.remove("open"));
@@ -4718,7 +4660,6 @@
       if (Online.extras) return; Online.extras = true;
       const net = Online.net, code = Online.code, me = String(Online.seat);
       buildOnlineNames();
-      showVoiceChat();
       $("chatBtn").style.display = "flex";
       net.onAdd(`rooms/${code}/chat`, m => addChatMsg(m));
       net.on(`rooms/${code}/ended`, v => { if (v && !Online.ended) showEnded(v); });
@@ -4820,137 +4761,6 @@
         }
       }, 2500);
     }
-
-    /* ===== 108K VOICE CHAT ===== */
-    const VoiceChat = {
-      active:false, room:"", match:"", seat:"", stream:null, peers:{}, listeners:[],
-      micOn:false, speakerOn:true, busy:false,
-      ice:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]},
-      ensureUI(){
-        if($("voiceDock")) return;
-        const dock=document.createElement("div"); dock.id="voiceDock"; dock.innerHTML=
-          '<div id="voiceStatus"><strong>Ovozli aloqa</strong><span class="voice-dot"></span><span id="voiceStatusText">O‘chiq</span></div>'+
-          '<button type="button" class="voice-control voice-muted" id="voiceMicBtn" aria-label="Mikrofonni yoqish" aria-pressed="false" title="Mikrofon">🎙️</button>'+
-          '<button type="button" class="voice-control" id="voiceSpeakerBtn" aria-label="Ovozni o‘chirish" aria-pressed="true" title="Ovozni boshqarish">🔊</button>';
-        const topBar=$(".top-bar");(topBar||document.body).appendChild(dock);
-        const audio=document.createElement("div");audio.id="voiceRemoteAudio";document.body.appendChild(audio);
-        $("voiceMicBtn").addEventListener("click",()=>this.toggleMic());
-        $("voiceSpeakerBtn").addEventListener("click",()=>this.toggleSpeaker());
-      },
-      status(message,live){
-        const dock=$("voiceDock"), textEl=$("voiceStatusText"), status=$("voiceStatus");
-        if(textEl)textEl.textContent=message;
-        if(status)status.classList.toggle("voice-live",!!live);
-      },
-      show(){
-        this.ensureUI();
-        $("voiceDock").style.display=(Online.active&&Online.started&&!Online.spectator&&!Online.ended)?"flex":"none";
-      },
-      listen(ref,event,fn){
-        const r=Online.net.db.ref(ref);r.on(event,fn);
-        this.listeners.push(()=>r.off(event,fn));
-      },
-      async start(){
-        if(this.active)return true;
-        if(!Online.active||!Online.started||Online.spectator||!Online.net||!Online.code)return false;
-        if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-          this.status("Qurilmada ovoz qo‘llanmaydi",false);return false;
-        }
-        this.active=true;this.room=String(Online.code);this.match=String(Online.matchId||"match");this.seat=String(Online.seat);
-        this.status("Ulanmoqda…",false);
-        const seats=(Online.order||[]).map(String).filter(x=>x!==this.seat);
-        if(!seats.length){this.status("Boshqa o‘yinchi kutilmoqda",false);return true;}
-        seats.forEach(peer=>this.setupPeer(peer));
-        this.status("Ovozli aloqa tayyor",false);
-        return true;
-      },
-      session(peer){
-        const a=[this.seat,String(peer)].sort((x,y)=>Number(x)-Number(y));
-        return "rooms/"+this.room+"/voice/"+encodeURIComponent(this.match)+"/"+a[0]+"_"+a[1];
-      },
-      async setupPeer(peer){
-        if(!this.active||this.peers[peer])return;
-        const initiator=Number(this.seat)<Number(peer), path=this.session(peer);
-        const pc=new RTCPeerConnection(this.ice);
-        const entry={pc,peer,initiator,remoteReady:false,queued:[],audio:null};
-        this.peers[peer]=entry;
-        const transceiver=pc.addTransceiver("audio",{direction:"sendrecv"});
-        entry.sender=transceiver.sender;
-        pc.onicecandidate=e=>{
-          if(!e.candidate||!this.active)return;
-          const bucket=initiator?"callerCandidates":"calleeCandidates";
-          Online.net.push(path+"/"+bucket,e.candidate.toJSON()).catch(()=>{});
-        };
-        pc.ontrack=e=>{
-          if(!this.active)return;
-          let audio=entry.audio;
-          if(!audio){audio=document.createElement("audio");audio.autoplay=true;audio.playsInline=true;audio.dataset.peer=peer;$("voiceRemoteAudio").appendChild(audio);entry.audio=audio;}
-          audio.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);
-          audio.muted=!this.speakerOn;
-          if(this.speakerOn)audio.play().catch(()=>this.status("Ovozni eshitish uchun ekranga teging",false));
-        };
-        pc.onconnectionstatechange=()=>{
-          if(!this.active)return;
-          if(pc.connectionState==="connected")this.status(this.micOn?"Mikrofon yoqilgan":"Ulandi · mikrofon o‘chiq",this.micOn);
-          if(pc.connectionState==="failed")this.status("Ulanish amalga oshmadi",false);
-        };
-        const remoteBucket=initiator?"calleeCandidates":"callerCandidates";
-        this.listen(path+"/"+remoteBucket,"child_added",snap=>{
-          const c=snap.val();if(!c||!this.active)return;
-          const candidate=new RTCIceCandidate(c);
-          if(entry.remoteReady)pc.addIceCandidate(candidate).catch(()=>{});else entry.queued.push(candidate);
-        });
-        if(initiator){
-          this.listen(path+"/answer","value",async snap=>{
-            const answer=snap.val();if(!answer||!this.active||pc.currentRemoteDescription)return;
-            try{await pc.setRemoteDescription(new RTCSessionDescription(answer));entry.remoteReady=true;for(const c of entry.queued.splice(0))await pc.addIceCandidate(c);}catch(e){console.warn("Voice answer",e);}
-          });
-          try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await Online.net.set(path+"/offer",{type:offer.type,sdp:offer.sdp,from:this.seat,t:Date.now()});}catch(e){console.warn("Voice offer",e);}
-        }else{
-          this.listen(path+"/offer","value",async snap=>{
-            const offer=snap.val();if(!offer||!this.active||pc.currentRemoteDescription)return;
-            try{await pc.setRemoteDescription(new RTCSessionDescription({type:offer.type,sdp:offer.sdp}));entry.remoteReady=true;for(const c of entry.queued.splice(0))await pc.addIceCandidate(c);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await Online.net.set(path+"/answer",{type:answer.type,sdp:answer.sdp,t:Date.now()});}catch(e){console.warn("Voice offer",e);}
-          });
-        }
-      },
-      async toggleMic(){
-        if(this.busy)return;this.busy=true;
-        try{
-          if(!this.active&&!await this.start())return;
-          if(this.micOn){this.micOn=false;for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(null);if(this.stream)this.stream.getTracks().forEach(t=>t.stop());this.stream=null;this.paint();this.status("Mikrofon o‘chiq",false);return;}
-          const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-          this.stream=stream;const track=stream.getAudioTracks()[0];if(!track)throw new Error("Mikrofon topilmadi");
-          for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(track);
-          this.micOn=true;this.paint();this.status("Mikrofon yoqilgan",true);
-        }catch(e){this.micOn=false;this.paint();this.status(e&&e.name==="NotAllowedError"?"Mikrofonga ruxsat berilmadi":"Mikrofonni yoqib bo‘lmadi",false);console.warn("Voice microphone",e);}
-        finally{this.busy=false;}
-      },
-      async toggleSpeaker(){
-        if(!this.active){if(!await this.start())return;this.speakerOn=true;this.paint();this.status("Ovoz yoqilgan",false);return;}
-        this.speakerOn=!this.speakerOn;
-        document.querySelectorAll("#voiceRemoteAudio audio").forEach(a=>{a.muted=!this.speakerOn;if(this.speakerOn)a.play().catch(()=>{});});
-        this.paint();this.status(this.speakerOn?(this.micOn?"Mikrofon yoqilgan":"Ovoz yoqilgan"):"Boshqalar ovozi o‘chiq",this.micOn);
-      },
-      paint(){
-        const m=$("voiceMicBtn"),sp=$("voiceSpeakerBtn");if(!m||!sp)return;
-        m.setAttribute("aria-pressed",String(this.micOn));m.classList.toggle("voice-muted",!this.micOn);m.textContent=this.micOn?"🎙️":"🎙";
-        m.setAttribute("aria-label",this.micOn?"Mikrofonni o‘chirish":"Mikrofonni yoqish");
-        sp.setAttribute("aria-pressed",String(this.speakerOn));sp.textContent=this.speakerOn?"🔊":"🔇";sp.setAttribute("aria-label",this.speakerOn?"Ovozni o‘chirish":"Ovozni yoqish");
-      },
-      stop(){
-        this.active=false;this.micOn=false;
-        try{if(this.stream)this.stream.getTracks().forEach(t=>t.stop());}catch(e){}
-        this.stream=null;
-        this.listeners.splice(0).forEach(off=>{try{off();}catch(e){}});
-        Object.values(this.peers).forEach(p=>{try{p.pc.close();if(p.audio){p.audio.srcObject=null;p.audio.remove();}}catch(e){}});
-        this.peers={};this.room="";this.match="";
-        if($("voiceDock"))$("voiceDock").style.display="none";
-        this.paint();
-      }
-    };
-    function showVoiceChat(){VoiceChat.show();}
-    window.addEventListener("pagehide",()=>VoiceChat.stop());
-
     function refreshGameSettings() {
       const room = $("roomCodePanel");
       if (room) {
