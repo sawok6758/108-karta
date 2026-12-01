@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="83v">
+<html lang="uz" data-version="84v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 81v</title>
+  <title>108 Karta — 84v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2752,7 +2752,9 @@
         if (state.discard.length <= 1) break;
         const topCard = state.discard[state.discard.length - 1];
         const rest = state.discard.slice(0, -1);
-        state.deck = [...state.deck, ...shuffle(rest)];
+        // Qayta yig'ilgan kartalarni kolodada qolgan kartalar bilan birga
+        // to'liq aralashtiramiz; o'rtadagi eng ustki karta o'z joyida qoladi.
+        state.deck = shuffle([...state.deck, ...rest]);
         state.discard = [topCard];
       }
     }
@@ -4936,7 +4938,7 @@
             const c = p.hand.splice(at, 1)[0];
             assignTossTransform(c);
             state.discard.push(c);
-            if (c.rank === "Q" && c.suit !== "spades") {
+            if (c.rank === "Q" && c.suit !== "spades" && p.hand.length > 0) {
               state.awaitingWishForPlayer = 0;
               setStatus("Dama tashlandi! Mast tanlang:");
             } else {
