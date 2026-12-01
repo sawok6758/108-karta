@@ -2159,6 +2159,21 @@
       .table-stage { flex-basis:360px !important; min-height:360px !important; }
     }
 
+
+    /* ===== 108K VOICE CHAT UI ===== */
+    #voiceDock{position:fixed;z-index:1200;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;align-items:center;gap:9px;padding:9px 11px;border:1px solid rgba(223,190,105,.34);border-radius:20px;background:linear-gradient(145deg,rgba(10,35,25,.96),rgba(3,17,13,.96));box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    #voiceDock .voice-control{width:48px;height:48px;border:1px solid rgba(255,255,255,.13);border-radius:16px;display:grid;place-items:center;color:#f5e7c2;background:linear-gradient(145deg,#183d2c,#0b241a);font-size:21px;box-shadow:0 4px 12px #0005;transition:transform .15s,border-color .15s,box-shadow .15s;touch-action:manipulation}
+    #voiceDock .voice-control:active{transform:scale(.92)}
+    #voiceDock .voice-control[aria-pressed=true]{border-color:#79d69c;box-shadow:0 0 0 2px #55c98222,0 0 18px #43c87955}
+    #voiceDock .voice-control.voice-muted[aria-pressed=true]{border-color:#e47777;box-shadow:0 0 0 2px #e4777722,0 0 16px #e4777744}
+    #voiceDock .voice-control:disabled{opacity:.48}
+    #voiceStatus{max-width:118px;min-width:72px;color:#e8ddb9;font-size:10px;line-height:1.25;text-align:center}
+    #voiceStatus strong{display:block;color:#f5d98c;font-size:11px;margin-bottom:3px}
+    #voiceStatus .voice-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a7a7a7;margin-right:4px}
+    #voiceStatus.voice-live .voice-dot{background:#6ee39a;box-shadow:0 0 8px #6ee39a}
+    #voiceRemoteAudio{display:none}
+    @media(max-width:600px){#voiceDock{right:8px;bottom:calc(9px + env(safe-area-inset-bottom));gap:6px;padding:7px 8px;border-radius:17px}#voiceDock .voice-control{width:43px;height:43px;border-radius:14px;font-size:19px}#voiceStatus{max-width:88px;min-width:62px;font-size:9px}}
+
 </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -4664,6 +4679,7 @@
       if (Online.extras) return; Online.extras = true;
       const net = Online.net, code = Online.code, me = String(Online.seat);
       buildOnlineNames();
+      showVoiceChat();
       $("chatBtn").style.display = "flex";
       net.onAdd(`rooms/${code}/chat`, m => addChatMsg(m));
       net.on(`rooms/${code}/ended`, v => { if (v && !Online.ended) showEnded(v); });
@@ -4765,6 +4781,137 @@
         }
       }, 2500);
     }
+
+    /* ===== 108K VOICE CHAT ===== */
+    const VoiceChat = {
+      active:false, room:"", match:"", seat:"", stream:null, peers:{}, listeners:[],
+      micOn:false, speakerOn:true, busy:false,
+      ice:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]},
+      ensureUI(){
+        if($("voiceDock")) return;
+        const dock=document.createElement("div"); dock.id="voiceDock"; dock.innerHTML=
+          '<div id="voiceStatus"><strong>Ovozli aloqa</strong><span class="voice-dot"></span><span id="voiceStatusText">O‘chiq</span></div>'+
+          '<button type="button" class="voice-control voice-muted" id="voiceMicBtn" aria-label="Mikrofonni yoqish" aria-pressed="false" title="Mikrofon">🎙️</button>'+
+          '<button type="button" class="voice-control" id="voiceSpeakerBtn" aria-label="Ovozni o‘chirish" aria-pressed="true" title="Ovozni boshqarish">🔊</button>';
+        document.body.appendChild(dock);
+        const audio=document.createElement("div");audio.id="voiceRemoteAudio";document.body.appendChild(audio);
+        $("voiceMicBtn").addEventListener("click",()=>this.toggleMic());
+        $("voiceSpeakerBtn").addEventListener("click",()=>this.toggleSpeaker());
+      },
+      status(message,live){
+        const dock=$("voiceDock"), textEl=$("voiceStatusText"), status=$("voiceStatus");
+        if(textEl)textEl.textContent=message;
+        if(status)status.classList.toggle("voice-live",!!live);
+      },
+      show(){
+        this.ensureUI();
+        $("voiceDock").style.display=(Online.active&&Online.started&&!Online.spectator&&!Online.ended)?"flex":"none";
+      },
+      listen(ref,event,fn){
+        const r=Online.net.db.ref(ref);r.on(event,fn);
+        this.listeners.push(()=>r.off(event,fn));
+      },
+      async start(){
+        if(this.active)return true;
+        if(!Online.active||!Online.started||Online.spectator||!Online.net||!Online.code)return false;
+        if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+          this.status("Qurilmada ovoz qo‘llanmaydi",false);return false;
+        }
+        this.active=true;this.room=String(Online.code);this.match=String(Online.matchId||"match");this.seat=String(Online.seat);
+        this.status("Ulanmoqda…",false);
+        const seats=(Online.order||[]).map(String).filter(x=>x!==this.seat);
+        if(!seats.length){this.status("Boshqa o‘yinchi kutilmoqda",false);return true;}
+        seats.forEach(peer=>this.setupPeer(peer));
+        this.status("Ovozli aloqa tayyor",false);
+        return true;
+      },
+      session(peer){
+        const a=[this.seat,String(peer)].sort((x,y)=>Number(x)-Number(y));
+        return "rooms/"+this.room+"/voice/"+encodeURIComponent(this.match)+"/"+a[0]+"_"+a[1];
+      },
+      async setupPeer(peer){
+        if(!this.active||this.peers[peer])return;
+        const initiator=Number(this.seat)<Number(peer), path=this.session(peer);
+        const pc=new RTCPeerConnection(this.ice);
+        const entry={pc,peer,initiator,remoteReady:false,queued:[],audio:null};
+        this.peers[peer]=entry;
+        const transceiver=pc.addTransceiver("audio",{direction:"sendrecv"});
+        entry.sender=transceiver.sender;
+        pc.onicecandidate=e=>{
+          if(!e.candidate||!this.active)return;
+          const bucket=initiator?"callerCandidates":"calleeCandidates";
+          Online.net.push(path+"/"+bucket,e.candidate.toJSON()).catch(()=>{});
+        };
+        pc.ontrack=e=>{
+          if(!this.active)return;
+          let audio=entry.audio;
+          if(!audio){audio=document.createElement("audio");audio.autoplay=true;audio.playsInline=true;audio.dataset.peer=peer;$("voiceRemoteAudio").appendChild(audio);entry.audio=audio;}
+          audio.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);
+          audio.muted=!this.speakerOn;
+          if(this.speakerOn)audio.play().catch(()=>this.status("Ovozni eshitish uchun ekranga teging",false));
+        };
+        pc.onconnectionstatechange=()=>{
+          if(!this.active)return;
+          if(pc.connectionState==="connected")this.status(this.micOn?"Mikrofon yoqilgan":"Ulandi · mikrofon o‘chiq",this.micOn);
+          if(pc.connectionState==="failed")this.status("Ulanish amalga oshmadi",false);
+        };
+        const remoteBucket=initiator?"calleeCandidates":"callerCandidates";
+        this.listen(path+"/"+remoteBucket,"child_added",snap=>{
+          const c=snap.val();if(!c||!this.active)return;
+          const candidate=new RTCIceCandidate(c);
+          if(entry.remoteReady)pc.addIceCandidate(candidate).catch(()=>{});else entry.queued.push(candidate);
+        });
+        if(initiator){
+          this.listen(path+"/answer","value",async snap=>{
+            const answer=snap.val();if(!answer||!this.active||pc.currentRemoteDescription)return;
+            try{await pc.setRemoteDescription(new RTCSessionDescription(answer));entry.remoteReady=true;for(const c of entry.queued.splice(0))await pc.addIceCandidate(c);}catch(e){console.warn("Voice answer",e);}
+          });
+          try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await Online.net.set(path+"/offer",{type:offer.type,sdp:offer.sdp,from:this.seat,t:Date.now()});}catch(e){console.warn("Voice offer",e);}
+        }else{
+          this.listen(path+"/offer","value",async snap=>{
+            const offer=snap.val();if(!offer||!this.active||pc.currentRemoteDescription)return;
+            try{await pc.setRemoteDescription(new RTCSessionDescription({type:offer.type,sdp:offer.sdp}));entry.remoteReady=true;for(const c of entry.queued.splice(0))await pc.addIceCandidate(c);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await Online.net.set(path+"/answer",{type:answer.type,sdp:answer.sdp,t:Date.now()});}catch(e){console.warn("Voice offer",e);}
+          });
+        }
+      },
+      async toggleMic(){
+        if(this.busy)return;this.busy=true;
+        try{
+          if(!this.active&&!await this.start())return;
+          if(this.micOn){this.micOn=false;if(this.stream)this.stream.getAudioTracks().forEach(t=>t.enabled=false);for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(null);this.paint();this.status("Mikrofon o‘chiq",false);return;}
+          const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+          this.stream=stream;const track=stream.getAudioTracks()[0];if(!track)throw new Error("Mikrofon topilmadi");
+          for(const p of Object.values(this.peers))if(p.sender)await p.sender.replaceTrack(track);
+          this.micOn=true;this.paint();this.status("Mikrofon yoqilgan",true);
+        }catch(e){this.micOn=false;this.paint();this.status(e&&e.name==="NotAllowedError"?"Mikrofonga ruxsat berilmadi":"Mikrofonni yoqib bo‘lmadi",false);console.warn("Voice microphone",e);}
+        finally{this.busy=false;}
+      },
+      async toggleSpeaker(){
+        if(!this.active&&!await this.start())return;
+        this.speakerOn=!this.speakerOn;
+        document.querySelectorAll("#voiceRemoteAudio audio").forEach(a=>{a.muted=!this.speakerOn;if(this.speakerOn)a.play().catch(()=>{});});
+        this.paint();this.status(this.speakerOn?(this.micOn?"Mikrofon yoqilgan":"Ovoz yoqilgan"):"Boshqalar ovozi o‘chiq",this.micOn);
+      },
+      paint(){
+        const m=$("voiceMicBtn"),sp=$("voiceSpeakerBtn");if(!m||!sp)return;
+        m.setAttribute("aria-pressed",String(this.micOn));m.classList.toggle("voice-muted",!this.micOn);m.textContent=this.micOn?"🎙️":"🎙";
+        m.setAttribute("aria-label",this.micOn?"Mikrofonni o‘chirish":"Mikrofonni yoqish");
+        sp.setAttribute("aria-pressed",String(this.speakerOn));sp.textContent=this.speakerOn?"🔊":"🔇";sp.setAttribute("aria-label",this.speakerOn?"Ovozni o‘chirish":"Ovozni yoqish");
+      },
+      stop(){
+        this.active=false;this.micOn=false;
+        try{if(this.stream)this.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+        this.stream=null;
+        this.listeners.splice(0).forEach(off=>{try{off();}catch(e){}});
+        Object.values(this.peers).forEach(p=>{try{p.pc.close();if(p.audio){p.audio.srcObject=null;p.audio.remove();}}catch(e){}});
+        this.peers={};this.room="";this.match="";
+        if($("voiceDock"))$("voiceDock").style.display="none";
+        this.paint();
+      }
+    };
+    function showVoiceChat(){VoiceChat.show();}
+    window.addEventListener("pagehide",()=>VoiceChat.stop());
+
     function refreshGameSettings() {
       const room = $("roomCodePanel");
       if (room) {
