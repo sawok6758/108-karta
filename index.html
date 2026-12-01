@@ -3190,7 +3190,10 @@
         if (cur.d > prevSnap.d) sfx("play"); else if (cur.k < prevSnap.k && !cur.rf) sfx("draw");
         if (!dealing && cur.h > prevSnap.h + 1) { sfx("bad"); vib([90, 50, 90]); }
         else if (!dealing && cur.t === 0 && prevSnap.t !== 0 && !cur.rf && !state.matchOver) { sfx("turn"); vib(45); }
-        if (cur.rf && !prevSnap.rf && !Online.spectator) {
+        const endedByFinalCard = Array.isArray(state.lastRoundNotes) && state.lastRoundNotes.some(note =>
+          note && note.__gameMessage && /^finish/.test(note.__gameMessage)
+        );
+        if (cur.rf && !prevSnap.rf && endedByFinalCard && !Online.spectator) {
           const hasScoreRule = Array.isArray(state.lastRoundNotes) && state.lastRoundNotes.some(note =>
             note && note.__gameMessage && (note.__gameMessage === "score108" || note.__gameMessage === "score107")
           );
