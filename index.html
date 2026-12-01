@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="84v">
+<html lang="uz" data-version="85v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 84v</title>
+  <title>108 Karta — 85v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -791,6 +791,20 @@
       color: var(--gold);
       font-size: 11.5px;
     }
+    .score-rule-notice {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(245, 200, 76, 0.72);
+      border-radius: 13px;
+      background: linear-gradient(120deg, rgba(120, 82, 18, 0.42), rgba(9, 38, 24, 0.92));
+      color: #fff1b8;
+      font-size: 12px;
+      font-weight: 850;
+      line-height: 1.5;
+      text-align: center;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .score-rule-notice[hidden] { display: none; }
     .net-mini-indicator {
       flex:0 0 auto;
       align-self:center;
@@ -2355,6 +2369,8 @@
               <button type="button" class="seg-btn" data-sfx="turn">Navbat</button>
               <button type="button" class="seg-btn" data-sfx="bad">Jarima</button>
               <button type="button" class="seg-btn" data-sfx="win">G‘alaba</button>
+              <button type="button" class="seg-btn" data-sfx="lose">Mag‘lubiyat</button>
+              <button type="button" class="seg-btn" data-sfx="score">108 / 107</button>
               <button type="button" class="seg-btn" data-sfx="emoji">Chat</button>
             </div>
             <label class="volume-row" for="soundVolume"><span id="soundVolumeLabel">Umumiy ovoz</span><input id="soundVolume" type="range" min="0" max="100" step="5" value="75"><b id="soundVolumeValue">75%</b></label>
@@ -2557,6 +2573,8 @@
         <button type="button" class="seg-btn" data-game-sfx="turn">Navbat</button>
         <button type="button" class="seg-btn" data-game-sfx="bad">Jarima</button>
         <button type="button" class="seg-btn" data-game-sfx="win">G‘alaba</button>
+        <button type="button" class="seg-btn" data-game-sfx="lose">Mag‘lubiyat</button>
+        <button type="button" class="seg-btn" data-game-sfx="score">108 / 107</button>
         <button type="button" class="seg-btn" data-game-sfx="emoji">Chat</button>
       </div>
     </div>
@@ -2566,6 +2584,7 @@
   <div id="scoreModal" class="modal-backdrop">
     <div class="modal-box">
       <h2 id="scoreModalTitle">Natijalar</h2>
+      <div id="scoreRuleNotice" class="score-rule-notice" role="status" aria-live="polite" hidden></div>
       <div id="roundSummaryText" style="font-size:12.5px; margin-bottom:10px; color:#fde68a;"></div>
       <table class="score-table">
         <thead>
@@ -3073,11 +3092,11 @@
     const SETTINGS_KEY = "karta108_settings_v1";
     const IS_IOS_TOUCH = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const settings = { sound: true, vibe: true, cardPlayMode: IS_IOS_TOUCH ? "tap" : "drag", volume: 0.75, soundFx: { play:true, draw:true, turn:true, bad:true, win:true, emoji:true } };
+    const settings = { sound: true, vibe: true, cardPlayMode: IS_IOS_TOUCH ? "tap" : "drag", volume: 0.75, soundFx: { play:true, draw:true, turn:true, bad:true, win:true, lose:true, score:true, emoji:true } };
     try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) {}
     if (settings.cardPlayMode !== "tap") settings.cardPlayMode = "drag";
     settings.volume = Math.max(0, Math.min(1, Number(settings.volume ?? 0.75)));
-    settings.soundFx = Object.assign({ play:true, draw:true, turn:true, bad:true, win:true, emoji:true }, settings.soundFx || {});
+    settings.soundFx = Object.assign({ play:true, draw:true, turn:true, bad:true, win:true, lose:true, score:true, emoji:true }, settings.soundFx || {});
     function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
     let AC = null;
     function getAC() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
@@ -3149,6 +3168,11 @@
         softTone(392, 0.18, 0.055, 0);
         softTone(294, 0.23, 0.05, 0.15);
       },
+      score() {
+        softTone(784, 0.14, 0.045, 0);
+        softTone(988, 0.16, 0.045, 0.11);
+        softTone(1175, 0.22, 0.04, 0.23);
+      },
       emoji() {
         noiseFx(0.045, 900, 2800, 0.04, 0.003, 0.04, 0);
         softTone(740, 0.08, 0.055, 0.008);
@@ -3156,7 +3180,9 @@
     };
     function sfx(n) { if (settings.sound && settings.soundFx[n] !== false && SFX[n]) SFX[n](); }
     function vib(p) { if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
-    let prevSnap = null;    function soundDiff() {
+    let prevSnap = null;
+    let roundResultSoundTimer = null;
+    function soundDiff() {
       if (!state.players.length) return;
       const cur = { d: state.discard.length, k: state.deck.length, t: state.currentTurn, rf: state.roundFinished, h: state.players[0].hand.length };
       if (prevSnap) {
@@ -3164,7 +3190,29 @@
         if (cur.d > prevSnap.d) sfx("play"); else if (cur.k < prevSnap.k && !cur.rf) sfx("draw");
         if (!dealing && cur.h > prevSnap.h + 1) { sfx("bad"); vib([90, 50, 90]); }
         else if (!dealing && cur.t === 0 && prevSnap.t !== 0 && !cur.rf && !state.matchOver) { sfx("turn"); vib(45); }
-        if (cur.rf && !prevSnap.rf) { if (cur.h === 0) { sfx("win"); vib([60, 40, 60, 40, 160]); } else sfx("lose"); }
+        if (cur.rf && !prevSnap.rf && !Online.spectator) {
+          const hasScoreRule = Array.isArray(state.lastRoundNotes) && state.lastRoundNotes.some(note =>
+            note && note.__gameMessage && (note.__gameMessage === "score108" || note.__gameMessage === "score107")
+          );
+          if (hasScoreRule) {
+            sfx("score");
+            clearTimeout(roundResultSoundTimer);
+            roundResultSoundTimer = setTimeout(() => {
+              if (!state.roundFinished || Online.spectator) return;
+              if (state.players[0] && state.players[0].hand.length === 0) {
+                sfx("win");
+                vib([60, 40, 60, 40, 160]);
+              } else {
+                sfx("lose");
+              }
+            }, 520);
+          } else if (cur.h === 0) {
+            sfx("win");
+            vib([60, 40, 60, 40, 160]);
+          } else {
+            sfx("lose");
+          }
+        }
       }
       prevSnap = cur;
     }
@@ -5167,7 +5215,7 @@
         drawnPlayable:"{name} {card} oldi — uni tashlash yoki yurishni o‘tkazish mumkin.", botDraw:"{name} kolodadan karta oldi…", drawnUnplayable:"{name} {card} oldi (mos kelmadi). Navbat {next}ga o‘tdi.", botDrawPass:"{name} kolodadan karta oldi va yurishni o‘tkazdi. Navbat {next}ga o‘tdi.",
         passed:"{name} yurishni o‘tkazdi. Navbat {next}da.", timeoutWarning:"⚠️ {name}, 60 soniya ichida yurish qilmadingiz. Bu birinchi ogohlantirish. Yana bir marta takrorlansa, o‘yindan chiqarilasiz.", timeoutEliminated:"⛔ {name} ketma-ket ikki navbatda 60 soniya ichida yurish qilmadi va o‘yindan chetlashtirildi.", timeoutWarning:"⚠️ {name}, вы не сделали ход за 60 секунд. Это первое предупреждение. При повторении вы будете исключены из игры.", timeoutEliminated:"⛔ {name} дважды не сделал ход за 60 секунд и исключён из игры.", timeoutWarning:"⚠️ {name}, 60 saniye içinde hamle yapmadınız. Bu ilk uyarıdır. Tekrarlanırsa oyundan çıkarılırsınız.", timeoutEliminated:"⛔ {name}, iki tur boyunca 60 saniyede hamle yapmadığı için oyundan çıkarıldı.", timeoutWarning:"⚠️ {name}, 60 секунд ішінде жүріс жасамадыңыз. Бұл бірінші ескерту. Қайталанса, ойыннан шығарыласыз.", timeoutEliminated:"⛔ {name} екі рет 60 секунд ішінде жүріс жасамағаны үшін ойыннан шығарылды.", timeoutWarning:"⚠️ {name}, 60 sekund ishinde júris qılmadıńız. Bul birinshi eskertiw. Jáne qaytalansa, oyınnan shıǵarılасыз.", timeoutEliminated:"⛔ {name} eki ret 60 sekund ishinde júris qılmaǵanı ushın oyınnan shetletildi.", timeoutWarning:"⚠️ {name}, you did not play within 60 seconds. This is your first warning. If it happens again, you will be removed from the game.", timeoutEliminated:"⛔ {name} missed two turns without playing within 60 seconds and was removed from the game.", timeout:"⏱ {name} {seconds} soniya ichida yurish qilmadi — navbat o‘tkazildi. {previous}",
         finishSix:"{name} oxirgi kartasi — 6ni tashladi! {next} +{count} karta oldi.", finishSeven:"{name} oxirgi kartasi — 7ni tashladi! {next} +{count} karta oldi.", finishKing:"{name} Qarg‘a Karoli bilan chiqdi! {next} +{count} karta oldi.", finishQueen:"{name} {card} bilan o‘yinni yakunladi!", finishLast:"{name} {card} tashlab, qo‘lidagi kartalarni tugatdi!",
-        score108:"108 ball 0 ga aylantirildi.", score107:"107 ball 54 ga tushirildi.", eliminated:"{name} {score} ball bilan portladi va o‘yindan chiqdi!", nextStarter:"Keyingi raundni eng yuqori ball ({score}) bilan {name} boshlaydi.",
+        score108:"🎉 {name}ning jami bali {from} ga yetdi va 0 ga qayta hisoblandi!", score107:"✨ {name}ning jami bali {from} ga yetdi va 54 ga tushirildi!", eliminated:"{name} {score} ball bilan portladi va o‘yindan chiqdi!", nextStarter:"Keyingi raundni eng yuqori ball ({score}) bilan {name} boshlaydi.",
         winner:"G‘olib: {name}!", gameOver:"O‘yin tugadi", roundDone:"{round}-raund yakunlandi", turn:"Navbat: {name} • R{round}", total:"Jami: {score}{out}", eliminatedShort:"Chiqdi", playing:"O‘yinda", scoreTitleEnd:"O‘yin yakunlandi!", scoreTitleRound:"{round}-raund natijalari", scoreTitleTotal:"Umumiy hisob", nextGame:"Yangi o‘yinni boshlash", nextRound:"{round}-raundni boshlash", close:"Yopish",
         discardPrompt:"Karta tashlang", wishLabel:"Tanlangan mast", penaltyLabel:"Kutilayotgan jarima", mustCover:"Ustini yopish shart!", cards:"ta karta", draw:"Karta ol", drawMore:"+{count} ol", pass:"O‘tkaz", botOut:"CHIQQAN", you:"Siz", deck:"Koloda"
       },
@@ -5188,7 +5236,7 @@
         drawnPlayable:"{name} взял {card} — её можно сыграть или пропустить ход.", botDraw:"{name} взял карту из колоды…", drawnUnplayable:"{name} взял {card} (она не подходит). Следующий ход: {next}.", botDrawPass:"{name} взял карту из колоды и пропустил ход. Следующий ход: {next}.",
         passed:"{name} пропускает ход. Теперь ходит {next}.", timeout:"⏱ {name} не сделал ход за {seconds} сек. — ход пропущен. {previous}",
         finishSix:"{name} сбросил последнюю карту — шестёрку! {next} взял {count} карты.", finishSeven:"{name} сбросил последнюю карту — семёрку! {next} взял {count} карту.", finishKing:"{name} вышел с королём пик! {next} взял {count} карты.", finishQueen:"{name} завершил игру картой {card}!", finishLast:"{name} сбросил {card} и избавился от всех карт!",
-        score108:"108 очков превращены в 0.", score107:"107 очков снижены до 54.", eliminated:"{name} набрал {score} очков, выбыл из игры!", nextStarter:"Следующий раунд начинает {name} с наибольшим счётом ({score}).",
+        score108:"🎉 У {name} было {from} очков — счёт сброшен до 0!", score107:"✨ У {name} было {from} очков — счёт изменён на 54!", eliminated:"{name} набрал {score} очков, выбыл из игры!", nextStarter:"Следующий раунд начинает {name} с наибольшим счётом ({score}).",
         winner:"Победитель: {name}!", gameOver:"Игра окончена", roundDone:"Раунд {round} завершён", turn:"Ход: {name} • Р{round}", total:"Всего: {score}{out}", eliminatedShort:"Выбыл", playing:"В игре", scoreTitleEnd:"Игра завершена!", scoreTitleRound:"Итоги раунда {round}", scoreTitleTotal:"Общий счёт", nextGame:"Начать новую игру", nextRound:"Начать раунд {round}", close:"Закрыть",
         discardPrompt:"Сыграйте карту", wishLabel:"Выбранная масть", penaltyLabel:"Ожидаемый штраф", mustCover:"Эту карту нужно закрыть!", cards:"карт", draw:"Взять карту", drawMore:"+{count} взять", pass:"Пас", botOut:"ВЫБЫЛ", you:"Вы", deck:"Колода"
       },
@@ -5209,7 +5257,7 @@
         drawnPlayable:"{name}, {card} çekti — bu kartı atabilir veya pas geçebilir.", botDraw:"{name} desteden kart çekti…", drawnUnplayable:"{name}, {card} çekti (uygun değil). Sıra {next} oyuncusuna geçti.", botDrawPass:"{name} desteden kart çekti ve pas geçti. Sıra {next} oyuncusuna geçti.",
         passed:"{name} pas geçti. Sıra {next} oyuncusunda.", timeout:"⏱ {name}, {seconds} saniye içinde oynamadı — sıra atlandı. {previous}",
         finishSix:"{name} son kartı olan 6'yı attı! {next}, {count} kart çekti.", finishSeven:"{name} son kartı olan 7'yi attı! {next}, {count} kart çekti.", finishKing:"{name}, Maça Papaz ile oyundan çıktı! {next}, {count} kart çekti.", finishQueen:"{name}, {card} ile oyunu bitirdi!", finishLast:"{name}, {card} atarak elindeki kartları bitirdi!",
-        score108:"108 puan 0'a dönüştürüldü.", score107:"107 puan 54'e düşürüldü.", eliminated:"{name}, {score} puanla oyundan elendi!", nextStarter:"Sonraki turu en yüksek puana ({score}) sahip {name} başlatacak.",
+        score108:"🎉 {name} {from} puana ulaştı — puanı 0'a sıfırlandı!", score107:"✨ {name} {from} puana ulaştı — puanı 54'e düşürüldü!", eliminated:"{name}, {score} puanla oyundan elendi!", nextStarter:"Sonraki turu en yüksek puana ({score}) sahip {name} başlatacak.",
         winner:"Kazanan: {name}!", gameOver:"Oyun bitti", roundDone:"{round}. tur tamamlandı", turn:"Sıra: {name} • R{round}", total:"Toplam: {score}{out}", eliminatedShort:"Elendi", playing:"Oyunda", scoreTitleEnd:"Oyun tamamlandı!", scoreTitleRound:"{round}. tur sonuçları", scoreTitleTotal:"Genel skor", nextGame:"Yeni oyunu başlat", nextRound:"{round}. turu başlat", close:"Kapat",
         discardPrompt:"Bir kart atın", wishLabel:"Seçilen tür", penaltyLabel:"Bekleyen ceza", mustCover:"Bu kartı kapatmalısınız!", cards:"kart", draw:"Kart çek", drawMore:"+{count} çek", pass:"Pas geç", botOut:"ELENDİ", you:"Siz", deck:"Deste"
       },
@@ -5230,7 +5278,7 @@
         drawnPlayable:"{name} {card} алды — оны тастауға немесе кезекті өткізуге болады.", botDraw:"{name} колодадан карта алды…", drawnUnplayable:"{name} {card} алды (сәйкес келмейді). Кезек {next} ойыншысына өтті.", botDrawPass:"{name} колодадан карта алып, кезегін өткізді. Кезек {next} ойыншысына өтті.",
         passed:"{name} кезегін өткізді. Енді {next} жүреді.", timeout:"⏱ {name} {seconds} секунд ішінде жүріс жасамады — кезек өткізілді. {previous}",
         finishSix:"{name} соңғы 6 картасын тастады! {next} {count} карта алды.", finishSeven:"{name} соңғы 7 картасын тастады! {next} {count} карта алды.", finishKing:"{name} қарға королімен шықты! {next} {count} карта алды.", finishQueen:"{name} {card} картасымен ойынды аяқтады!", finishLast:"{name} {card} тастап, қолындағы карталарын бітірді!",
-        score108:"108 ұпай 0-ге ауыстырылды.", score107:"107 ұпай 54-ке азайтылды.", eliminated:"{name} {score} ұпай жинап, ойыннан шықты!", nextStarter:"Келесі раундты ең жоғары ұпайы ({score}) бар {name} бастайды.",
+        score108:"🎉 {name} {from} ұпайға жетті — ұпайы 0-ге түсірілді!", score107:"✨ {name} {from} ұпайға жетті — ұпайы 54-ке өзгертілді!", eliminated:"{name} {score} ұпай жинап, ойыннан шықты!", nextStarter:"Келесі раундты ең жоғары ұпайы ({score}) бар {name} бастайды.",
         winner:"Жеңімпаз: {name}!", gameOver:"Ойын аяқталды", roundDone:"{round}-раунд аяқталды", turn:"Кезек: {name} • R{round}", total:"Барлығы: {score}{out}", eliminatedShort:"Шықты", playing:"Ойында", scoreTitleEnd:"Ойын аяқталды!", scoreTitleRound:"{round}-раунд нәтижелері", scoreTitleTotal:"Жалпы есеп", nextGame:"Жаңа ойынды бастау", nextRound:"{round}-раундты бастау", close:"Жабу",
         discardPrompt:"Карта тастаңыз", wishLabel:"Таңдалған масть", penaltyLabel:"Күтілетін айып", mustCover:"Бұл картаны жабу керек!", cards:"карта", draw:"Карта алу", drawMore:"+{count} алу", pass:"Өткізу", botOut:"ШЫҚТЫ", you:"Сіз", deck:"Колода"
       },
@@ -5251,7 +5299,7 @@
         drawnPlayable:"{name} drew {card} — it can be played, or you can pass.", botDraw:"{name} drew a card from the deck…", drawnUnplayable:"{name} drew {card} (it cannot be played). Turn passes to {next}.", botDrawPass:"{name} drew a card and passed. Turn passes to {next}.",
         passed:"{name} passed. It is now {next}'s turn.", timeout:"⏱ {name} did not play within {seconds} seconds — their turn was skipped. {previous}",
         finishSix:"{name} played their last card, a six! {next} drew {count} cards.", finishSeven:"{name} played their last card, a seven! {next} drew {count} card(s).", finishKing:"{name} went out with the King of Spades! {next} drew {count} cards.", finishQueen:"{name} finished the game with {card}!", finishLast:"{name} played {card} and emptied their hand!",
-        score108:"108 points reset to 0.", score107:"107 points reduced to 54.", eliminated:"{name} busted with {score} points and was eliminated!", nextStarter:"{name}, with the highest score ({score}), starts the next round.",
+        score108:"🎉 {name} reached {from} points — their score reset to 0!", score107:"✨ {name} reached {from} points — their score was reduced to 54!", eliminated:"{name} busted with {score} points and was eliminated!", nextStarter:"{name}, with the highest score ({score}), starts the next round.",
         winner:"Winner: {name}!", gameOver:"Game over", roundDone:"Round {round} finished", turn:"Turn: {name} • R{round}", total:"Total: {score}{out}", eliminatedShort:"Out", playing:"Playing", scoreTitleEnd:"Game finished!", scoreTitleRound:"Round {round} results", scoreTitleTotal:"Total score", nextGame:"Start a new game", nextRound:"Start round {round}", close:"Close",
         discardPrompt:"Play a card", wishLabel:"Chosen suit", penaltyLabel:"Pending penalty", mustCover:"You must cover this card!", cards:"cards", draw:"Draw card", drawMore:"Draw +{count}", pass:"Pass", botOut:"OUT", you:"You", deck:"Deck"
       }
@@ -5645,7 +5693,9 @@
         let newScore = p.score + delta;
         const ruleRes = applyScoreRule108(newScore);
         if (ruleRes.note) {
-          notes.push(gameMsg(ruleRes.note === "108 -> 0" ? "score108" : "score107"));
+          notes.push(gameMsg(ruleRes.note === "108 -> 0" ? "score108" : "score107", {
+            name: p.name, from: newScore, to: ruleRes.score
+          }));
           newScore = ruleRes.score;
         }
 
@@ -6287,7 +6337,18 @@
         }
       }
 
-      let summary = Array.isArray(state.lastRoundNotes) ? state.lastRoundNotes.map(localizeRuntime).join(" • ") : (state.lastRoundNotes || "");
+      const roundNotes = Array.isArray(state.lastRoundNotes) ? state.lastRoundNotes : [];
+      const scoreRuleNotes = roundNotes.filter(note =>
+        note && note.__gameMessage && (note.__gameMessage === "score108" || note.__gameMessage === "score107")
+      );
+      const scoreRuleNotice = document.getElementById("scoreRuleNotice");
+      if (scoreRuleNotice) {
+        scoreRuleNotice.textContent = scoreRuleNotes.map(localizeRuntime).join(" • ");
+        scoreRuleNotice.hidden = scoreRuleNotes.length === 0;
+      }
+      let summary = Array.isArray(state.lastRoundNotes)
+        ? roundNotes.filter(note => !(note && note.__gameMessage && (note.__gameMessage === "score108" || note.__gameMessage === "score107"))).map(localizeRuntime).join(" • ")
+        : (state.lastRoundNotes || "");
       if (state.matchOver) {
         const finalWinner = state.matchWinnerName || (activePlayers().length === 1 ? activePlayers()[0].name : "");
         if (finalWinner) {
