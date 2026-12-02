@@ -42,7 +42,9 @@
       this.ui.mic.setAttribute("aria-pressed", String(this.micOn));
       this.ui.speaker.setAttribute("aria-pressed", String(!this.speakerOn));
       this.ui.mic.title = this.micOn ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish";
+      this.ui.mic.setAttribute("aria-label", this.ui.mic.title);
       this.ui.speaker.title = this.speakerOn ? "Ovozni o‘chirish" : "Ovozni yoqish";
+      this.ui.speaker.setAttribute("aria-label", this.ui.speaker.title);
       this.ui.mic.querySelector("span").textContent = this.micOn ? "Mikrofon yoqilgan" : "Mikrofon";
       this.ui.speaker.querySelector("span").textContent = this.speakerOn ? "Ovoz" : "Ovoz o‘chiq";
     },
@@ -64,6 +66,7 @@
         this.presenceRef = this.net.db.ref(base + "/presence/" + this.ownSeat);
         this.presenceRef.onDisconnect().remove().catch(() => {});
         await this.presenceRef.set({ token: this.ownToken, at: Date.now() });
+        if (!this.running) return;
         this.heartbeat = setInterval(() => {
           if (this.running && this.presenceRef) this.presenceRef.update({ at: Date.now() }).catch(() => {});
         }, 5000);
@@ -279,6 +282,7 @@
     '#k108VoiceControls{display:none;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:48%;z-index:11}' +
     '#k108VoiceControls .k108-vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:6px 9px;border-radius:11px;border:1px solid rgba(245,200,76,.38);background:linear-gradient(145deg,rgba(10,48,31,.96),rgba(4,24,16,.96));color:#f8e7b0;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}' +
     '#k108VoiceControls .k108-vc-btn:active{transform:scale(.96)}' +
+    '#k108VoiceControls .k108-vc-btn:disabled{opacity:.6;cursor:wait}' +
     '#k108VoiceControls .k108-vc-btn.active{border-color:#f5c84c;background:linear-gradient(145deg,#315a2c,#173b25);color:#ffe28a}' +
     '#k108VoiceControls .k108-vc-status{display:none;color:#d8e8d7;font-size:10px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '@media(max-width:600px){#k108VoiceControls{max-width:none;gap:4px}#k108VoiceControls .k108-vc-btn{min-height:33px;padding:6px 7px;font-size:10px}#k108VoiceControls .k108-vc-btn span{display:none}}' +
