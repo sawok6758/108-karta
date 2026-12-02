@@ -221,9 +221,13 @@
           const tr = e.pc.getTransceivers().find(x => x.receiver && x.receiver.track && x.receiver.track.kind === "audio");
           if (tr) await tr.sender.replaceTrack(track);
         }
-        this.micOn = true; this.setStatus("Mikrofon yoqilgan");
+        this.micOn = true;
+        for (const e of this.peers.values()) if (e.audio && this.speakerOn) e.audio.play().catch(() => {});
+        this.setStatus("Mikrofon yoqilgan");
       } catch (e) {
         this.micOn = false;
+        if (this.localStream) this.localStream.getTracks().forEach(t => t.stop());
+        this.localStream = null;
         this.setStatus(e && e.name === "NotAllowedError" ? "Mikrofon ruxsati berilmadi" : "Mikrofonni ishga tushirib bo‘lmadi");
       } finally {
         this.micBusy = false; this.applyUI();
@@ -231,7 +235,10 @@
     },
     toggleSpeaker() {
       this.speakerOn = !this.speakerOn;
-      for (const e of this.peers.values()) if (e.audio) e.audio.muted = !this.speakerOn;
+      for (const e of this.peers.values()) if (e.audio) {
+        e.audio.muted = !this.speakerOn;
+        if (this.speakerOn) e.audio.play().catch(() => {});
+      }
       this.applyUI();
       this.setStatus(this.speakerOn ? "Ovoz yoqildi" : "Boshqalarning ovozi o‘chirildi");
     },
