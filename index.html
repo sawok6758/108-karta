@@ -3940,6 +3940,8 @@
       guest() { return this.active && !this.isHost && !this.spectator; },
       pendingAction: null, lastAckBySeat: {}, seenActionIds: {},
       send(a) { if (!this.started || this.spectator || !this.net) return Promise.reject(new Error("offline")); return this.net.push(`rooms/${this.code}/actions`, Object.assign({ seat: this.idx }, a)); } };
+    // Expose the live room state to the isolated voice-chat module.
+    window.Online = Online;
     const $ = id => document.getElementById(id);
     const toMap = v => { const o = {}; if (Array.isArray(v)) v.forEach((x, i) => { if (x) o[i] = x; }); else if (v) Object.assign(o, v); return o; };
     const FB_KEY = "karta108_fb";
