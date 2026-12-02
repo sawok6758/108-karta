@@ -47,7 +47,7 @@
     },
     async start() {
       if (this.running || !window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      if (!window.Online || !Online.active || !Online.started || Online.spectator || Online.ended || !Online.net || !Online.code || !Online.matchId) return;
+      if (typeof Online === "undefined" || !Online.active || !Online.started || Online.spectator || Online.ended || !Online.net || !Online.code || !Online.matchId) return;
       this.net = Online.net;
       this.roomKey = this.safeKey(Online.code);
       this.matchKey = this.safeKey(Online.matchId);
@@ -87,9 +87,11 @@
         this.setStatus("Ovozli aloqa ulanmadI");
         this.stop();
       }
-      this.checkTimer = setInterval(() => {
-        if (this.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(this.matchKey))) this.stop();
-      }, 1500);
+      if (this.running) {
+        this.checkTimer = setInterval(() => {
+          if (this.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(this.matchKey))) this.stop();
+        }, 1500);
+      }
     },
     async ensurePeer(remoteSeat, remoteToken) {
       if (!this.running || String(remoteSeat) === this.ownSeat) return;
@@ -272,7 +274,7 @@
 
   document.addEventListener("pagehide", () => VC.stop());
   const startHook = window.setInterval(() => {
-    if (!VC.running && window.Online && Online.active && Online.started && !Online.spectator && !Online.ended) VC.start();
+    if (!VC.running && typeof Online !== "undefined" && Online.active && Online.started && !Online.spectator && !Online.ended) VC.start();
     if (VC.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(VC.matchKey))) VC.stop();
   }, 1200);
   window.addEventListener("beforeunload", () => { clearInterval(startHook); VC.stop(); });
