@@ -52,7 +52,7 @@
       this.net = Online.net;
       this.roomKey = this.safeKey(Online.code);
       this.matchKey = this.safeKey(Online.matchId);
-      this.ownSeat = String(Online.idx);
+      this.ownSeat = String(Online.seat);
       this.ownToken = this.token();
       this.stopped = false;
       this.running = true;
@@ -249,6 +249,7 @@
       e.listeners.forEach(fn => { try { fn(); } catch (x) {} });
       try { e.pc.onicecandidate = null; e.pc.ontrack = null; e.pc.close(); } catch (x) {}
       if (e.audio) { e.audio.pause(); e.audio.srcObject = null; e.audio.remove(); }
+      try { e.pairRef.remove().catch(() => {}); } catch (x) {}
       this.peers.delete(String(seat));
     },
     stop() {
