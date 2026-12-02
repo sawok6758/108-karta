@@ -6,7 +6,7 @@
   const VC = {
     running: false, roomKey: "", matchKey: "", net: null, ownSeat: "", ownToken: "",
     peers: new Map(), remotePresence: {}, localStream: null,
-    micOn: false, speakerOn: true, heartbeat: null, presenceRef: null,
+    micOn: false, micBusy: false, failedMatchKey: "", speakerOn: true, heartbeat: null, presenceRef: null,
     presenceListener: null, ui: null, checkTimer: null, stopped: true,
 
     safeKey(v) { return String(v || "").replace(/[.#$\[\]\/]/g, "_"); },
@@ -36,6 +36,7 @@
     },
     applyUI() {
       if (!this.ui) return;
+      this.ui.mic.disabled = this.micBusy;
       this.ui.mic.classList.toggle("active", this.micOn);
       this.ui.speaker.classList.toggle("active", !this.speakerOn);
       this.ui.mic.setAttribute("aria-pressed", String(this.micOn));
@@ -46,7 +47,7 @@
       this.ui.speaker.querySelector("span").textContent = this.speakerOn ? "Ovoz" : "Ovoz o‘chiq";
     },
     async start() {
-      if (this.running || !window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      if (this.running || this.failedMatchKey === this.safeKey(Online.matchId) || !window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       if (typeof Online === "undefined" || !Online.active || !Online.started || Online.spectator || Online.ended || !Online.net || !Online.code || !Online.matchId) return;
       this.net = Online.net;
       this.roomKey = this.safeKey(Online.code);
@@ -84,7 +85,8 @@
         };
         ref.on("value", this.presenceListener);
       } catch (e) {
-        this.setStatus("Ovozli aloqa ulanmadI");
+        this.failedMatchKey = this.matchKey;
+        this.setStatus("Ovozli aloqa ulanmayapti");
         this.stop();
       }
       if (this.running) {
@@ -196,7 +198,7 @@
       for (const c of q) { try { await entry.pc.addIceCandidate(c); } catch (e) {} }
     },
     async toggleMic() {
-      if (!this.running) return;
+      if (!this.running || this.micBusy) return;
       if (this.micOn) {
         this.micOn = false;
         if (this.localStream) { this.localStream.getTracks().forEach(t => t.stop()); this.localStream = null; }
@@ -206,6 +208,8 @@
         }
         this.applyUI(); this.setStatus("Mikrofon o‘chiq"); return;
       }
+      this.micBusy = true;
+      if (this.ui) this.ui.mic.disabled = true;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false
@@ -217,10 +221,12 @@
           const tr = e.pc.getTransceivers().find(x => x.receiver && x.receiver.track && x.receiver.track.kind === "audio");
           if (tr) await tr.sender.replaceTrack(track);
         }
-        this.micOn = true; this.applyUI(); this.setStatus("Mikrofon yoqilgan");
+        this.micOn = true; this.setStatus("Mikrofon yoqilgan");
       } catch (e) {
-        this.micOn = false; this.applyUI();
+        this.micOn = false;
         this.setStatus(e && e.name === "NotAllowedError" ? "Mikrofon ruxsati berilmadi" : "Mikrofonni ishga tushirib bo‘lmadi");
+      } finally {
+        this.micBusy = false; this.applyUI();
       }
     },
     toggleSpeaker() {
@@ -249,7 +255,7 @@
       }
       Array.from(this.peers.keys()).forEach(k => this.closePeer(k));
       if (this.localStream) this.localStream.getTracks().forEach(t => t.stop());
-      this.localStream = null; this.micOn = false; this.remotePresence = {};
+      this.localStream = null; this.micOn = false; this.micBusy = false; this.remotePresence = {};
       this.applyUI(); this.setStatus("Ovozli aloqa to‘xtatildi");
       if (this.ui) this.ui.root.style.display = "none";
       if (this.presenceRef && this.presenceListener) {
@@ -274,7 +280,7 @@
 
   document.addEventListener("pagehide", () => VC.stop());
   const startHook = window.setInterval(() => {
-    if (!VC.running && typeof Online !== "undefined" && Online.active && Online.started && !Online.spectator && !Online.ended) VC.start();
+    if (!VC.running && typeof Online !== "undefined" && Online.active && Online.started && !Online.spectator && !Online.ended && VC.failedMatchKey !== VC.safeKey(Online.matchId)) VC.start();
     if (VC.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(VC.matchKey))) VC.stop();
   }, 1200);
   window.addEventListener("beforeunload", () => { clearInterval(startHook); VC.stop(); });
