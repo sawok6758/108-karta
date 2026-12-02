@@ -4496,6 +4496,7 @@
     function showEnded(info) {
       if (Online.ended) return;
       Online.ended = true;
+      if (window.VoiceChat) window.VoiceChat.stop();
       clearTimeout(state.botTimer);
       ["wishBar"].forEach(id => $(id).classList.remove("open"));
       ["scoreModal", "rulesModal", "chatPanel"].forEach(id => $(id).classList.remove("open"));
@@ -6604,5 +6605,6 @@
 })();
 </script>
 
+<script defer src="./voice-chat.js"></script>
 </body>
 </html>
