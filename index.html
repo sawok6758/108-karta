@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="89v">
+<html lang="uz" data-version="90v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 89v</title>
+  <title>108 Karta — 90v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2293,6 +2293,9 @@
     .profile-title-chip{display:inline-flex;margin-left:5px;padding:2px 6px;border:1px solid rgba(232,199,125,.38);border-radius:999px;color:#f1d99e;font-size:9px;font-weight:800;vertical-align:middle}
     .orientation-setting{margin-bottom:12px;padding:12px;border:1px solid rgba(232,199,125,.24);border-radius:14px;background:rgba(232,199,125,.055)}
     @media(max-width:600px) and (orientation:portrait){.cosmetic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* 90v: clear lobby readiness summary and per-player stats note. */
+    .lobby-ready-summary{margin:7px 0 9px;padding:8px 10px;border:1px solid rgba(159,229,189,.2);border-radius:10px;background:rgba(159,229,189,.055);color:#a9e8c4;font-size:12px;font-weight:800;text-align:center;letter-spacing:.25px}
+    .stats-storage-note{margin:12px 2px 4px;color:#91a0b7;font-size:11px;line-height:1.5;text-align:center}
   </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2470,8 +2473,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>89v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>Profilga avatar ramkalari, fon ranglari va tanlanadigan unvonlar qo‘shildi; tanlovlar qurilmada saqlanadi va do‘stlar ro‘yxatidagi profil ma’lumotlariga uzatiladi.</li><li>Ekran yo‘nalishi tanlovi asosiy sozlamalar bo‘limining yuqorisiga ko‘chirildi, o‘yin ichidagi sozlamalarda ham mavjud.</li><li>Stol dizaynlari, kutish xonasidagi tayyorlik holati va shaxsiy statistika bo‘limi saqlandi; o‘yin qoidalari o‘zgartirilmadi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Shaxsiy statistika endi joriy o‘yinchi ID raqamiga alohida ajratiladi; eski qurilma statistikasi birinchi ochishda saqlab qolinadi.</li><li>Kutish xonasida tayyor bo‘lgan o‘yinchilar soni real vaqt ro‘yxati asosida ko‘rsatiladi.</li><li>Profil bezaklari, stol dizaynlari va vertikal/gorizontal ekran tanlovi mavjud bo‘limlarda saqlandi; o‘yin qoidalari o‘zgartirilmadi.</li></ul>
             </article>            <article class="release-item">
               <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Onlayn o‘yin holatini tarqatishdagi sun’iy 45 ms kutish olib tashlandi; yangilanishlar darhol navbatga qo‘yiladi.</li><li>Dama tashlanganda mehmon qurilmasida mast tanlash paneli tasdiqni kutmasdan darhol ko‘rinadi; tanlangan mast tasdiqdan keyin avtomatik yuboriladi.</li><li>O‘yinchilar aylana joylashuvi va markaziy stol o‘lchamlari mobil ekranlarda bir-biriga chiqmasligi uchun ixchamlashtirildi.</li><li>Mos kelmaydigan kartalar xiralashtirildi, mos kartalar esa yengil ajratib ko‘rsatiladi.</li></ul>
@@ -2605,6 +2608,7 @@
         <div id="lobbyCode" class="lobby-code"></div>
         <div class="friends-section"><h3>Do‘stlarni xonaga taklif qilish</h3><div id="lobbyFriendInviteList"><div class="friend-empty">Do‘stlar ro‘yxati yuklanmoqda…</div></div></div>
         <div id="lobbyPlayers"></div>
+        <div id="lobbyReadySummary" class="lobby-ready-summary" aria-live="polite">Tayyor: 0 / 0</div>
         <button type="button" class="start-btn lobby-ready-btn" id="lobbyReadyBtn">TAYYORMAN</button>
         <div class="lobby-collab" id="lobbyCollab">
           <div class="lobby-collab-head" id="lobbyVoteTitle">Stol dizayni bo‘yicha ovoz</div>
@@ -3511,14 +3515,22 @@
         intro:"This section stores only your personal game results.", overview:"Overall results", started:"Games started", completed:"Games completed", wins:"Wins", losses:"Losses", winRate:"Win rate", bots:"Vs. Bots", online:"Onlayn", best:"Best win streak", current:"Current win streak", average:"Average game time", activity:"Monthly activity", activityHint:"Games started each month", history:"Last 10 completed games", noHistory:"No completed games yet. Start playing!", noData:"No statistics yet. Start your first game!", played:"Game", mins:"min", hours:"hr", won:"Won", lost:"Lost", botMode:"Vs. Bots", onlineMode:"Onlayn", monthNames:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], players:"players"
       }
     };
-    const STATS_KEY = "karta108_personal_stats_v1";
+    const LEGACY_STATS_KEY = "karta108_personal_stats_v1";
+    const STATS_KEY = LEGACY_STATS_KEY + ":" + String(profile.playerId || "local");
     function blankStats() {
       return { started:{total:0,bots:0,online:0}, completed:{total:0,bots:0,online:0}, wins:{total:0,bots:0,online:0}, losses:{total:0,bots:0,online:0}, currentStreak:0, bestStreak:0, startedHistory:[], matches:[], completedIds:[], active:null };
     }
     function readStats() {
       const base = blankStats();
       try {
-        const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+        let raw = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+        if (!raw) {
+          const legacy = JSON.parse(localStorage.getItem(LEGACY_STATS_KEY) || "null");
+          if (legacy && typeof legacy === "object") {
+            raw = legacy;
+            try { localStorage.setItem(STATS_KEY, JSON.stringify(legacy)); } catch (_) {}
+          }
+        }
         if (raw && typeof raw === "object") {
           ["started","completed","wins","losses"].forEach(k => base[k] = Object.assign(base[k], raw[k] || {}));
           base.currentStreak = Math.max(0, Number(raw.currentStreak) || 0);
@@ -3627,7 +3639,7 @@
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.bots} / ${d.online}</h3></div><div class="stats-mode-grid">${modeCard("bots", d.bots, "🤖")}${modeCard("online", d.online, "🌐")}</div></section>
         <section class="stats-block"><div class="stats-kpi-grid"><div class="stats-kpi"><span class="stats-kpi-label">${d.current}</span><strong class="stats-kpi-value accent">${personalStats.currentStreak}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${d.best}</span><strong class="stats-kpi-value">${personalStats.bestStreak}</strong></div><div class="stats-kpi" style="grid-column:1/-1"><span class="stats-kpi-label">${d.average}</span><strong class="stats-kpi-value">${completed.total ? fmtStatsDuration(personalStats.matches.reduce((sum,m)=>sum+(Number(m.durationMs)||0),0) / Math.max(1,personalStats.matches.length)) : "—"}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${extra.fast}</span><strong class="stats-kpi-value">${fastestWin ? fmtStatsDuration(fastestWin.durationMs) : "—"}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${extra.long}</span><strong class="stats-kpi-value">${longestMatch ? fmtStatsDuration(longestMatch.durationMs) : "—"}</strong></div></div></section>
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.activity}</h3></div><p class="stats-intro">${d.activityHint}</p><div class="stats-chart">${chart}</div></section>
-        <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.history}</h3></div><div class="stats-history">${history}</div></section>`;
+        <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.history}</h3></div><div class="stats-history">${history}</div></section><p class="stats-storage-note">Statistika ushbu qurilmada, o‘yinchi ID raqamingizga alohida bog‘lab saqlanadi. Boshqa qurilmaga avtomatik ko‘chmaydi.</p>`;
     }
 
     const LANG_KEY = "karta108_lang";
@@ -4206,6 +4218,9 @@
         h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
+      const readyCount = Object.values(pm).filter(p => p && p.ready).length;
+      const readySummary = $("lobbyReadySummary");
+      if (readySummary) readySummary.textContent = `Tayyor: ${readyCount} / ${Object.keys(pm).length} o‘yinchi`;
       renderLobbyFriendInvites();
       $("lobbyPlayers").querySelectorAll("[data-kick-seat]").forEach(b => b.addEventListener("click", () => {
         if (!Online.isHost || !Online.net) return;
