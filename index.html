@@ -4121,8 +4121,9 @@
       }
       if (seat === undefined || seat < 0) return lobbyMsg("Xona to'lgan. Bir xonada ko‘pi bilan 6 kishi o‘ynaydi.");
       const prior = pm[seat];
-      if (prior && prior.kicked) return lobbyMsg("Siz bu xonadagi o‘yindan chetlatilgansiz. Qayta o‘ynash uchun yangi xona yarating.");
-      const playerRecord = { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, ready: !!(prior && prior.ready), joinedAt: Date.now() };
+      // Timeout removal applies only to the current match. Rejoining the room
+      // makes this seat eligible for the next match again.
+      const playerRecord = { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, kicked: false, ready: !!(prior && prior.ready), joinedAt: Date.now() };
       Object.assign(Online, { net, active: true, isHost: Number(seat) === 0, code, seat, max });
       if (meta.tableDesign) applyTableDesign(meta.tableDesign, false);
       await net.set(`rooms/${code}/players/${seat}`, playerRecord);
@@ -4253,8 +4254,9 @@
     function startOnlineMatch() {
       // Only the room host creates the next authoritative match generation.
       if (Online.active && !Online.isHost) return;
-      // Players removed for two missed turns remain excluded from later matches in this room.
-      // The host seat is retained only to preserve authoritative room control.
+      // A timeout removal lasts only for the current match. At the next match,
+      // include seats whose players are currently connected in this room,
+      // including returned players and people who joined while waiting.
       Online.spectator = false;
       Online.ended = false;
       if (Online.isHost) Online.idx = 0;
@@ -4291,25 +4293,42 @@
       // Timeout-kicked players stay out of future matches in this room.
       // Keep seat 0 in the order if the host was kicked so host authority survives.
       const previousOrder = (Online.order || []).map(String);
-      const previousPlayers = state.players || [];
-      const kickedSeats = new Set(previousPlayers.map((p, i) => p && p.kickedForRoom ? previousOrder[i] : null).filter(Boolean));
-      if (kickedSeats.size) {
-        const keep = previousOrder.map((seat, i) => ({ seat, player: (Online.list || [])[i] })).filter(x => (!kickedSeats.has(x.seat) || x.seat === "0") && x.player);
-        Online.order = keep.map(x => x.seat);
-        Online.list = keep.map(x => x.player);
-        Online.n = Online.order.length;
-        const patch = { [`rooms/${Online.code}/meta/order`]: Online.order.join(",") };
-        kickedSeats.forEach(seat => {
-          patch[`rooms/${Online.code}/players/${seat}/kicked`] = true;
-          patch[`rooms/${Online.code}/players/${seat}/connected`] = false;
+      const previousList = Online.list || [];
+      const liveRoomPlayers = toMap(Online.players);
+      const activeSeats = [];
+      const nextList = [];
+      const addActiveSeat = seat => {
+        seat = String(seat);
+        if (activeSeats.includes(seat)) return;
+        const rec = liveRoomPlayers[seat];
+        // connected=false means the player actually left the room. A timeout
+        // kick alone must never set this flag.
+        if (!rec || rec.connected === false) return;
+        activeSeats.push(seat);
+        nextList.push({ name: rec.name || "Do‘st", avatar: rec.avatar || "", playerId: rec.playerId || "", clientId: rec.clientId || "" });
+      };
+      previousOrder.forEach(addActiveSeat);
+      Object.keys(Online.pendingSeats || {}).sort((a,b)=>Number(a)-Number(b)).forEach(addActiveSeat);
+      // Keep a safe fallback for older room snapshots that have not populated
+      // the players listener yet; never resurrect a seat explicitly offline.
+      if (!activeSeats.length && previousOrder.length) {
+        previousOrder.forEach((seat, i) => {
+          const rec = liveRoomPlayers[seat];
+          if (rec && rec.connected === false) return;
+          const p = previousList[i];
+          if (p) { activeSeats.push(seat); nextList.push(p); }
         });
-        if (Online.net) Promise.resolve(Online.net.update(patch)).catch(() => {});
       }
+      Online.order = activeSeats;
+      Online.list = nextList;
+      Online.n = activeSeats.length;
+      Online.pendingSeats = {};
+      const matchPatch = { [`rooms/${Online.code}/meta/order`]: Online.order.join(",") };
+      activeSeats.forEach(seat => { matchPatch[`rooms/${Online.code}/players/${seat}/kicked`] = false; });
+      if (Online.net) Promise.resolve(Online.net.update(matchPatch)).catch(() => {});
       state.players = Online.list.map((p, i) => {
-        const seat = String((Online.order || [])[i] || i);
-        const isKicked = kickedSeats.has(seat);
         let nm = p.name || "Do'st"; _nc[nm] = (_nc[nm] || 0) + 1; if (_nc[nm] > 1) nm += " " + _nc[nm];
-        return { id: i, name: nm, avatar: p.avatar || "", playerId: p.playerId || "", isHuman: true, hand: [], score: 0, eliminated: isKicked, kickedForRoom: isKicked, leftByDisconnect: false, rejoinNextRound: false, missedTurns: isKicked ? 2 : 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 };
+        return { id: i, name: nm, avatar: p.avatar || "", playerId: p.playerId || "", isHuman: true, hand: [], score: 0, eliminated: false, kickedForRoom: false, leftByDisconnect: false, rejoinNextRound: false, missedTurns: 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 };
       });
       state.numPlayers = state.players.length;
       state.roundNumber = 1;
@@ -4641,8 +4660,9 @@
           const kickedSeat = String((Online.order || [])[i] ?? "");
           if (Online.active && Online.isHost && Online.net && kickedSeat) {
             const kickedPatch = {};
+            // Keep room connection state truthful: a timeout kick only removes
+            // the player from this match; they may still be online and waiting.
             kickedPatch[`rooms/${Online.code}/players/${kickedSeat}/kicked`] = true;
-            kickedPatch[`rooms/${Online.code}/players/${kickedSeat}/connected`] = false;
             Promise.resolve(Online.net.update(kickedPatch)).catch(() => {});
           }
           P.hand = [];
