@@ -4203,7 +4203,7 @@
       for (let i = 0; i < Online.max; i++) {
         const p = pm[i];
         const readyText = (readyStrings[curLang] || readyStrings.uz)[p && p.ready ? "yes" : "no"];
-        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
+        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}${p.profileTitle ? ' <small class="profile-title-chip">'+esc(p.profileTitle)+'</small>' : ''}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
       renderLobbyFriendInvites();
@@ -4317,7 +4317,7 @@
       const prior = pm[seat];
       // Timeout removal applies only to the current match. Rejoining the room
       // makes this seat eligible for the next match again.
-      const playerRecord = { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, kicked: false, ready: !!(prior && prior.ready), joinedAt: Date.now() };
+      const playerRecord = { name: myName(), avatar: profile.avatar || "", avatarFrame:profile.avatarFrame||"none", profileBackground:profile.profileBackground||"midnight", profileTitle:profile.profileTitle||"", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, kicked: false, ready: !!(prior && prior.ready), joinedAt: Date.now() };
       Object.assign(Online, { net, active: true, isHost: Number(seat) === 0, code, seat, max });
       if (meta.tableDesign) applyTableDesign(meta.tableDesign, false);
       await net.set(`rooms/${code}/players/${seat}`, playerRecord);
