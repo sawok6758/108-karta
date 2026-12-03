@@ -7,7 +7,7 @@
     running: false, roomKey: "", matchKey: "", net: null, ownSeat: "", ownToken: "",
     peers: new Map(), remotePresence: {}, localStream: null,
     micOn: false, micBusy: false, failedMatchKey: "", speakerOn: true, heartbeat: null, presenceRef: null,
-    presenceListener: null, ui: null, checkTimer: null, stopped: true,
+    presenceListener: null, ui: null, checkTimer: null, retryTimer: null, retryDelay: 3000, stopped: true,
 
     safeKey(v) { return String(v || "").replace(/[.#$\[\]\/]/g, "_"); },
     token() {
@@ -18,6 +18,19 @@
     },
     path() { return "rooms/" + this.roomKey + "/voice/" + this.matchKey; },
     setStatus(s) { if (this.ui && this.ui.status) this.ui.status.textContent = s; },
+    scheduleRetry() {
+      if (this.retryTimer) clearTimeout(this.retryTimer);
+      const delay = this.retryDelay;
+      this.retryDelay = Math.min(this.retryDelay * 2, 30000);
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null;
+        const room = window.Online;
+        if (room && room.active && room.started && !room.spectator && !room.ended) {
+          this.failedMatchKey = "";
+          this.start();
+        }
+      }, delay);
+    },
     ensureUI() {
       if (this.ui && this.ui.root && this.ui.root.isConnected) return;
       const top = document.querySelector("#gameApp .top-bar");
@@ -25,7 +38,7 @@
       const root = document.createElement("div");
       root.id = "k108VoiceControls";
       root.innerHTML =
-        '<button type="button" class="k108-vc-btn" id="k108MicBtn" aria-pressed="false" title="Mikrofonni yoqish">🎙 <span>Mikrofon</span></button>' +
+        '<button type="button" class="k108-vc-btn is-off" id="k108MicBtn" aria-pressed="false" title="Mikrofonni yoqish"><span class="k108-vc-icon">🎙</span><span>Mikrofon</span></button>' +
         '<button type="button" class="k108-vc-btn" id="k108SpeakerBtn" aria-pressed="true" title="Ovozni o‘chirish">🔊 <span>Ovoz</span></button>' +
         '<span class="k108-vc-status" id="k108VoiceStatus" aria-live="polite">Ovoz o‘chiq</span>';
       top.appendChild(root);
@@ -38,6 +51,7 @@
       if (!this.ui) return;
       this.ui.mic.disabled = this.micBusy;
       this.ui.mic.classList.toggle("active", this.micOn);
+      this.ui.mic.classList.toggle("is-off", !this.micOn);
       this.ui.speaker.classList.toggle("active", !this.speakerOn);
       this.ui.mic.setAttribute("aria-pressed", String(this.micOn));
       this.ui.speaker.setAttribute("aria-pressed", String(!this.speakerOn));
@@ -49,18 +63,32 @@
       this.ui.speaker.querySelector("span").textContent = this.speakerOn ? "Ovoz" : "Ovoz o‘chiq";
     },
     async start() {
-      if (this.running || this.failedMatchKey === this.safeKey(Online.matchId) || !window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      if (typeof Online === "undefined" || !Online.active || !Online.started || Online.spectator || Online.ended || !Online.net || !Online.code || !Online.matchId) return;
-      this.net = Online.net;
-      this.roomKey = this.safeKey(Online.code);
-      this.matchKey = this.safeKey(Online.matchId);
-      this.ownSeat = String(Online.seat);
+      const room = window.Online;
+      if (this.running || !room || !room.active || !room.started || room.spectator || room.ended || !room.code || !room.matchId) return;
+      this.ensureUI();
+      if (this.ui) this.ui.root.style.display = "flex";
+      const wantedKey = this.safeKey(room.matchId);
+      if (this.failedMatchKey === wantedKey) return;
+      if (!window.RTCPeerConnection) {
+        this.failedMatchKey = wantedKey;
+        this.setStatus("Bu brauzer ovozli chatni qo‘llamaydi");
+        return;
+      }
+      if (!room.net || !room.net.db) {
+        this.failedMatchKey = wantedKey;
+        this.setStatus("Ovoz serveriga ulanib bo‘lmadi");
+        this.scheduleRetry();
+        return;
+      }
+      this.net = room.net;
+      this.roomKey = this.safeKey(room.code);
+      this.matchKey = wantedKey;
+      this.ownSeat = String(room.seat);
       this.ownToken = this.token();
       this.stopped = false;
       this.running = true;
-      this.ensureUI();
-      if (this.ui) this.ui.root.style.display = "flex";
-      this.setStatus("Ovoz tayyor — mikrofon o‘chiq");
+      this.retryDelay = 3000;
+      this.setStatus(navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "Ovoz tayyor — mikrofon o‘chiq" : "Mikrofon uchun brauzer ruxsati kerak");
       try {
         const base = this.path();
         this.presenceRef = this.net.db.ref(base + "/presence/" + this.ownSeat);
@@ -88,13 +116,18 @@
         };
         ref.on("value", this.presenceListener);
       } catch (e) {
-        this.failedMatchKey = this.matchKey;
-        this.setStatus("Ovozli aloqa ulanmayapti");
+        const failedKey = this.matchKey;
         this.stop();
+        this.failedMatchKey = failedKey;
+        this.ensureUI();
+        if (this.ui) this.ui.root.style.display = "flex";
+        this.setStatus("Ovoz serveriga ulanishda xato — qayta uriniladi");
+        this.scheduleRetry();
       }
       if (this.running) {
         this.checkTimer = setInterval(() => {
-          if (this.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(this.matchKey))) this.stop();
+          const live = window.Online;
+          if (this.running && (!live || !live.active || !live.started || live.ended || String(live.matchId) !== String(this.matchKey))) this.stop();
         }, 1500);
       }
     },
@@ -202,6 +235,10 @@
     },
     async toggleMic() {
       if (!this.running || this.micBusy) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this.setStatus("Brauzer mikrofon ruxsatini qo‘llamaydi");
+        return;
+      }
       if (this.micOn) {
         this.micOn = false;
         if (this.localStream) { this.localStream.getTracks().forEach(t => t.stop()); this.localStream = null; }
@@ -260,7 +297,8 @@
       this.stopped = true; this.running = false;
       if (this.heartbeat) clearInterval(this.heartbeat);
       if (this.checkTimer) clearInterval(this.checkTimer);
-      this.heartbeat = this.checkTimer = null;
+      if (this.retryTimer) clearTimeout(this.retryTimer);
+      this.heartbeat = this.checkTimer = this.retryTimer = null;
       if (this.presenceRef) {
         try { this.presenceRef.onDisconnect().cancel().catch(() => {}); this.presenceRef.remove().catch(() => {}); } catch (e) {}
       }
@@ -280,20 +318,24 @@
   style.id = "k108VoiceStyles";
   style.textContent =
     '#k108VoiceControls{display:none;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:48%;z-index:11}' +
-    '#k108VoiceControls .k108-vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:6px 9px;border-radius:11px;border:1px solid rgba(245,200,76,.38);background:linear-gradient(145deg,rgba(10,48,31,.96),rgba(4,24,16,.96));color:#f8e7b0;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}' +
-    '#k108VoiceControls .k108-vc-btn:active{transform:scale(.96)}' +
+    '#k108VoiceControls .k108-vc-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:6px 9px;border-radius:11px;border:1px solid rgba(148,163,184,.42);background:linear-gradient(145deg,#263247,#111827);color:#e5edf9;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;transition:background .16s,border-color .16s,box-shadow .16s,transform .1s}' +
+    '#k108VoiceControls .k108-vc-btn:active{transform:scale(.95)}' +
     '#k108VoiceControls .k108-vc-btn:disabled{opacity:.6;cursor:wait}' +
-    '#k108VoiceControls .k108-vc-btn.active{border-color:#f5c84c;background:linear-gradient(145deg,#315a2c,#173b25);color:#ffe28a}' +
-    '#k108VoiceControls .k108-vc-status{display:none;color:#d8e8d7;font-size:10px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '@media(max-width:600px){#k108VoiceControls{max-width:none;gap:4px}#k108VoiceControls .k108-vc-btn{min-height:33px;padding:6px 7px;font-size:10px}#k108VoiceControls .k108-vc-btn span{display:none}}' +
+    '#k108VoiceControls .k108-vc-btn.is-off{border-color:rgba(248,113,113,.68);background:linear-gradient(145deg,#3a2630,#1d1823);color:#ffe4e6}' +
+    '#k108VoiceControls .k108-vc-btn.is-off::after{content:"×";position:absolute;top:-6px;right:-5px;width:17px;height:17px;display:flex;align-items:center;justify-content:center;border:2px solid #111827;border-radius:50%;background:#ef4444;color:#fff;font-size:15px;font-weight:900;line-height:1;box-shadow:0 1px 7px rgba(239,68,68,.55)}' +
+    '#k108VoiceControls .k108-vc-btn.active{border-color:#67e8f9;background:linear-gradient(145deg,#164e63,#312e81);color:#ecfeff;box-shadow:0 0 0 1px rgba(103,232,249,.25),0 0 14px rgba(34,211,238,.45)}' +
+    '#k108VoiceControls .k108-vc-btn.active::after{display:none}' +
+    '#k108VoiceControls .k108-vc-status{display:none;color:#e2e8f0;font-size:10px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '@media(max-width:600px){#k108VoiceControls{max-width:none;gap:5px}#k108VoiceControls .k108-vc-btn{min-height:35px;padding:6px 8px;font-size:10px}#k108VoiceControls .k108-vc-btn>span:not(.k108-vc-icon){display:none}}' +
     '@media(min-width:601px){#k108VoiceControls .k108-vc-status{display:inline-block}}';
   document.head.appendChild(style);
   window.VoiceChat = VC;
 
   document.addEventListener("pagehide", () => VC.stop());
   const startHook = window.setInterval(() => {
-    if (!VC.running && typeof Online !== "undefined" && Online.active && Online.started && !Online.spectator && !Online.ended && VC.failedMatchKey !== VC.safeKey(Online.matchId)) VC.start();
-    if (VC.running && (!Online.active || !Online.started || Online.ended || String(Online.matchId) !== String(VC.matchKey))) VC.stop();
+    const room = window.Online;
+    if (!VC.running && room && room.active && room.started && !room.spectator && !room.ended && VC.failedMatchKey !== VC.safeKey(room.matchId)) VC.start();
+    if (VC.running && (!room || !room.active || !room.started || room.ended || String(room.matchId) !== String(VC.matchKey))) VC.stop();
   }, 1200);
   window.addEventListener("beforeunload", () => { clearInterval(startHook); VC.stop(); });
 })();
