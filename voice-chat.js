@@ -18,7 +18,13 @@
       return Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
     },
     path() { return "rooms/" + this.roomKey + "/voice/" + this.matchKey; },
-    setStatus(s) { if (this.ui && this.ui.status) this.ui.status.textContent = s; },
+    setStatus(s) {
+      if (this.ui && this.ui.status) {
+        this.ui.status.textContent = s;
+        this.ui.status.title = s;
+        this.ui.status.setAttribute("aria-label", s);
+      }
+    },
     scheduleRetry() {
       if (this.retryTimer) clearTimeout(this.retryTimer);
       const delay = this.retryDelay;
@@ -126,8 +132,11 @@
           if (!this.running) return;
           const all = snap.val() || {};
           this.remotePresence = all;
-          Object.keys(all).forEach(seat => {
-            if (seat !== this.ownSeat && all[seat] && all[seat].token) this.ensurePeer(seat, all[seat].token).catch(() => this.setStatus("Ovoz ulanishida xatolik"));
+          const otherSeats = Object.keys(all).filter(seat => seat !== this.ownSeat && all[seat] && all[seat].token);
+          if (!otherSeats.length) this.setStatus("Siz ovozli chatdasiz — boshqa o‘yinchilar ulanishi kutilmoqda");
+          else this.setStatus("O‘yinchilar topildi — ovozli aloqa ulanmoqda…");
+          otherSeats.forEach(seat => {
+            if (seat !== this.ownSeat && all[seat] && all[seat].token) this.ensurePeer(seat, all[seat].token).catch(() => this.setStatus("Ovoz ulanishida xatolik — internet yoki TURN sozlamasini tekshiring"));
           });
           Array.from(this.peers.keys()).forEach(seat => {
             if (!all[seat] || !all[seat].token) this.closePeer(seat);
@@ -212,8 +221,17 @@
         else if (s === "disconnected") this.setStatus("Qayta ulanish kutilmoqda…");
       };
       pc.oniceconnectionstatechange = () => {
-        if (!entry.closed && pc.iceConnectionState === "failed") this.schedulePeerRecovery();
+        if (entry.closed) return;
+        const ice = pc.iceConnectionState;
+        if (ice === "connected" || ice === "completed") this.setStatus(this.micOn ? "Ovozli aloqa faol" : "Ulandi — mikrofon o‘chiq");
+        else if (ice === "checking") this.setStatus("Ovozli aloqa tekshirilmoqda…");
+        else if (ice === "disconnected") this.setStatus("Ovoz uzildi — qayta ulanish kutilmoqda…");
+        else if (ice === "failed") {
+          this.setStatus("To‘g‘ridan-to‘g‘ri ulanish bo‘lmadi — TURN relay kerak bo‘lishi mumkin");
+          this.schedulePeerRecovery();
+        }
       };
+      pc.onicecandidateerror = () => this.setStatus("Tarmoq ICE ulanishini blokladi — boshqa internet yoki TURN relay kerak bo‘lishi mumkin");
 
       const remoteCandidates = pairRef.child("cand" + entry.remoteSide);
       const candCb = snap => {
@@ -346,7 +364,7 @@
   const style = document.createElement("style");
   style.id = "k108VoiceStyles";
   style.textContent =
-    '#k108VoiceControls{display:none;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:48%;z-index:11}' +
+    '#k108VoiceControls{display:none;position:relative;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:48%;z-index:11}' +
     '#k108VoiceControls .k108-vc-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:6px 9px;border-radius:11px;border:1px solid rgba(148,163,184,.42);background:linear-gradient(145deg,#263247,#111827);color:#e5edf9;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;transition:background .16s,border-color .16s,box-shadow .16s,transform .1s}' +
     '#k108VoiceControls .k108-vc-btn:active{transform:scale(.95)}' +
     '#k108VoiceControls .k108-vc-btn:disabled{opacity:.6;cursor:wait}' +
@@ -355,7 +373,7 @@
     '#k108VoiceControls .k108-vc-btn.active{border-color:#67e8f9;background:linear-gradient(145deg,#164e63,#312e81);color:#ecfeff;box-shadow:0 0 0 1px rgba(103,232,249,.25),0 0 14px rgba(34,211,238,.45)}' +
     '#k108VoiceControls .k108-vc-btn.active::after{display:none}' +
     '#k108VoiceControls .k108-vc-status{display:none;color:#e2e8f0;font-size:10px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '@media(max-width:600px){#k108VoiceControls{max-width:none;gap:5px}#k108VoiceControls .k108-vc-btn{min-height:35px;padding:6px 8px;font-size:10px}#k108VoiceControls .k108-vc-btn>span:not(.k108-vc-icon){display:none}}' +
+    '@media(max-width:600px){#k108VoiceControls{max-width:none;gap:5px}#k108VoiceControls .k108-vc-btn{min-height:35px;padding:6px 8px;font-size:10px}#k108VoiceControls .k108-vc-btn>span:not(.k108-vc-icon){display:none}#k108VoiceControls .k108-vc-status{display:block;position:absolute;top:calc(100% + 5px);right:0;max-width:min(68vw,260px);padding:4px 7px;border:1px solid rgba(148,163,184,.28);border-radius:7px;background:rgba(5,15,25,.94);font-size:9px;z-index:30}}' +
     '@media(min-width:601px){#k108VoiceControls .k108-vc-status{display:inline-block}}';
   document.head.appendChild(style);
   window.VoiceChat = VC;
