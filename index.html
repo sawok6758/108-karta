@@ -3886,9 +3886,33 @@
       ["crown","♛"],["knight","♞"],["shield","⬟"],["eagle","🦅"],["wolf","🐺"],["lion","🦁"],
       ["dragon","🐉"],["diamond","◆"],["royal","⚜"],["spade","♠"],["crest","❖"],["star","✦"]
     ];
-    const PROFILE_FRAMES=[{id:"none",name:"Oddiy",color:"rgba(255,255,255,.22)",glow:"none"},{id:"gold",name:"Royal Gold",color:"#e8c77d",glow:"0 0 12px rgba(232,199,125,.38)"},{id:"blue",name:"Ocean Blue",color:"#66b8ff",glow:"0 0 12px rgba(80,165,255,.35)"},{id:"violet",name:"Amethyst",color:"#b69aff",glow:"0 0 12px rgba(182,154,255,.35)"},{id:"crimson",name:"Crimson",color:"#ff7b86",glow:"0 0 12px rgba(255,123,134,.32)"}];
-    const PROFILE_BACKGROUNDS=[{id:"midnight",name:"Midnight",color:"#172033"},{id:"emerald",name:"Emerald",color:"#174a35"},{id:"royal",name:"Royal Blue",color:"#173c61"},{id:"burgundy",name:"Burgundy",color:"#5a2938"}];
-    const PROFILE_TITLES=["Unvon yo‘q","Strateg","Karta ustasi","Raqib","G‘olib"];
+    const PROFILE_FRAMES=[
+      {id:"none",name:"Oddiy",color:"rgba(255,255,255,.22)",glow:"none"},
+      {id:"gold",name:"Royal Gold",color:"#e8c77d",glow:"0 0 13px rgba(232,199,125,.48)"},
+      {id:"blue",name:"Ocean Blue",color:"#66b8ff",glow:"0 0 13px rgba(80,165,255,.42)"},
+      {id:"violet",name:"Amethyst",color:"#b69aff",glow:"0 0 13px rgba(182,154,255,.42)"},
+      {id:"crimson",name:"Crimson",color:"#ff7b86",glow:"0 0 13px rgba(255,123,134,.4)"},
+      {id:"diamond",name:"Diamond",color:"#a5f3fc",glow:"0 0 15px rgba(165,243,252,.5)"},
+      {id:"emerald",name:"Emerald",color:"#5ee6a8",glow:"0 0 14px rgba(94,230,168,.42)"},
+      {id:"obsidian",name:"Obsidian",color:"#a1a1aa",glow:"0 0 14px rgba(161,161,170,.42)"},
+      {id:"sapphire",name:"Sapphire",color:"#818cf8",glow:"0 0 15px rgba(129,140,248,.48)"},
+      {id:"ruby",name:"Ruby",color:"#fb7185",glow:"0 0 15px rgba(251,113,133,.48)"},
+      {id:"aurora",name:"Aurora",color:"#86efac",glow:"0 0 16px rgba(134,239,172,.48)"},
+      {id:"champion",name:"Champion",color:"#fbbf24",glow:"0 0 17px rgba(251,191,36,.55)"},
+      {id:"royal-purple",name:"Royal Purple",color:"#c084fc",glow:"0 0 15px rgba(192,132,252,.48)"}
+    ];
+    const PROFILE_BACKGROUNDS=[
+      {id:"midnight",name:"Midnight",color:"#172033"},{id:"emerald",name:"Emerald",color:"#174a35"},
+      {id:"royal",name:"Royal Blue",color:"#173c61"},{id:"burgundy",name:"Burgundy",color:"#5a2938"},
+      {id:"carbon",name:"Carbon Black",color:"#242832"},{id:"ocean",name:"Deep Ocean",color:"#123e52"},
+      {id:"amethyst",name:"Amethyst",color:"#39285f"},{id:"sunset",name:"Sunset",color:"#663c2e"},
+      {id:"ice",name:"Ice Silver",color:"#42566a"},{id:"obsidian",name:"Obsidian",color:"#101318"}
+    ];
+    const PROFILE_TITLES=[
+      "Unvon yo‘q","Strateg","Karta ustasi","Raqib","G‘olib","Afsona","Chempion","Grandmaster",
+      "Qirol","Qirolicha","Taktik","Usta","Mag‘lubiyatsiz","Tezkor","Sokin kuch","Jasur",
+      "Daho","Elita","Legend","108 Ustasi","Royal Player","Stol qiroli"
+    ];
     function cosmeticMarkup(items,type,current){return items.map(item=>{const id=typeof item==="string"?item:item.id;const name=typeof item==="string"?item:item.name;const color=item&&item.color?'<span class="cosmetic-swatch" style="background:'+item.color+'"></span>':"";return '<button type="button" class="cosmetic-choice '+(current===id?'active':'')+'" data-cosmetic-type="'+type+'" data-cosmetic-id="'+id+'" aria-pressed="'+(current===id)+'">'+color+name+'</button>';}).join("");}
     function renderProfileCosmetics(){
       const f=$("profileFrameChoices"),b=$("profileBackgroundChoices"),t=$("profileTitleChoices");if(!f||!b||!t)return;
