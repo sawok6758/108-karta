@@ -2769,8 +2769,22 @@
 
     function shuffle(arr) {
       const a = [...arr];
+      const cryptoObj = window.crypto;
+      const randomUint32 = () => {
+        if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
+          const value = new Uint32Array(1);
+          cryptoObj.getRandomValues(value);
+          return value[0];
+        }
+        return Math.floor(Math.random() * 0x100000000);
+      };
       for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        // Rejection sampling keeps every Fisher–Yates swap index unbiased.
+        const range = i + 1;
+        const limit = Math.floor(0x100000000 / range) * range;
+        let value;
+        do { value = randomUint32(); } while (value >= limit);
+        const j = value % range;
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
@@ -4103,6 +4117,7 @@
       }
       if (seat === undefined || seat < 0) return lobbyMsg("Xona to'lgan. Bir xonada ko‘pi bilan 6 kishi o‘ynaydi.");
       const prior = pm[seat];
+      if (prior && prior.kicked) return lobbyMsg("Siz bu xonadagi o‘yindan chetlatilgansiz. Qayta o‘ynash uchun yangi xona yarating.");
       const playerRecord = { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, ready: !!(prior && prior.ready), joinedAt: Date.now() };
       Object.assign(Online, { net, active: true, isHost: Number(seat) === 0, code, seat, max });
       if (meta.tableDesign) applyTableDesign(meta.tableDesign, false);
@@ -4217,7 +4232,7 @@
         let pendingChanged = false;
         for (const seat of Object.keys(live).sort((a,b)=>Number(a)-Number(b))) {
           const rec = live[seat], idx = order.indexOf(String(seat));
-          if (!rec || rec.connected === false) continue;
+          if (!rec || rec.connected === false || rec.kicked === true) continue;
           if (idx < 0 && order.length + Object.keys(Online.pendingSeats).length < Online.max) {
             if (!Online.pendingSeats[String(seat)]) {
               Online.pendingSeats[String(seat)] = { name:rec.name || "Do‘st", avatar:rec.avatar || "", clientId:rec.clientId || "" };
@@ -4269,7 +4284,29 @@
       clearTimeout(state.botTimer);
       state.online = true;
       const _nc = {};
-      state.players = Online.list.map((p, i) => { let nm = p.name || "Do'st"; _nc[nm] = (_nc[nm] || 0) + 1; if (_nc[nm] > 1) nm += " " + _nc[nm]; return { id: i, name: nm, avatar: p.avatar || "", playerId: p.playerId || "", isHuman: true, hand: [], score: 0, eliminated: false, leftByDisconnect: false, rejoinNextRound: false, missedTurns: 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 }; });
+      // Timeout-kicked players stay out of future matches in this room.
+      // Keep seat 0 in the order if the host was kicked so host authority survives.
+      const previousOrder = (Online.order || []).map(String);
+      const previousPlayers = state.players || [];
+      const kickedSeats = new Set(previousPlayers.map((p, i) => p && p.kickedForRoom ? previousOrder[i] : null).filter(Boolean));
+      if (kickedSeats.size) {
+        const keep = previousOrder.map((seat, i) => ({ seat, player: (Online.list || [])[i] })).filter(x => (!kickedSeats.has(x.seat) || x.seat === "0") && x.player);
+        Online.order = keep.map(x => x.seat);
+        Online.list = keep.map(x => x.player);
+        Online.n = Online.order.length;
+        const patch = { [`rooms/${Online.code}/meta/order`]: Online.order.join(",") };
+        kickedSeats.forEach(seat => {
+          patch[`rooms/${Online.code}/players/${seat}/kicked`] = true;
+          patch[`rooms/${Online.code}/players/${seat}/connected`] = false;
+        });
+        if (Online.net) Promise.resolve(Online.net.update(patch)).catch(() => {});
+      }
+      state.players = Online.list.map((p, i) => {
+        const seat = String((Online.order || [])[i] || i);
+        const isKicked = kickedSeats.has(seat);
+        let nm = p.name || "Do'st"; _nc[nm] = (_nc[nm] || 0) + 1; if (_nc[nm] > 1) nm += " " + _nc[nm];
+        return { id: i, name: nm, avatar: p.avatar || "", playerId: p.playerId || "", isHuman: true, hand: [], score: 0, eliminated: isKicked, kickedForRoom: isKicked, leftByDisconnect: false, rejoinNextRound: false, missedTurns: isKicked ? 2 : 0, matchWins: Number((state.matchWins || {})[nm]) || 0, roundWins: 0 };
+      });
       state.numPlayers = state.players.length;
       state.roundNumber = 1;
       state.roundFinished = false;
@@ -4300,7 +4337,7 @@
         if (state.players.length >= Online.max) break;
         const rec = Online.pendingSeats[seat];
         const liveRec = toMap(Online.players)[seat];
-        if (!liveRec || liveRec.connected === false) { delete Online.pendingSeats[seat]; continue; }
+        if (!liveRec || liveRec.connected === false || liveRec.kicked === true) { delete Online.pendingSeats[seat]; continue; }
         const idx = state.players.length;
         const entrantName = rec.name || liveRec.name || "Do‘st";
         const entrantAvatar = rec.avatar || liveRec.avatar || "";
@@ -4596,6 +4633,14 @@
           P.eliminated = true;
           P.leftByDisconnect = false;
           P.rejoinNextRound = false;
+          P.kickedForRoom = true;
+          const kickedSeat = String((Online.order || [])[i] ?? "");
+          if (Online.active && Online.isHost && Online.net && kickedSeat) {
+            const kickedPatch = {};
+            kickedPatch[`rooms/${Online.code}/players/${kickedSeat}/kicked`] = true;
+            kickedPatch[`rooms/${Online.code}/players/${kickedSeat}/connected`] = false;
+            Promise.resolve(Online.net.update(kickedPatch)).catch(() => {});
+          }
           P.hand = [];
           if (state.awaitingWishForPlayer === i) state.awaitingWishForPlayer = null;
           state.pendingDrawCount = 0;
@@ -5267,7 +5312,7 @@
         aceSkipped:"{name} {card} tashladi! {skipped}ning navbati o‘tkazildi, endi {next} yuradi.", normalPlayed:"{name} {card} tashladi. Navbat {next}da.",
         wishSet:"{name} istak bildirdi: {suit}! Navbat {next}ga o‘tdi.", penaltyDraw:"{name} {count} ta jarima kartasini oldi. Navbat {next}ga o‘tdi.", deckEmpty:"Kolodada karta qolmadi. Navbat {next}ga o‘tdi.",
         drawnPlayable:"{name} {card} oldi — uni tashlash yoki yurishni o‘tkazish mumkin.", botDraw:"{name} kolodadan karta oldi…", drawnUnplayable:"{name} {card} oldi (mos kelmadi). Navbat {next}ga o‘tdi.", botDrawPass:"{name} kolodadan karta oldi va yurishni o‘tkazdi. Navbat {next}ga o‘tdi.",
-        passed:"{name} yurishni o‘tkazdi. Navbat {next}da.", timeoutWarning:"⚠️ {name}, 60 soniya ichida yurish qilmadingiz. Bu birinchi ogohlantirish. Yana bir marta takrorlansa, o‘yindan chiqarilasiz.", timeoutEliminated:"⛔ {name} ketma-ket ikki navbatda 60 soniya ichida yurish qilmadi va o‘yindan chetlashtirildi.", timeoutWarning:"⚠️ {name}, вы не сделали ход за 60 секунд. Это первое предупреждение. При повторении вы будете исключены из игры.", timeoutEliminated:"⛔ {name} дважды не сделал ход за 60 секунд и исключён из игры.", timeoutWarning:"⚠️ {name}, 60 saniye içinde hamle yapmadınız. Bu ilk uyarıdır. Tekrarlanırsa oyundan çıkarılırsınız.", timeoutEliminated:"⛔ {name}, iki tur boyunca 60 saniyede hamle yapmadığı için oyundan çıkarıldı.", timeoutWarning:"⚠️ {name}, 60 секунд ішінде жүріс жасамадыңыз. Бұл бірінші ескерту. Қайталанса, ойыннан шығарыласыз.", timeoutEliminated:"⛔ {name} екі рет 60 секунд ішінде жүріс жасамағаны үшін ойыннан шығарылды.", timeoutWarning:"⚠️ {name}, 60 sekund ishinde júris qılmadıńız. Bul birinshi eskertiw. Jáne qaytalansa, oyınnan shıǵarılасыз.", timeoutEliminated:"⛔ {name} eki ret 60 sekund ishinde júris qılmaǵanı ushın oyınnan shetletildi.", timeoutWarning:"⚠️ {name}, you did not play within 60 seconds. This is your first warning. If it happens again, you will be removed from the game.", timeoutEliminated:"⛔ {name} missed two turns without playing within 60 seconds and was removed from the game.", timeout:"⏱ {name} {seconds} soniya ichida yurish qilmadi — navbat o‘tkazildi. {previous}",
+        passed:"{name} yurishni o‘tkazdi. Navbat {next}da.", timeoutWarning:"⚠️ {name}, 60 soniya ichida yurish qilmadingiz. Bu birinchi ogohlantirish. Yana takrorlansa, o‘yindan chiqarilasiz.", timeoutEliminated:"⛔ {name} ketma-ket ikki navbatda 60 soniya ichida yurish qilmadi va o‘yindan chetlashtirildi.", timeout:"⏱ {name} {seconds} soniya ichida yurish qilmadi — navbat o‘tkazildi. {previous}",
         finishSix:"{name} oxirgi kartasi — 6ni tashladi! {next} +{count} karta oldi.", finishSeven:"{name} oxirgi kartasi — 7ni tashladi! {next} +{count} karta oldi.", finishKing:"{name} Qarg‘a Karoli bilan chiqdi! {next} +{count} karta oldi.", finishQueen:"{name} {card} bilan o‘yinni yakunladi!", finishLast:"{name} {card} tashlab, qo‘lidagi kartalarni tugatdi!",
         score108:"🎉 {name}ning jami bali {from} ga yetdi va 0 ga qayta hisoblandi!", score107:"✨ {name}ning jami bali {from} ga yetdi va 54 ga tushirildi!", eliminated:"{name} {score} ball bilan portladi va o‘yindan chiqdi!", nextStarter:"Keyingi raundni eng yuqori ball ({score}) bilan {name} boshlaydi.",
         winner:"G‘olib: {name}!", gameOver:"O‘yin tugadi", roundDone:"{round}-raund yakunlandi", turn:"Navbat: {name} • R{round}", total:"Jami: {score}{out}", eliminatedShort:"Chiqdi", playing:"O‘yinda", scoreTitleEnd:"O‘yin yakunlandi!", scoreTitleRound:"{round}-raund natijalari", scoreTitleTotal:"Umumiy hisob", nextGame:"Yangi o‘yinni boshlash", nextRound:"{round}-raundni boshlash", close:"Yopish",
