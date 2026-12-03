@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="93v">
+<html lang="uz" data-version="94v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 93v</title>
+  <title>108 Karta — 94v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2305,6 +2305,14 @@
     /* 91v: clear lobby readiness summary and per-player stats storage note. */
     .lobby-ready-summary{margin:7px 0 9px;padding:8px 10px;border:1px solid rgba(159,229,189,.2);border-radius:10px;background:rgba(159,229,189,.055);color:#a9e8c4;font-size:12px;font-weight:800;text-align:center;letter-spacing:.25px}
     .stats-storage-note{margin:12px 2px 4px;color:#91a0b7;font-size:11px;line-height:1.5;text-align:center}
+    /* 94v: portrait phones — compact hand; table and player seats stay untouched */
+    @media (max-width:700px) and (orientation:portrait) {
+      .player-zone { padding:6px 7px 4px !important; }
+      .player-header { margin-bottom:0 !important; gap:5px !important; }
+      .hand-fan-wrap { padding:0 0 4px !important; overflow:visible !important; justify-content:center !important; }
+      .hand-fan-stage { max-width:100%; }
+      .hand-fan-stage .playing-card { width:72px !important; height:105px !important; border-radius:10px !important; }
+    }
   </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2482,8 +2490,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>93v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>O‘yinchi panelidagi Karta ol va O‘tkaz tugmalari telefon ekranida alohida, to‘liq bosiladigan qatorga joylandi.</li><li>Avatar ramkalari 13 ta, profil fonlari 10 ta, unvonlar 22 taga kengaytirildi; profil foni endi avatar atrofida va o‘yinchi panelida ham ko‘rinadi.</li><li>Stol dizaynlari 10 taga yetkazildi. Ovozli chat uchun mobil qurilmada ulanish holatini ko‘rsatish yaxshilandi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>94v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Portret telefonlarda qo‘ldagi kartalar ixchamroq va qulayroq joylashadi; yuqoridagi stol va o‘yinchi joylashuvlari o‘zgartirilmadi.</li><li>6 lik va 7 lik jarima zanjirlaridagi sun’iy o‘yinchi-soni cheklovi olib tashlandi: 6 lik +2, 7 lik +1 qilib har bir javob kartasida ketma-ket yig‘iladi.</li><li>Qarg‘a Karol (K♠) amaldagi qoida bo‘yicha +4 karta beradi va 6/7 jarima zanjiriga qo‘shilmaydi.</li></ul>
             </article>
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div><ul><li>Shaxsiy statistika uchun JSON zaxira faylini yuklab olish va boshqa qurilmada tekshirilgan zaxiradan tiklash qo‘shildi.</li><li>Profil ramkalari, fonlari, unvonlari, stol dizaynlari va kutish xonasi imkoniyatlari saqlangan holda bir relizga jamlandi.</li><li>Vertikal va gorizontal ekran tanlovi asosiy menyu hamda o‘yin ichidagi sozlamalarda mavjud. O‘yin qoidalari o‘zgartirilmadi.</li></ul></article>
             <article class="release-item">
@@ -5890,10 +5898,10 @@
 
       if (card.rank === "6") {
         state.mustCoverEightOrAce = false;
-        // 6 liklar jarimasi: har bir 6 uchun +2, lekin 4 o'yinchida jami 8 tadan oshmasin.
+        // 6 liklar jarimasi: har bir ketma-ket 6 uchun +2.
         const previousSixPenalty = state.pendingDrawType === "six" ? state.pendingDrawCount : 0;
-        const maxSixPenalty = Math.max(2, activePlayers().length * 2);
-        state.pendingDrawCount = Math.min(previousSixPenalty + 2, maxSixPenalty);
+        // 6 lik zanjiri: har bir javob 6 bilan jarima +2 bo'lib boradi.
+        state.pendingDrawCount = previousSixPenalty + 2;
         state.pendingDrawType = "six";
 
         if (player.hand.length === 0) {
@@ -5929,9 +5937,10 @@
 
       if (card.rank === "7") {
         state.mustCoverEightOrAce = false;
-        // 7 liklar jarimasi: har bir 7 uchun +1, o'yinchilar sonidan ortmasin.
-        const previousSevenPenalty = state.pendingDrawType === "seven" ? state.pendingDrawCount : 0;        const maxSevenPenalty = Math.max(1, activePlayers().length);
-        state.pendingDrawCount = Math.min(previousSevenPenalty + 1, maxSevenPenalty);
+        // 7 liklar jarimasi: har bir ketma-ket 7 uchun +1.
+        const previousSevenPenalty = state.pendingDrawType === "seven" ? state.pendingDrawCount : 0;
+        // 7 lik zanjiri: har bir javob 7 bilan jarima +1 bo'lib boradi.
+        state.pendingDrawCount = previousSevenPenalty + 1;
         state.pendingDrawType = "seven";
 
         if (player.hand.length === 0) {
@@ -6665,8 +6674,13 @@
 
       const isHumanTurn = state.currentTurn === 0 && !me.eliminated && !state.roundFinished && !state.matchOver && state.awaitingWishForPlayer === null && !(Online.guest() && !!Online.pendingAction);
       const count = me.hand.length;
-      const cardW = 84, cardH = 122;
-      const TOP_PAD = 26, ROW_GAP = 36, MIN_STEP = 25, MAX_STEP = 54;
+      const compactPortraitHand = window.matchMedia('(max-width:700px) and (orientation:portrait)').matches;
+      const cardW = compactPortraitHand ? 72 : 84;
+      const cardH = compactPortraitHand ? 105 : 122;
+      const TOP_PAD = compactPortraitHand ? 8 : 26;
+      const ROW_GAP = compactPortraitHand ? 24 : 36;
+      const MIN_STEP = compactPortraitHand ? 22 : 25;
+      const MAX_STEP = compactPortraitHand ? 40 : 54;
 
       if (handPeekId && !me.hand.some(c => c.id === handPeekId)) handPeekId = null;
 
