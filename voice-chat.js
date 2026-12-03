@@ -57,7 +57,7 @@
       const root = document.createElement("div");
       root.id = "k108VoiceControls";
       root.innerHTML =
-        '<button type="button" class="k108-vc-btn is-off" id="k108MicBtn" aria-pressed="false" title="Mikrofonni yoqish"><span class="k108-vc-icon">🎙</span><span>Mikrofon</span></button>' +
+        '<button type="button" class="k108-vc-btn is-off" id="k108MicBtn" aria-pressed="false" title="Mikrofonni yoqish"><span class="k108-vc-icon">🎙</span><span class="k108-vc-label">Mikrofon</span></button>' +
         '<button type="button" class="k108-vc-btn" id="k108SpeakerBtn" aria-pressed="true" title="Ovozni o‘chirish">🔊 <span>Ovoz</span></button>' +
         '<span class="k108-vc-status" id="k108VoiceStatus" aria-live="polite">Ovoz o‘chiq</span>';
       top.appendChild(root);
@@ -78,7 +78,7 @@
       this.ui.mic.setAttribute("aria-label", this.ui.mic.title);
       this.ui.speaker.title = this.speakerOn ? "Ovozni o‘chirish" : "Ovozni yoqish";
       this.ui.speaker.setAttribute("aria-label", this.ui.speaker.title);
-      this.ui.mic.querySelector("span").textContent = this.micOn ? "Mikrofon yoqilgan" : "Mikrofon";
+      this.ui.mic.querySelector(".k108-vc-label").textContent = this.micOn ? "Mikrofon yoqilgan" : "Mikrofon";
       this.ui.speaker.querySelector("span").textContent = this.speakerOn ? "Ovoz" : "Ovoz o‘chiq";
     },
     async start() {
