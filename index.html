@@ -592,13 +592,18 @@
 
     .player-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 2px;
       padding: 0 4px;
-      gap: 6px;
+      gap: 7px;
       font-size: 12.5px;
     }
+    #playerNameBox { flex:1 1 100%; min-width:0; flex-wrap:wrap; }
+    #playerNameBox > b { min-width:0; max-width:38vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .action-row { width:100%; min-width:0; display:grid; grid-template-columns:minmax(44px,.72fr) minmax(0,1fr) minmax(0,1fr); gap:7px; }
+    .action-row .act-btn { min-width:0; width:100%; min-height:42px; padding:7px 6px; white-space:nowrap; }
 
     .player-stats {
       font-weight: 900;
@@ -3149,6 +3154,9 @@
       document.getElementById("playerNameText").textContent = Online.spectator ? "Kuzatuvchi" : (me.name || myName());
       let titleChip=$("playerProfileTitle");if(!titleChip){titleChip=document.createElement("span");titleChip.id="playerProfileTitle";document.getElementById("playerNameText").after(titleChip);}
       titleChip.className="profile-title-chip";titleChip.textContent=(!Online.spectator&&profile.profileTitle&&profile.profileTitle!=="Unvon yo‘q")?profile.profileTitle:"";titleChip.hidden=!titleChip.textContent;
+      const ownProfileBg = PROFILE_BACKGROUNDS.find(x => x.id === profile.profileBackground) || PROFILE_BACKGROUNDS[0];
+      const ownPlayerZone = document.querySelector(".player-zone");
+      if (ownPlayerZone && !Online.spectator) ownPlayerZone.style.background = 'linear-gradient(180deg,'+ownProfileBg.color+'d9,'+ownProfileBg.color+'f2)';
       const box = document.getElementById("playerNameBox");
       let badge = document.getElementById("playerMatchWins");
       if (!badge) {
@@ -3159,7 +3167,13 @@
       badge.outerHTML = `<span id="playerMatchWins">${matchWinBadgeHTML(me)}</span>`;
     }
     function renderProfileEditor() {
-      document.getElementById("profileAvatarBox").innerHTML = avatarHTML({ isHuman: true, id: 0, avatar: profile.avatar, name: myName() }, 54);
+      const profileAvatarBox = document.getElementById("profileAvatarBox");
+      profileAvatarBox.innerHTML = avatarHTML({ isHuman: true, id: 0, avatar: profile.avatar, name: myName(), avatarFrame:profile.avatarFrame, profileBackground:profile.profileBackground }, 54);
+      const selectedProfileBg = PROFILE_BACKGROUNDS.find(x => x.id === profile.profileBackground) || PROFILE_BACKGROUNDS[0];
+      profileAvatarBox.style.background = 'linear-gradient(145deg,'+selectedProfileBg.color+',#071426)';
+      profileAvatarBox.style.padding = '7px';
+      profileAvatarBox.style.borderRadius = '18px';
+      profileAvatarBox.style.boxShadow = '0 0 0 1px '+selectedProfileBg.color+',0 7px 20px '+selectedProfileBg.color+'66';
       document.getElementById("profileName").value = profile.name || "";
       renderAvatarEmblems();
       renderProfileCosmetics();
@@ -3930,7 +3944,7 @@
     }
     function profileCosmeticStyle(p){
       const f=PROFILE_FRAMES.find(x=>x.id===(p&&p.avatarFrame))||PROFILE_FRAMES[0],b=PROFILE_BACKGROUNDS.find(x=>x.id===(p&&p.profileBackground))||PROFILE_BACKGROUNDS[0];
-      return 'border:2px solid '+f.color+';box-shadow:'+f.glow+';background-color:'+b.color+';';
+      return 'border:2px solid '+f.color+';outline:2px solid '+b.color+';outline-offset:2px;box-shadow:'+f.glow+',0 0 0 4px '+b.color+'55;background-color:'+b.color+';';
     }
     const avatarStrings = {
       uz:{pick:"Yoki premium belgini tanlang",sounds:"Ovoz effektlari",volume:"Umumiy ovoz",play:"Karta tashlash",draw:"Karta olish",turn:"Navbat",bad:"Jarima",win:"G‘alaba",emoji:"Chat",voting:"Stol dizayni bo‘yicha ovoz",suggestions:"Takliflar",send:"Yuborish",placeholder:"Taklifingizni yozing…",hostNote:"Takliflar maslahat sifatida ko‘riladi. Yakuniy qaror xona egasiniki.",noSuggestions:"Hozircha taklif yo‘q."},
