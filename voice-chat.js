@@ -111,9 +111,13 @@
       try {
         const base = this.path();
         this.presenceRef = this.net.db.ref(base + "/presence/" + this.ownSeat);
-        this.presenceRef.onDisconnect().remove().catch(() => {});
-        await this.presenceRef.set({ token: this.ownToken, at: Date.now() });
-        if (!this.running) return;
+        const myPresenceRef = this.presenceRef;
+        myPresenceRef.onDisconnect().remove().catch(() => {});
+        await myPresenceRef.set({ token: this.ownToken, at: Date.now() });
+        if (!this.running) {
+          try { await myPresenceRef.remove(); } catch (e) {}
+          return;
+        }
         this.heartbeat = setInterval(() => {
           if (this.running && this.presenceRef) this.presenceRef.update({ at: Date.now() }).catch(() => {});
         }, 5000);
