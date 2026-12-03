@@ -3950,8 +3950,8 @@
       return { id: id, name: u.name || "O‘yinchi", avatar: u.avatar || "", avatarFrame:u.avatarFrame||"none", profileBackground:u.profileBackground||"midnight", profileTitle:u.profileTitle||"", online: !!p.online };
     }
     function friendCardHTML(id, user, actions) {
-      return '<div class="friend-card">' + avatarHTML({name:user.name,avatar:user.avatar},34) +
-        '<div class="friend-card-main"><b>' + esc(user.name) + '</b><small>ID: ' + esc(id) + ' · <span class="' + (user.online ? 'friend-online' : '') + '">' + (user.online ? 'Onlayn' : 'Oflayn') + '</span></small></div>' +
+      return '<div class="friend-card">' + avatarHTML({name:user.name,avatar:user.avatar,avatarFrame:user.avatarFrame,profileBackground:user.profileBackground},34) +
+        '<div class="friend-card-main"><b>' + esc(user.name) + (user.profileTitle ? ' <small class="profile-title-chip">' + esc(user.profileTitle) + '</small>' : '') + '</b><small>ID: ' + esc(id) + ' · <span class="' + (user.online ? 'friend-online' : '') + '">' + (user.online ? 'Onlayn' : 'Oflayn') + '</span></small></div>' +
         '<div class="friend-actions">' + actions + '</div></div>';
     }
     function renderFriendSearchResults() {
