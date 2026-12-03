@@ -7,7 +7,8 @@
     running: false, roomKey: "", matchKey: "", net: null, ownSeat: "", ownToken: "",
     peers: new Map(), remotePresence: {}, localStream: null,
     micOn: false, micBusy: false, failedMatchKey: "", speakerOn: true, heartbeat: null, presenceRef: null,
-    presenceListener: null, ui: null, checkTimer: null, retryTimer: null, retryDelay: 3000, stopped: true,
+    presenceListener: null, ui: null, checkTimer: null, retryTimer: null, retryDelay: 3000,
+    recoveryTimer: null, recoveryCount: 0, stopped: true,
 
     safeKey(v) { return String(v || "").replace(/[.#$\[\]\/]/g, "_"); },
     token() {
@@ -30,6 +31,24 @@
           this.start();
         }
       }, delay);
+    },
+    schedulePeerRecovery() {
+      if (!this.running || this.recoveryTimer || this.recoveryCount >= 3) return;
+      this.recoveryCount++;
+      this.setStatus("Ovoz uzildi — qayta ulanmoqda…");
+      this.recoveryTimer = setTimeout(async () => {
+        this.recoveryTimer = null;
+        if (!this.running || !this.presenceRef) return;
+        const seats = Object.keys(this.remotePresence).filter(seat => seat !== this.ownSeat && this.remotePresence[seat] && this.remotePresence[seat].token);
+        this.ownToken = this.token();
+        try {
+          await this.presenceRef.update({ token: this.ownToken, at: Date.now() });
+          seats.forEach(seat => this.closePeer(seat));
+          seats.forEach(seat => this.ensurePeer(seat, this.remotePresence[seat].token).catch(() => this.setStatus("Ovoz qayta ulanmadi")));
+        } catch (e) {
+          this.setStatus("Ovoz serveriga qayta ulanib bo‘lmadi");
+        }
+      }, 1400);
     },
     ensureUI() {
       if (this.ui && this.ui.root && this.ui.root.isConnected) return;
@@ -104,13 +123,13 @@
           const all = snap.val() || {};
           this.remotePresence = all;
           Object.keys(all).forEach(seat => {
-            if (seat !== this.ownSeat && all[seat] && all[seat].token) this.ensurePeer(seat, all[seat].token).catch(() => {});
+            if (seat !== this.ownSeat && all[seat] && all[seat].token) this.ensurePeer(seat, all[seat].token).catch(() => this.setStatus("Ovoz ulanishida xatolik"));
           });
           Array.from(this.peers.keys()).forEach(seat => {
             if (!all[seat] || !all[seat].token) this.closePeer(seat);
             else if (this.peers.get(seat).remoteToken !== all[seat].token) {
               this.closePeer(seat);
-              this.ensurePeer(seat, all[seat].token).catch(() => {});
+              this.ensurePeer(seat, all[seat].token).catch(() => this.setStatus("Ovoz ulanishida xatolik"));
             }
           });
         };
@@ -145,10 +164,12 @@
 
       const pairPath = this.path() + "/pairs/" + low + "_" + high + "/" + sessionKey;
       const pairRef = this.net.db.ref(pairPath);
+      const configuredTurn = Array.isArray(window.K108_TURN_SERVERS) ? window.K108_TURN_SERVERS : [];
       const pc = new RTCPeerConnection({
         iceServers: [
           { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" }
+          { urls: "stun:stun1.l.google.com:19302" },
+          ...configuredTurn
         ]
       });
       const entry = {
@@ -182,9 +203,12 @@
       pc.onconnectionstatechange = () => {
         if (entry.closed) return;
         const s = pc.connectionState;
-        if (s === "connected") this.setStatus(this.micOn ? "Ovozli aloqa faol" : "Ulandi — mikrofon o‘chiq");
-        else if (s === "failed") this.setStatus("Ulanish muvaffaqiyatsiz — tarmoq cheklovi bo‘lishi mumkin");
+        if (s === "connected") { this.recoveryCount = 0; this.setStatus(this.micOn ? "Ovozli aloqa faol" : "Ulandi — mikrofon o‘chiq"); }
+        else if (s === "failed") this.schedulePeerRecovery();
         else if (s === "disconnected") this.setStatus("Qayta ulanish kutilmoqda…");
+      };
+      pc.oniceconnectionstatechange = () => {
+        if (!entry.closed && pc.iceConnectionState === "failed") this.schedulePeerRecovery();
       };
 
       const remoteCandidates = pairRef.child("cand" + entry.remoteSide);
@@ -287,9 +311,9 @@
       if (!e) return;
       e.closed = true;
       e.listeners.forEach(fn => { try { fn(); } catch (x) {} });
-      try { e.pc.onicecandidate = null; e.pc.ontrack = null; e.pc.close(); } catch (x) {}
+      try { e.pc.onicecandidate = null; e.pc.ontrack = null; e.pc.onconnectionstatechange = null; e.pc.oniceconnectionstatechange = null; e.pc.close(); } catch (x) {}
       if (e.audio) { e.audio.pause(); e.audio.srcObject = null; e.audio.remove(); }
-      try { e.pairRef.remove().catch(() => {}); } catch (x) {}
+      // Pair paths are token-scoped; do not remove shared signaling while the other peer may still be reconnecting.
       this.peers.delete(String(seat));
     },
     stop() {
@@ -298,7 +322,8 @@
       if (this.heartbeat) clearInterval(this.heartbeat);
       if (this.checkTimer) clearInterval(this.checkTimer);
       if (this.retryTimer) clearTimeout(this.retryTimer);
-      this.heartbeat = this.checkTimer = this.retryTimer = null;
+      if (this.recoveryTimer) clearTimeout(this.recoveryTimer);
+      this.heartbeat = this.checkTimer = this.retryTimer = this.recoveryTimer = null;
       if (this.presenceRef) {
         try { this.presenceRef.onDisconnect().cancel().catch(() => {}); this.presenceRef.remove().catch(() => {}); } catch (e) {}
       }
