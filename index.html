@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 86v</title>
+  <title>108 Karta — 87v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2159,7 +2159,113 @@
       .table-stage { flex-basis:360px !important; min-height:360px !important; }
     }
 
-</style>
+
+    /* ===== 87v: premium responsive polish (portrait-first, landscape supported) ===== */
+    :root { --ui-gold:#e8c77d; --ui-gold-bright:#ffe6a6; --ui-glass:rgba(8,18,17,.78); }
+    #startOverlay button, .game-app button, .modal button, #lobbyOverlay button {
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+    #startOverlay .nav-btn, #startOverlay .seg-btn, #startOverlay .start-btn,
+    #startOverlay .settings-shortcut, #startOverlay .table-design-choice,
+    #startOverlay .avatar-emblem, #lobbyOverlay button, .game-app .icon-btn,
+    .game-app .action-btn, .modal button {
+      position:relative;
+      overflow:hidden;
+      transition:transform .13s cubic-bezier(.2,.8,.2,1), filter .16s ease,
+        box-shadow .16s ease, border-color .16s ease, background-color .16s ease;
+    }
+    #startOverlay .nav-btn:active, #startOverlay .seg-btn:active,
+    #startOverlay .start-btn:active, #startOverlay .settings-shortcut:active,
+    #startOverlay .table-design-choice:active, #startOverlay .avatar-emblem:active,
+    #lobbyOverlay button:active, .game-app button:active, .modal button:active {
+      transform:translateY(1px) scale(.965);
+      filter:brightness(1.13);
+    }
+    #startOverlay .nav-btn:focus-visible, #startOverlay button:focus-visible,
+    #lobbyOverlay button:focus-visible, .game-app button:focus-visible,
+    .modal button:focus-visible {
+      outline:2px solid var(--ui-gold-bright);
+      outline-offset:2px;
+    }
+    #startOverlay .start-btn {
+      border:1px solid rgba(255,225,160,.5);
+      background:linear-gradient(135deg,#e7c77d 0%,#b8893e 52%,#8c642e 100%);
+      color:#17130c;
+      box-shadow:0 8px 22px rgba(184,137,62,.24),inset 0 1px 0 rgba(255,255,255,.42);
+      text-shadow:0 1px 0 rgba(255,255,255,.18);
+    }
+    #startOverlay .start-btn:hover:not(:disabled) {
+      filter:brightness(1.08);
+      box-shadow:0 10px 26px rgba(184,137,62,.3),inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    #startOverlay .seg-btn, #startOverlay .nav-btn {
+      border-color:rgba(232,199,125,.19);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    #startOverlay .seg-btn.active, #startOverlay .nav-btn.active {
+      border-color:rgba(255,226,164,.78);
+      box-shadow:0 5px 17px rgba(211,170,91,.18),inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    .table-design-choice { border-color:rgba(232,199,125,.2)!important; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(0,0,0,.22))!important; }
+    .table-design-choice.active { border-color:#f3d58e!important; box-shadow:0 0 0 1px rgba(243,213,142,.35),0 8px 22px rgba(0,0,0,.2)!important; }
+    .avatar-emblem { border:1px solid rgba(232,199,125,.25)!important; background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(0,0,0,.25))!important; }
+    .avatar-emblem.active { border-color:#f4d58d!important; box-shadow:0 0 0 2px rgba(244,213,141,.2),0 7px 18px rgba(0,0,0,.25)!important; }
+    .release-current { border-color:rgba(232,199,125,.48)!important; box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05); }
+    .stats-kpi, .stats-mode-card, .stats-block, .release-item {
+      min-width:0;
+      overflow-wrap:anywhere;
+    }
+    .menu-pane, .menu-body, .stats-layout, .release-list { min-width:0; }
+    @media (max-width:700px) and (orientation:portrait) {
+      .game-app {
+        min-height:100dvh;
+        height:100dvh;
+        padding:calc(5px + env(safe-area-inset-top,0px)) 7px calc(6px + env(safe-area-inset-bottom,0px));
+        gap:4px;
+      }
+      .top-bar { flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px; }
+      .top-bar > * { min-width:0; }
+      .table-stage { width:100%; max-width:100%; min-width:0; flex:1 1 auto; min-height:0; }
+      .table-center { max-width:100%; min-width:0; }
+      .player-zone { max-width:100%; min-width:0; }
+      .player-hand-wrap { max-width:100%; overflow:visible; }
+      .menu-shell { width:100%; }
+      .menu-nav { flex-basis:62px; }
+      .menu-nav .nav-btn { min-width:0; }
+      .menu-body { min-width:0; overflow-x:hidden; }
+      .stats-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+      .stats-mode-grid { grid-template-columns:1fr!important; }
+      .stats-chart { gap:4px!important; }
+      .stats-history-row { min-width:0; gap:7px; }
+      .stats-history-main { min-width:0; }
+      .profile-row { gap:9px!important; }
+      .table-design-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+      .avatar-emblem-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+      #lobbyOverlay > .start-card { width:min(100%,480px); }
+      .game-app button, #lobbyOverlay button { min-height:36px; }
+      .game-app .icon-btn { min-width:38px; min-height:38px; }
+    }
+    @media (max-width:900px) and (orientation:landscape) {
+      .game-app { height:100dvh; min-height:100dvh; padding:calc(3px + env(safe-area-inset-top,0px)) 7px calc(3px + env(safe-area-inset-bottom,0px)); gap:3px; }
+      .top-bar { flex-wrap:nowrap; min-width:0; gap:4px; }
+      .table-stage { min-width:0; min-height:0; flex:1 1 auto; }
+      .table-center { min-height:clamp(82px,22dvh,150px); }
+      .player-zone { min-width:0; }
+      .menu-shell { max-height:calc(100dvh - 12px); min-height:0; }
+      .menu-nav { flex-basis:58px; }
+      .menu-nav .nav-btn { min-height:44px; }
+      .menu-body { min-width:0; overflow-y:auto; }
+      .stats-kpi-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .stats-mode-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #lobbyOverlay > .start-card { max-height:calc(100dvh - 12px); }
+    }
+    @media (min-width:701px) {
+      .menu-shell { max-width:min(980px,calc(100vw - 36px)); }
+      .menu-body { max-width:100%; }
+    }
+
+    </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2330,7 +2436,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>86v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>87v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Vertikal telefon ekranlari asosiy ustuvor ko‘rinish sifatida qayta moslandi; gorizontal telefon va katta ekranlar uchun alohida moslashuv saqlandi.</li><li>Menyu, statistika, profil, stol dizaynlari va kutish xonasida tor ekranlarda sig‘ish, o‘qilish va bosish qulayligi yaxshilandi.</li><li>Tugmalarga bir xil bosilish animatsiyasi, aniq fokus holati va yumshoq ikki notali interfeys tovushi qo‘shildi; tovush umumiy ovoz sozlamasiga bo‘ysunadi.</li><li>Stol dizayni, avatar tanlash va yangilanish kartalarining ko‘rinishi premium uslubda sayqallandi. O‘yin qoidalari o‘zgartirilmadi.</li></ul>
               <ul><li>60 soniyalik birinchi ogohlantirish va ikkinchi marta o‘yindan chetlatish xabarlari tanlangan tilga, jumladan o‘zbek tiliga, to‘g‘ri tarjima qilinadi.</li><li>Ikki marta vaqtida yurmagan o‘yinchi shu xonadagi keyingi umumiy o‘yinlarga avtomatik qayta qo‘shilmaydi.</li><li>Koloda Fisher–Yates usulida kuchli tasodifiy sonlar bilan aralashtiriladi; 52 ta karta va asosiy o‘yin qoidalari o‘zgarmaydi.</li></ul>
             </article>
             <article class="release-item">
@@ -3207,6 +3314,21 @@
       }
     };
     function sfx(n) { if (settings.sound && settings.soundFx[n] !== false && SFX[n]) SFX[n](); }
+    // 87v: premium interface click tone; respects the master sound switch.
+    SFX.click = function () {
+      softTone(660, 0.055, 0.032, 0, "sine");
+      softTone(880, 0.075, 0.026, 0.028, "sine");
+    };
+    let lastUiClickAt = 0;
+    document.addEventListener("click", event => {
+      const button = event.target && event.target.closest ? event.target.closest("button") : null;
+      if (!button || button.disabled || button.matches("#drawBtn,#deckCard,#passBtn,.wish-btn,[data-emoji]")) return;
+      if (button.closest(".player-hand-wrap,.player-zone")) return;
+      const now = Date.now();
+      if (now - lastUiClickAt < 75) return;
+      lastUiClickAt = now;
+      sfx("click");
+    }, true);
     function vib(p) { if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
     let prevSnap = null;
     let roundResultSoundTimer = null;
