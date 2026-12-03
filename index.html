@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="86v">
+<html lang="uz" data-version="88v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 87v</title>
+  <title>108 Karta — 88v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2265,7 +2265,23 @@
       .menu-body { max-width:100%; }
     }
 
-    </style>
+    
+    /* Screen orientation preference controls */
+    .orientation-setting { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .orientation-choice { min-height: 44px; border-color: rgba(245,200,76,.28); }
+    .orientation-choice.active {
+      background: linear-gradient(135deg, #f5c84c, #d99b16);
+      color: #172033;
+      border-color: #fde68a;
+      box-shadow: 0 5px 16px rgba(245,200,76,.24);
+    }
+    .orientation-status {
+      margin: 7px 1px 0;
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+</style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2503,6 +2519,14 @@
               <button type="button" class="seg-btn" id="cardModeTap" data-i18n="cardTap"></button>
             </div>
           </div>
+          <div class="option-group orientation-setting">
+            <span class="option-label">Ekran yo‘nalishi</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn orientation-choice" id="menuOrientationPortrait" data-orientation="portrait" aria-pressed="false">📱 Vertikal</button>
+              <button type="button" class="seg-btn orientation-choice" id="menuOrientationLandscape" data-orientation="landscape" aria-pressed="false">📲 Gorizontal</button>
+            </div>
+            <p class="orientation-status" id="menuOrientationStatus" aria-live="polite">Telefonni aylantirish orqali ekran holatini o‘zgartirishingiz mumkin.</p>
+          </div>
         </section>
 
         <section class="menu-pane" id="pane-theme">
@@ -2663,6 +2687,12 @@
         <button type="button" class="settings-shortcut" id="openScoresFromSettings">📊 Hisob va natijalar</button>
         <button type="button" class="settings-shortcut" id="openRulesFromSettings">📖 O‘yin qoidalari</button>
       </div>
+      <div class="settings-section-title">Ekran yo‘nalishi</div>
+      <div class="segmented orientation-setting">
+        <button type="button" class="seg-btn orientation-choice" id="gameOrientationPortrait" data-orientation="portrait" aria-pressed="false">📱 Vertikal</button>
+        <button type="button" class="seg-btn orientation-choice" id="gameOrientationLandscape" data-orientation="landscape" aria-pressed="false">📲 Gorizontal</button>
+      </div>
+      <p class="orientation-status" id="gameOrientationStatus" aria-live="polite">Tanlangan holat shu qurilmada saqlanadi.</p>
       <section class="net-diagnostics" id="netDiagnostics">
         <div class="net-diagnostics-head"><b>🌐 Internet va o‘yin ulanishi</b><span id="netDiagStatus" class="net-diag-status">Tekshirilmoqda</span></div>
         <div class="net-diag-grid">
@@ -5093,6 +5123,47 @@
       }
     };
     function openGameSettings() { refreshGameSettings(); NetworkDiagnostics.render(); $("gameSettingsModal").classList.add("open"); }
+    const ORIENTATION_PREF_KEY = "karta108_orientation_preference_v1";
+    let preferredOrientation = "portrait";
+    try {
+      const savedOrientation = localStorage.getItem(ORIENTATION_PREF_KEY);
+      preferredOrientation = savedOrientation === "landscape" || savedOrientation === "portrait"
+        ? savedOrientation
+        : ((screen.orientation && screen.orientation.type || "").startsWith("landscape") ? "landscape" : "portrait");
+    } catch (_) {}
+    function refreshOrientationControls(message) {
+      document.querySelectorAll(".orientation-choice").forEach(button => {
+        const active = button.dataset.orientation === preferredOrientation;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const label = preferredOrientation === "landscape" ? "Gorizontal" : "Vertikal";
+      ["menuOrientationStatus", "gameOrientationStatus"].forEach(id => {
+        const node = $(id);
+        if (node) node.textContent = message || (label + " holat tanlangan. Agar ekran aylanmasa, telefoningizda Auto-rotate funksiyasini yoqing.");
+      });
+    }
+    async function setPreferredOrientation(mode) {
+      if (mode !== "portrait" && mode !== "landscape") return;
+      preferredOrientation = mode;
+      try { localStorage.setItem(ORIENTATION_PREF_KEY, mode); } catch (_) {}
+      refreshOrientationControls(mode === "landscape" ? "Gorizontal holat tanlandi. Telefonni yon tomonga burang." : "Vertikal holat tanlandi. Telefonni tik holatga burang.");
+      try {
+        if (!screen.orientation || typeof screen.orientation.lock !== "function") throw new Error("unsupported");
+        await screen.orientation.lock(mode);
+        refreshOrientationControls((mode === "landscape" ? "Gorizontal" : "Vertikal") + " ekran holati yoqildi.");
+      } catch (_) {
+        refreshOrientationControls("Tanlov saqlandi. Brauzer majburiy aylantirishga ruxsat bermadi — telefonda Auto-rotate ni yoqing va qurilmani kerakli tomonga burang.");
+      }
+    }
+    document.querySelectorAll(".orientation-choice").forEach(button => {
+      button.addEventListener("click", () => setPreferredOrientation(button.dataset.orientation));
+    });
+    refreshOrientationControls();
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => refreshOrientationControls(), 180);
+    });
+
     function initGameSettings() {
       $("gameSettingsBtn").addEventListener("click", openGameSettings);
       $("netMiniIndicator").addEventListener("click", openGameSettings);
