@@ -1,5 +1,5 @@
 {
-  "version": "83v",
-  "url": "https://sawok6758.github.io/108-karta/?v=83v",
-  "release_note": "83v: Bot o‘yinida 5 va 6 o‘yinchini tanlash qo‘shildi"
+  "version": "86v",
+  "url": "https://sawok6758.github.io/108-karta/?v=86v",
+  "release_note": "86v: Timeout xabarlari tarjimasi tuzatildi, chiqarilgan o‘yinchilar qayta qo‘shilmaydi, koloda kriptografik tasodifiylik bilan aralashtiriladi"
 }
