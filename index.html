@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="88v">
+<html lang="uz" data-version="89v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 88v</title>
+  <title>108 Karta — 89v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2281,7 +2281,19 @@
       font-size: 11px;
       line-height: 1.45;
     }
-</style>
+    /* 89v profile customization */
+    .profile-cosmetics{margin-top:16px;padding:14px;border:1px solid rgba(226,194,119,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+    .cosmetic-section-title{margin:12px 0 8px;color:#9fe5bd;font-size:11px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+    .cosmetic-section-title:first-child{margin-top:0}
+    .cosmetic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .cosmetic-choice{min-width:0;min-height:42px;padding:7px 5px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(13,25,43,.9);color:#eaf0fb;font-size:11px;font-weight:750}
+    .cosmetic-choice.active{border-color:#e8c77d;background:linear-gradient(135deg,rgba(232,199,125,.28),rgba(232,199,125,.09));box-shadow:inset 0 0 0 1px rgba(232,199,125,.2)}
+    .cosmetic-swatch{display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:50%;vertical-align:-2px;border:1px solid rgba(255,255,255,.55)}
+    .cosmetic-note{margin:10px 0 0;color:#aebbd0;font-size:11px;line-height:1.45}
+    .profile-title-chip{display:inline-flex;margin-left:5px;padding:2px 6px;border:1px solid rgba(232,199,125,.38);border-radius:999px;color:#f1d99e;font-size:9px;font-weight:800;vertical-align:middle}
+    .orientation-setting{margin-bottom:12px;padding:12px;border:1px solid rgba(232,199,125,.24);border-radius:14px;background:rgba(232,199,125,.055)}
+    @media(max-width:600px) and (orientation:portrait){.cosmetic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2379,6 +2391,12 @@
           <div class="friends-id-card"><div><small>O‘YINCHI ID</small><strong id="profilePlayerId">---</strong></div><button type="button" id="profileCopyIdBtn">NUSXA</button></div>
           <div class="avatar-picker-title" id="avatarPickerTitle">Yoki premium belgini tanlang</div>
           <div class="avatar-emblem-grid" id="avatarEmblemGrid"></div>
+          <section class="profile-cosmetics" aria-label="Profil bezaklari">
+            <div class="cosmetic-section-title">Avatar ramkasi</div><div class="cosmetic-grid" id="profileFrameChoices"></div>
+            <div class="cosmetic-section-title">Profil foni</div><div class="cosmetic-grid" id="profileBackgroundChoices"></div>
+            <div class="cosmetic-section-title">Unvon</div><div class="cosmetic-grid" id="profileTitleChoices"></div>
+            <p class="cosmetic-note" id="profileCosmeticStatus" aria-live="polite">Tanlovlaringiz shu qurilmada saqlanadi.</p>
+          </section>
         </section>
 
         <section class="menu-pane" id="pane-stats">
@@ -2452,11 +2470,9 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>87v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>Vertikal telefon ekranlari asosiy ustuvor ko‘rinish sifatida qayta moslandi; gorizontal telefon va katta ekranlar uchun alohida moslashuv saqlandi.</li><li>Menyu, statistika, profil, stol dizaynlari va kutish xonasida tor ekranlarda sig‘ish, o‘qilish va bosish qulayligi yaxshilandi.</li><li>Tugmalarga bir xil bosilish animatsiyasi, aniq fokus holati va yumshoq ikki notali interfeys tovushi qo‘shildi; tovush umumiy ovoz sozlamasiga bo‘ysunadi.</li><li>Stol dizayni, avatar tanlash va yangilanish kartalarining ko‘rinishi premium uslubda sayqallandi. O‘yin qoidalari o‘zgartirilmadi.</li></ul>
-              <ul><li>60 soniyalik birinchi ogohlantirish va ikkinchi marta o‘yindan chetlatish xabarlari tanlangan tilga, jumladan o‘zbek tiliga, to‘g‘ri tarjima qilinadi.</li><li>Ikki marta vaqtida yurmagan o‘yinchi shu xonadagi keyingi umumiy o‘yinlarga avtomatik qayta qo‘shilmaydi.</li><li>Koloda Fisher–Yates usulida kuchli tasodifiy sonlar bilan aralashtiriladi; 52 ta karta va asosiy o‘yin qoidalari o‘zgarmaydi.</li></ul>
-            </article>
-            <article class="release-item">
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>89v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Profilga avatar ramkalari, fon ranglari va tanlanadigan unvonlar qo‘shildi; tanlovlar qurilmada saqlanadi va do‘stlar ro‘yxatidagi profil ma’lumotlariga uzatiladi.</li><li>Ekran yo‘nalishi tanlovi asosiy sozlamalar bo‘limining yuqorisiga ko‘chirildi, o‘yin ichidagi sozlamalarda ham mavjud.</li><li>Stol dizaynlari, kutish xonasidagi tayyorlik holati va shaxsiy statistika bo‘limi saqlandi; o‘yin qoidalari o‘zgartirilmadi.</li></ul>
+            </article>            <article class="release-item">
               <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Onlayn o‘yin holatini tarqatishdagi sun’iy 45 ms kutish olib tashlandi; yangilanishlar darhol navbatga qo‘yiladi.</li><li>Dama tashlanganda mehmon qurilmasida mast tanlash paneli tasdiqni kutmasdan darhol ko‘rinadi; tanlangan mast tasdiqdan keyin avtomatik yuboriladi.</li><li>O‘yinchilar aylana joylashuvi va markaziy stol o‘lchamlari mobil ekranlarda bir-biriga chiqmasligi uchun ixchamlashtirildi.</li><li>Mos kelmaydigan kartalar xiralashtirildi, mos kartalar esa yengil ajratib ko‘rsatiladi.</li></ul>
             </article>
@@ -2494,6 +2510,14 @@
 
         <section class="menu-pane" id="pane-settings">
           <div class="pane-title">⚙️ <span data-i18n="nSet"></span></div>
+          <div class="option-group orientation-setting">
+            <span class="option-label">Ekran yo‘nalishi</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn orientation-choice" id="menuOrientationPortrait" data-orientation="portrait" aria-pressed="false">📱 Vertikal</button>
+              <button type="button" class="seg-btn orientation-choice" id="menuOrientationLandscape" data-orientation="landscape" aria-pressed="false">📲 Gorizontal</button>
+            </div>
+            <p class="orientation-status" id="menuOrientationStatus" aria-live="polite">Telefonni aylantirish orqali ekran holatini o‘zgartirishingiz mumkin.</p>
+          </div>
           <div class="option-group">
             <span class="option-label" data-i18n="setLbl"></span>
             <div class="segmented"><button type="button" class="seg-btn" id="soundToggle"></button><button type="button" class="seg-btn" id="vibeToggle"></button></div>
@@ -2518,14 +2542,6 @@
               <button type="button" class="seg-btn" id="cardModeDrag" data-i18n="cardDrag"></button>
               <button type="button" class="seg-btn" id="cardModeTap" data-i18n="cardTap"></button>
             </div>
-          </div>
-          <div class="option-group orientation-setting">
-            <span class="option-label">Ekran yo‘nalishi</span>
-            <div class="segmented">
-              <button type="button" class="seg-btn orientation-choice" id="menuOrientationPortrait" data-orientation="portrait" aria-pressed="false">📱 Vertikal</button>
-              <button type="button" class="seg-btn orientation-choice" id="menuOrientationLandscape" data-orientation="landscape" aria-pressed="false">📲 Gorizontal</button>
-            </div>
-            <p class="orientation-status" id="menuOrientationStatus" aria-live="polite">Telefonni aylantirish orqali ekran holatini o‘zgartirishingiz mumkin.</p>
           </div>
         </section>
 
@@ -3100,14 +3116,15 @@
     function avatarHTML(p, size) {
       const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.5)}px`;
       const src = p && (p.avatar || (!state.online && p.isHuman && p.id === 0 && profile.avatar));
+      const cosmetic=profileCosmeticStyle(p&&(p.avatarFrame||p.profileBackground)?p:(p&&p.isHuman&&p.id===0?profile:null));
       if (src && String(src).startsWith("emblem:")) {
         const emblem = AVATAR_EMBLEMS.find(x => x[0] === String(src).slice(7));
-        return `<span class="avatar avatar-emblem-render" style="${st}">${emblem ? emblem[1] : "◆"}</span>`;
+        return `<span class="avatar avatar-emblem-render" style="${st};${cosmetic}">${emblem ? emblem[1] : "◆"}</span>`;
       }
-      if (src) return `<img class="avatar" style="${st}" src="${src}" alt="">`;
+      if (src) return `<img class="avatar" style="${st};${cosmetic}" src="${src}" alt="">`;
       const nm = (p && p.name) || "?";
       let h = 0; for (const ch of nm) h = (h * 31 + ch.charCodeAt(0)) % 360;
-      return `<span class="avatar" style="${st};background:hsl(${h} 55% 36%)">${esc(nm.trim().charAt(0).toUpperCase() || "?")}</span>`;
+      return `<span class="avatar" style="${st};background:hsl(${h} 55% 36%);${cosmetic}">${esc(nm.trim().charAt(0).toUpperCase() || "?")}</span>`;
     }
     function matchWinBadgeHTML(player) {
       const wins = Number(player && player.matchWins) || 0;
@@ -3117,6 +3134,8 @@
       const me = (state.players && state.players[0]) || { name: myName(), isHuman: true };
       document.getElementById("playerAvatarSlot").innerHTML = avatarHTML(Online.spectator ? { name: myName(), avatar: profile.avatar } : me, 28);
       document.getElementById("playerNameText").textContent = Online.spectator ? "Kuzatuvchi" : (me.name || myName());
+      let titleChip=$("playerProfileTitle");if(!titleChip){titleChip=document.createElement("span");titleChip.id="playerProfileTitle";document.getElementById("playerNameText").after(titleChip);}
+      titleChip.className="profile-title-chip";titleChip.textContent=(!Online.spectator&&profile.profileTitle&&profile.profileTitle!=="Unvon yo‘q")?profile.profileTitle:"";titleChip.hidden=!titleChip.textContent;
       const box = document.getElementById("playerNameBox");
       let badge = document.getElementById("playerMatchWins");
       if (!badge) {
@@ -3130,6 +3149,7 @@
       document.getElementById("profileAvatarBox").innerHTML = avatarHTML({ isHuman: true, id: 0, avatar: profile.avatar, name: myName() }, 54);
       document.getElementById("profileName").value = profile.name || "";
       renderAvatarEmblems();
+      renderProfileCosmetics();
     }
     function processAvatarFile(file) {
       if (!file) return;
@@ -3750,6 +3770,28 @@
       ["crown","♛"],["knight","♞"],["shield","⬟"],["eagle","🦅"],["wolf","🐺"],["lion","🦁"],
       ["dragon","🐉"],["diamond","◆"],["royal","⚜"],["spade","♠"],["crest","❖"],["star","✦"]
     ];
+    const PROFILE_FRAMES=[{id:"none",name:"Oddiy",color:"rgba(255,255,255,.22)",glow:"none"},{id:"gold",name:"Royal Gold",color:"#e8c77d",glow:"0 0 12px rgba(232,199,125,.38)"},{id:"blue",name:"Ocean Blue",color:"#66b8ff",glow:"0 0 12px rgba(80,165,255,.35)"},{id:"violet",name:"Amethyst",color:"#b69aff",glow:"0 0 12px rgba(182,154,255,.35)"},{id:"crimson",name:"Crimson",color:"#ff7b86",glow:"0 0 12px rgba(255,123,134,.32)"}];
+    const PROFILE_BACKGROUNDS=[{id:"midnight",name:"Midnight",color:"#172033"},{id:"emerald",name:"Emerald",color:"#174a35"},{id:"royal",name:"Royal Blue",color:"#173c61"},{id:"burgundy",name:"Burgundy",color:"#5a2938"}];
+    const PROFILE_TITLES=["Unvon yo‘q","Strateg","Karta ustasi","Raqib","G‘olib"];
+    function cosmeticMarkup(items,type,current){return items.map(item=>{const id=typeof item==="string"?item:item.id;const name=typeof item==="string"?item:item.name;const color=item&&item.color?'<span class="cosmetic-swatch" style="background:'+item.color+'"></span>':"";return '<button type="button" class="cosmetic-choice '+(current===id?'active':'')+'" data-cosmetic-type="'+type+'" data-cosmetic-id="'+id+'" aria-pressed="'+(current===id)+'">'+color+name+'</button>';}).join("");}
+    function renderProfileCosmetics(){
+      const f=$("profileFrameChoices"),b=$("profileBackgroundChoices"),t=$("profileTitleChoices");if(!f||!b||!t)return;
+      f.innerHTML=cosmeticMarkup(PROFILE_FRAMES,"frame",profile.avatarFrame||"none");
+      b.innerHTML=cosmeticMarkup(PROFILE_BACKGROUNDS,"background",profile.profileBackground||"midnight");
+      t.innerHTML=cosmeticMarkup(PROFILE_TITLES,"title",profile.profileTitle||"Unvon yo‘q");
+      document.querySelectorAll("[data-cosmetic-type]").forEach(btn=>btn.addEventListener("click",()=>{
+        const type=btn.dataset.cosmeticType,id=btn.dataset.cosmeticId;
+        if(type==="frame"&&PROFILE_FRAMES.some(x=>x.id===id))profile.avatarFrame=id;
+        if(type==="background"&&PROFILE_BACKGROUNDS.some(x=>x.id===id))profile.profileBackground=id;
+        if(type==="title"&&PROFILE_TITLES.includes(id))profile.profileTitle=id;
+        saveProfile();renderProfileCosmetics();renderProfileEditor();renderPlayerSeat();
+        const note=$("profileCosmeticStatus");if(note)note.textContent="Profil bezagi saqlandi.";
+      }));
+    }
+    function profileCosmeticStyle(p){
+      const f=PROFILE_FRAMES.find(x=>x.id===(p&&p.avatarFrame))||PROFILE_FRAMES[0],b=PROFILE_BACKGROUNDS.find(x=>x.id===(p&&p.profileBackground))||PROFILE_BACKGROUNDS[0];
+      return 'border:2px solid '+f.color+';box-shadow:'+f.glow+';background-color:'+b.color+';';
+    }
     const avatarStrings = {
       uz:{pick:"Yoki premium belgini tanlang",sounds:"Ovoz effektlari",volume:"Umumiy ovoz",play:"Karta tashlash",draw:"Karta olish",turn:"Navbat",bad:"Jarima",win:"G‘alaba",emoji:"Chat",voting:"Stol dizayni bo‘yicha ovoz",suggestions:"Takliflar",send:"Yuborish",placeholder:"Taklifingizni yozing…",hostNote:"Takliflar maslahat sifatida ko‘riladi. Yakuniy qaror xona egasiniki.",noSuggestions:"Hozircha taklif yo‘q."},
       ru:{pick:"Или выберите премиальный знак",sounds:"Звуковые эффекты",volume:"Общая громкость",play:"Карта сыграна",draw:"Взять карту",turn:"Ваш ход",bad:"Штраф",win:"Победа",emoji:"Чат",voting:"Голосование за дизайн стола",suggestions:"Предложения",send:"Отправить",placeholder:"Напишите предложение…",hostNote:"Предложения — это советы. Окончательное решение остаётся за владельцем комнаты.",noSuggestions:"Пока нет предложений."},
@@ -3782,7 +3824,7 @@
       if ($("lobbySuggestSend")) $("lobbySuggestSend").textContent = a.send;
       if ($("lobbySuggestInput")) $("lobbySuggestInput").placeholder = a.placeholder;
       if ($("lobbyHostNote")) $("lobbyHostNote").textContent = a.hostNote;
-      renderTableDesigns(); renderAvatarEmblems();
+      renderTableDesigns(); renderAvatarEmblems(); renderProfileCosmetics();
     }
 
     function initMenuTabs() {
@@ -3900,16 +3942,16 @@
     }
     async function publishMyProfile() {
       if (!friendsNet || !friendsReadyForId) return;
-      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", uid: FirebaseNet.auth.currentUser.uid, clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
+      await friendsNet.set("users/" + friendsReadyForId, { id: friendsReadyForId, name: myName(), avatar: profile.avatar || "", avatarFrame:profile.avatarFrame||"none", profileBackground:profile.profileBackground||"midnight", profileTitle:profile.profileTitle||"", uid: FirebaseNet.auth.currentUser.uid, clientKey: ONLINE_CLIENT_ID, updatedAt: Date.now() });
       paintPlayerId();
     }
     function friendUser(id) {
       const u = usersCache[id] || friendsCache[id] || {}, p = presenceCache[id] || {};
-      return { id: id, name: u.name || "O‘yinchi", avatar: u.avatar || "", online: !!p.online };
+      return { id: id, name: u.name || "O‘yinchi", avatar: u.avatar || "", avatarFrame:u.avatarFrame||"none", profileBackground:u.profileBackground||"midnight", profileTitle:u.profileTitle||"", online: !!p.online };
     }
     function friendCardHTML(id, user, actions) {
-      return '<div class="friend-card">' + avatarHTML({name:user.name,avatar:user.avatar},34) +
-        '<div class="friend-card-main"><b>' + esc(user.name) + '</b><small>ID: ' + esc(id) + ' · <span class="' + (user.online ? 'friend-online' : '') + '">' + (user.online ? 'Onlayn' : 'Oflayn') + '</span></small></div>' +
+      return '<div class="friend-card">' + avatarHTML({name:user.name,avatar:user.avatar,avatarFrame:user.avatarFrame,profileBackground:user.profileBackground},34) +
+        '<div class="friend-card-main"><b>' + esc(user.name) + (user.profileTitle ? ' <small class="profile-title-chip">' + esc(user.profileTitle) + '</small>' : '') + '</b><small>ID: ' + esc(id) + ' · <span class="' + (user.online ? 'friend-online' : '') + '">' + (user.online ? 'Onlayn' : 'Oflayn') + '</span></small></div>' +
         '<div class="friend-actions">' + actions + '</div></div>';
     }
     function renderFriendSearchResults() {
@@ -4161,7 +4203,7 @@
       for (let i = 0; i < Online.max; i++) {
         const p = pm[i];
         const readyText = (readyStrings[curLang] || readyStrings.uz)[p && p.ready ? "yes" : "no"];
-        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar }, 34)}<b>${esc(p.name)}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
+        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
       renderLobbyFriendInvites();
@@ -4224,7 +4266,7 @@
       }
       Object.assign(Online, { net, active: true, isHost: true, code, seat: 0, idx: 0, max: 6 });
       await net.set(`rooms/${code}/meta`, { max: 6, status: "lobby", tableDesign: document.body.dataset.tableDesign || "classic-green", t: Date.now() });
-      await net.set(`rooms/${code}/players/0`, { name: myName(), avatar: profile.avatar || "", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true });
+      await net.set(`rooms/${code}/players/0`, { name: myName(), avatar: profile.avatar || "", avatarFrame:profile.avatarFrame||"none", profileBackground:profile.profileBackground||"midnight", profileTitle:profile.profileTitle||"", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true });
       net.on(`rooms/${code}/players`, v => { Online.players = v; renderLobbyRoom(); });
       watchRoomMeta();
       listenEmoji(); lobbyMsg(""); showLobby(true); renderLobbyRoom();
