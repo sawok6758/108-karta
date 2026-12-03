@@ -3948,7 +3948,7 @@
         document.querySelectorAll("#menuNav .nav-btn").forEach(x => x.classList.toggle("active", x === b));
         document.querySelectorAll(".menu-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + b.dataset.tab));
         const mb = document.querySelector(".menu-body"); if (mb) mb.scrollTop = 0;
-        if (b.dataset.tab === "stats") renderStats();
+        if (b.dataset.tab === "stats") { renderStats(); ensureFriendsConnection().then(() => queuePersonalStatsCloudSync()).catch(() => { const st=$("statsCloudStatus"); if(st) st.textContent="Bulut sinxronlash uchun Firebase ulanishi yoki ruxsati mavjud emas. Qurilmadagi statistika saqlanib turibdi."; }); }
       if (b.dataset.tab === "friends") openFriendsPanel();
       }));
       // Batafsil qoidalar oynasini ochish — alohida funksiya orqali
