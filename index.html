@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="91v">
+<html lang="uz" data-version="92v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 91v</title>
+  <title>108 Karta — 92v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2477,8 +2477,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>91v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>Statistika shu qurilmadagi o‘yinchi ID raqamiga alohida ajratildi; eski statistikalar birinchi ochishda avtomatik ko‘chiriladi.</li><li>Kutish xonasida tayyor o‘yinchilar soni real vaqt ro‘yxati asosida ko‘rsatiladi.</li><li>Statistika zaxira faylini boshqa qurilmaga ko‘chirish imkoniyati saqlanadi; profil, stol dizayni va ekran yo‘nalishi sozlamalariga tegilmadi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>92v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Kutish xonasida o‘yin boshlanishi uchun kamida ikki o‘yinchi va barcha qatnashchilarning tayyorligi talab qilinadi; yangi kirgan o‘yinchi tayyor emas holatidan boshlaydi.</li><li>Host boshlashdan oldin Firebase dagi o‘yinchilar ro‘yxatini qayta tekshiradi; tayyor bo‘lmagan o‘yinchi bo‘lsa, boshlashni rad etadi.</li><li>Shaxsiy statistika ID bo‘yicha saqlanadi, Firebase bulut sinxronlashi va JSON zaxira/tiklash mexanizmlari mavjud. Bulut sinxronlashi Firebase ruxsatlariga bog‘liq.</li></ul>
             </article>
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div><ul><li>Shaxsiy statistika uchun JSON zaxira faylini yuklab olish va boshqa qurilmada tekshirilgan zaxiradan tiklash qo‘shildi.</li><li>Profil ramkalari, fonlari, unvonlari, stol dizaynlari va kutish xonasi imkoniyatlari saqlangan holda bir relizga jamlandi.</li><li>Vertikal va gorizontal ekran tanlovi asosiy menyu hamda o‘yin ichidagi sozlamalarda mavjud. O‘yin qoidalari o‘zgartirilmadi.</li></ul></article>
             <article class="release-item">
@@ -4324,9 +4324,10 @@
         h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}${p.profileTitle ? ' <small class="profile-title-chip">'+esc(p.profileTitle)+'</small>' : ''}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>host</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
-      const readyCount = Object.values(pm).filter(p => p && p.ready).length;
+      const activeLobbyPlayers = Object.values(pm).filter(Boolean);
+      const readyCount = activeLobbyPlayers.filter(p => p.ready === true).length;
       const readySummary = $("lobbyReadySummary");
-      if (readySummary) readySummary.textContent = `Tayyor: ${readyCount} / ${Object.keys(pm).length} o‘yinchi`;
+      if (readySummary) readySummary.textContent = `Tayyor: ${readyCount} / ${activeLobbyPlayers.length} o‘yinchi`;
       renderLobbyFriendInvites();
       $("lobbyPlayers").querySelectorAll("[data-kick-seat]").forEach(b => b.addEventListener("click", () => {
         if (!Online.isHost || !Online.net) return;
@@ -4343,7 +4344,11 @@
         readyBtn.setAttribute("aria-pressed", String(ready));
       }
       renderLobbyCollab();
-      const sb = $("lobbyStartBtn"); sb.style.display = Online.isHost ? "block" : "none"; sb.disabled = Object.keys(pm).length < 2;
+      const sb = $("lobbyStartBtn");
+      const allReady = activeLobbyPlayers.length >= 2 && activeLobbyPlayers.every(p => p.ready === true);
+      sb.style.display = Online.isHost ? "block" : "none";
+      sb.disabled = !allReady;
+      sb.title = allReady ? "Barcha o‘yinchilar tayyor" : "Boshlash uchun barcha o‘yinchilar TAYYORMAN tugmasini bosishi kerak";
       $("lobbyWait").style.display = Online.isHost ? "none" : "block";
     }
     const NO_NET = "Avval pastdagi maydonga Firebase manzilini kiriting va SAQLASH ni bosing (yoki internetni tekshiring).";
@@ -4438,7 +4443,7 @@
       const prior = pm[seat];
       // Timeout removal applies only to the current match. Rejoining the room
       // makes this seat eligible for the next match again.
-      const playerRecord = { name: myName(), avatar: profile.avatar || "", avatarFrame:profile.avatarFrame||"none", profileBackground:profile.profileBackground||"midnight", profileTitle:profile.profileTitle||"", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, kicked: false, ready: !!(prior && prior.ready), joinedAt: Date.now() };
+      const playerRecord = { name: myName(), avatar: profile.avatar || "", avatarFrame:profile.avatarFrame||"none", profileBackground:profile.profileBackground||"midnight", profileTitle:profile.profileTitle||"", playerId: profile.playerId, clientId: ONLINE_CLIENT_ID, connected: true, kicked: false, ready: false, joinedAt: Date.now() };
       Object.assign(Online, { net, active: true, isHost: Number(seat) === 0, code, seat, max });
       if (meta.tableDesign) applyTableDesign(meta.tableDesign, false);
       await net.set(`rooms/${code}/players/${seat}`, playerRecord);
@@ -4529,8 +4534,18 @@
       refreshGameSettings();
     }
     async function hostStart() {
-      const pm = toMap(Online.players), seats = Object.keys(pm).sort((a, b) => a - b);
-      if (seats.length < 2) return;
+      if (!Online.isHost || !Online.net || !Online.active || Online.started) return;
+      let pm;
+      try { pm = toMap(await Online.net.get(`rooms/${Online.code}/players`)); }
+      catch (e) { return lobbyMsg(netErr(e)); }
+      Online.players = pm;
+      const seats = Object.keys(pm).filter(seat => pm[seat]).sort((a, b) => a - b);
+      if (seats.length < 2) return lobbyMsg("O‘yinni boshlash uchun kamida 2 o‘yinchi kerak.");
+      const notReady = seats.filter(seat => pm[seat].ready !== true);
+      if (notReady.length) {
+        renderLobbyRoom();
+        return lobbyMsg(`Hali ${notReady.length} o‘yinchi tayyor emas. Barcha o‘yinchilar TAYYORMAN tugmasini bosishi kerak.`);
+      }
       Online.n = seats.length; Online.idx = 0; Online.list = seats.map(s => pm[s]); Online.started = true;
       Online.order = seats.map(String);
       await Online.net.set(`rooms/${Online.code}/meta`, { max: Online.max, status: "playing", order: seats.join(","), tableDesign: document.body.dataset.tableDesign || "classic-green", t: Date.now() });
