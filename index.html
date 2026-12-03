@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="92v">
+<html lang="uz" data-version="93v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 92v</title>
+  <title>108 Karta — 93v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -592,13 +592,18 @@
 
     .player-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 2px;
       padding: 0 4px;
-      gap: 6px;
+      gap: 7px;
       font-size: 12.5px;
     }
+    #playerNameBox { flex:1 1 100%; min-width:0; flex-wrap:wrap; }
+    #playerNameBox > b { min-width:0; max-width:38vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .action-row { width:100%; min-width:0; display:grid; grid-template-columns:minmax(44px,.72fr) minmax(0,1fr) minmax(0,1fr); gap:7px; }
+    .action-row .act-btn { min-width:0; width:100%; min-height:42px; padding:7px 6px; white-space:nowrap; }
 
     .player-stats {
       font-weight: 900;
@@ -2477,8 +2482,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>92v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>Kutish xonasida o‘yin boshlanishi uchun kamida ikki o‘yinchi va barcha qatnashchilarning tayyorligi talab qilinadi; yangi kirgan o‘yinchi tayyor emas holatidan boshlaydi.</li><li>Host boshlashdan oldin Firebase dagi o‘yinchilar ro‘yxatini qayta tekshiradi; tayyor bo‘lmagan o‘yinchi bo‘lsa, boshlashni rad etadi.</li><li>Shaxsiy statistika ID bo‘yicha saqlanadi, Firebase bulut sinxronlashi va JSON zaxira/tiklash mexanizmlari mavjud. Bulut sinxronlashi Firebase ruxsatlariga bog‘liq.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>93v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>O‘yinchi panelidagi Karta ol va O‘tkaz tugmalari telefon ekranida alohida, to‘liq bosiladigan qatorga joylandi.</li><li>Avatar ramkalari 13 ta, profil fonlari 10 ta, unvonlar 22 taga kengaytirildi; profil foni endi avatar atrofida va o‘yinchi panelida ham ko‘rinadi.</li><li>Stol dizaynlari 10 taga yetkazildi. Ovozli chat uchun mobil qurilmada ulanish holatini ko‘rsatish yaxshilandi.</li></ul>
             </article>
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div><ul><li>Shaxsiy statistika uchun JSON zaxira faylini yuklab olish va boshqa qurilmada tekshirilgan zaxiradan tiklash qo‘shildi.</li><li>Profil ramkalari, fonlari, unvonlari, stol dizaynlari va kutish xonasi imkoniyatlari saqlangan holda bir relizga jamlandi.</li><li>Vertikal va gorizontal ekran tanlovi asosiy menyu hamda o‘yin ichidagi sozlamalarda mavjud. O‘yin qoidalari o‘zgartirilmadi.</li></ul></article>
             <article class="release-item">
@@ -3149,6 +3154,9 @@
       document.getElementById("playerNameText").textContent = Online.spectator ? "Kuzatuvchi" : (me.name || myName());
       let titleChip=$("playerProfileTitle");if(!titleChip){titleChip=document.createElement("span");titleChip.id="playerProfileTitle";document.getElementById("playerNameText").after(titleChip);}
       titleChip.className="profile-title-chip";titleChip.textContent=(!Online.spectator&&profile.profileTitle&&profile.profileTitle!=="Unvon yo‘q")?profile.profileTitle:"";titleChip.hidden=!titleChip.textContent;
+      const ownProfileBg = PROFILE_BACKGROUNDS.find(x => x.id === profile.profileBackground) || PROFILE_BACKGROUNDS[0];
+      const ownPlayerZone = document.querySelector(".player-zone");
+      if (ownPlayerZone && !Online.spectator) ownPlayerZone.style.background = 'linear-gradient(180deg,'+ownProfileBg.color+'d9,'+ownProfileBg.color+'f2)';
       const box = document.getElementById("playerNameBox");
       let badge = document.getElementById("playerMatchWins");
       if (!badge) {
@@ -3159,7 +3167,13 @@
       badge.outerHTML = `<span id="playerMatchWins">${matchWinBadgeHTML(me)}</span>`;
     }
     function renderProfileEditor() {
-      document.getElementById("profileAvatarBox").innerHTML = avatarHTML({ isHuman: true, id: 0, avatar: profile.avatar, name: myName() }, 54);
+      const profileAvatarBox = document.getElementById("profileAvatarBox");
+      profileAvatarBox.innerHTML = avatarHTML({ isHuman: true, id: 0, avatar: profile.avatar, name: myName(), avatarFrame:profile.avatarFrame, profileBackground:profile.profileBackground }, 54);
+      const selectedProfileBg = PROFILE_BACKGROUNDS.find(x => x.id === profile.profileBackground) || PROFILE_BACKGROUNDS[0];
+      profileAvatarBox.style.background = 'linear-gradient(145deg,'+selectedProfileBg.color+',#071426)';
+      profileAvatarBox.style.padding = '7px';
+      profileAvatarBox.style.borderRadius = '18px';
+      profileAvatarBox.style.boxShadow = '0 0 0 1px '+selectedProfileBg.color+',0 7px 20px '+selectedProfileBg.color+'66';
       document.getElementById("profileName").value = profile.name || "";
       renderAvatarEmblems();
       renderProfileCosmetics();
@@ -3843,7 +3857,11 @@
       { id:"black-classic", names:{uz:"Black Classic",ru:"Чёрная классика",tr:"Siyah Klasik",kk:"Қара классика",kaa:"Qara klassika",en:"Black Classic"}, color:"#252a2c" },
       { id:"royal-blue", names:{uz:"Royal Blue",ru:"Королевский синий",tr:"Kraliyet Mavisi",kk:"Патшалық көк",kaa:"Patshalıq kók",en:"Royal Blue"}, color:"#173c61" },
       { id:"wood-classic", names:{uz:"Wood Classic",ru:"Классическое дерево",tr:"Klasik Ahşap",kk:"Классикалық ағаш",kaa:"Klassik aǵash",en:"Wood Classic"}, color:"#68452f" },
-      { id:"burgundy", names:{uz:"Burgundy",ru:"Бордовый",tr:"Bordo",kk:"Бордо",kaa:"Bordo",en:"Burgundy"}, color:"#5a2938" }
+      { id:"burgundy", names:{uz:"Burgundy",ru:"Бордовый",tr:"Bordo",kk:"Бордо",kaa:"Bordo",en:"Burgundy"}, color:"#5a2938" },
+      { id:"midnight", names:{uz:"Midnight Black",ru:"Полночный чёрный",tr:"Gece Siyahı",kk:"Түнгі қара",kaa:"Tún qara",en:"Midnight Black"}, color:"#151a27" },
+      { id:"amethyst", names:{uz:"Amethyst",ru:"Аметист",tr:"Ametist",kk:"Аметист",kaa:"Ametist",en:"Amethyst"}, color:"#39285f" },
+      { id:"ocean", names:{uz:"Deep Ocean",ru:"Глубокий океан",tr:"Derin Okyanus",kk:"Терең мұхит",kaa:"Tereń okean",en:"Deep Ocean"}, color:"#123e52" },
+      { id:"sandstone", names:{uz:"Sandstone",ru:"Песчаник",tr:"Kum Taşı",kk:"Құмтас",kaa:"Qumtas",en:"Sandstone"}, color:"#80613c" }
     ];
     const TABLE_KEY = "karta108_table_design_v1";
     function applyTableDesign(id, persist=true) {
@@ -3886,9 +3904,33 @@
       ["crown","♛"],["knight","♞"],["shield","⬟"],["eagle","🦅"],["wolf","🐺"],["lion","🦁"],
       ["dragon","🐉"],["diamond","◆"],["royal","⚜"],["spade","♠"],["crest","❖"],["star","✦"]
     ];
-    const PROFILE_FRAMES=[{id:"none",name:"Oddiy",color:"rgba(255,255,255,.22)",glow:"none"},{id:"gold",name:"Royal Gold",color:"#e8c77d",glow:"0 0 12px rgba(232,199,125,.38)"},{id:"blue",name:"Ocean Blue",color:"#66b8ff",glow:"0 0 12px rgba(80,165,255,.35)"},{id:"violet",name:"Amethyst",color:"#b69aff",glow:"0 0 12px rgba(182,154,255,.35)"},{id:"crimson",name:"Crimson",color:"#ff7b86",glow:"0 0 12px rgba(255,123,134,.32)"}];
-    const PROFILE_BACKGROUNDS=[{id:"midnight",name:"Midnight",color:"#172033"},{id:"emerald",name:"Emerald",color:"#174a35"},{id:"royal",name:"Royal Blue",color:"#173c61"},{id:"burgundy",name:"Burgundy",color:"#5a2938"}];
-    const PROFILE_TITLES=["Unvon yo‘q","Strateg","Karta ustasi","Raqib","G‘olib"];
+    const PROFILE_FRAMES=[
+      {id:"none",name:"Oddiy",color:"rgba(255,255,255,.22)",glow:"none"},
+      {id:"gold",name:"Royal Gold",color:"#e8c77d",glow:"0 0 13px rgba(232,199,125,.48)"},
+      {id:"blue",name:"Ocean Blue",color:"#66b8ff",glow:"0 0 13px rgba(80,165,255,.42)"},
+      {id:"violet",name:"Amethyst",color:"#b69aff",glow:"0 0 13px rgba(182,154,255,.42)"},
+      {id:"crimson",name:"Crimson",color:"#ff7b86",glow:"0 0 13px rgba(255,123,134,.4)"},
+      {id:"diamond",name:"Diamond",color:"#a5f3fc",glow:"0 0 15px rgba(165,243,252,.5)"},
+      {id:"emerald",name:"Emerald",color:"#5ee6a8",glow:"0 0 14px rgba(94,230,168,.42)"},
+      {id:"obsidian",name:"Obsidian",color:"#a1a1aa",glow:"0 0 14px rgba(161,161,170,.42)"},
+      {id:"sapphire",name:"Sapphire",color:"#818cf8",glow:"0 0 15px rgba(129,140,248,.48)"},
+      {id:"ruby",name:"Ruby",color:"#fb7185",glow:"0 0 15px rgba(251,113,133,.48)"},
+      {id:"aurora",name:"Aurora",color:"#86efac",glow:"0 0 16px rgba(134,239,172,.48)"},
+      {id:"champion",name:"Champion",color:"#fbbf24",glow:"0 0 17px rgba(251,191,36,.55)"},
+      {id:"royal-purple",name:"Royal Purple",color:"#c084fc",glow:"0 0 15px rgba(192,132,252,.48)"}
+    ];
+    const PROFILE_BACKGROUNDS=[
+      {id:"midnight",name:"Midnight",color:"#172033"},{id:"emerald",name:"Emerald",color:"#174a35"},
+      {id:"royal",name:"Royal Blue",color:"#173c61"},{id:"burgundy",name:"Burgundy",color:"#5a2938"},
+      {id:"carbon",name:"Carbon Black",color:"#242832"},{id:"ocean",name:"Deep Ocean",color:"#123e52"},
+      {id:"amethyst",name:"Amethyst",color:"#39285f"},{id:"sunset",name:"Sunset",color:"#663c2e"},
+      {id:"ice",name:"Ice Silver",color:"#42566a"},{id:"obsidian",name:"Obsidian",color:"#101318"}
+    ];
+    const PROFILE_TITLES=[
+      "Unvon yo‘q","Strateg","Karta ustasi","Raqib","G‘olib","Afsona","Chempion","Grandmaster",
+      "Qirol","Qirolicha","Taktik","Usta","Mag‘lubiyatsiz","Tezkor","Sokin kuch","Jasur",
+      "Daho","Elita","Legend","108 Ustasi","Royal Player","Stol qiroli"
+    ];
     function cosmeticMarkup(items,type,current){return items.map(item=>{const id=typeof item==="string"?item:item.id;const name=typeof item==="string"?item:item.name;const color=item&&item.color?'<span class="cosmetic-swatch" style="background:'+item.color+'"></span>':"";return '<button type="button" class="cosmetic-choice '+(current===id?'active':'')+'" data-cosmetic-type="'+type+'" data-cosmetic-id="'+id+'" aria-pressed="'+(current===id)+'">'+color+name+'</button>';}).join("");}
     function renderProfileCosmetics(){
       const f=$("profileFrameChoices"),b=$("profileBackgroundChoices"),t=$("profileTitleChoices");if(!f||!b||!t)return;
@@ -3906,7 +3948,7 @@
     }
     function profileCosmeticStyle(p){
       const f=PROFILE_FRAMES.find(x=>x.id===(p&&p.avatarFrame))||PROFILE_FRAMES[0],b=PROFILE_BACKGROUNDS.find(x=>x.id===(p&&p.profileBackground))||PROFILE_BACKGROUNDS[0];
-      return 'border:2px solid '+f.color+';box-shadow:'+f.glow+';background-color:'+b.color+';';
+      return 'border:2px solid '+f.color+';outline:2px solid '+b.color+';outline-offset:2px;box-shadow:'+f.glow+',0 0 0 4px '+b.color+'55;background-color:'+b.color+';';
     }
     const avatarStrings = {
       uz:{pick:"Yoki premium belgini tanlang",sounds:"Ovoz effektlari",volume:"Umumiy ovoz",play:"Karta tashlash",draw:"Karta olish",turn:"Navbat",bad:"Jarima",win:"G‘alaba",emoji:"Chat",voting:"Stol dizayni bo‘yicha ovoz",suggestions:"Takliflar",send:"Yuborish",placeholder:"Taklifingizni yozing…",hostNote:"Takliflar maslahat sifatida ko‘riladi. Yakuniy qaror xona egasiniki.",noSuggestions:"Hozircha taklif yo‘q."},
@@ -7047,6 +7089,6 @@
 })();
 </script>
 
-<script defer src="./voice-chat.js?v=2"></script>
+<script defer src="./voice-chat.js?v=93"></script>
 </body>
 </html>
