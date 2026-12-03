@@ -5898,7 +5898,7 @@
 
       if (card.rank === "6") {
         state.mustCoverEightOrAce = false;
-        // 6 liklar jarimasi: har bir 6 uchun +2, lekin 4 o'yinchida jami 8 tadan oshmasin.
+        // 6 liklar jarimasi: har bir ketma-ket 6 uchun +2.
         const previousSixPenalty = state.pendingDrawType === "six" ? state.pendingDrawCount : 0;
         // 6 lik zanjiri: har bir javob 6 bilan jarima +2 bo'lib boradi.
         state.pendingDrawCount = previousSixPenalty + 2;
@@ -5937,7 +5937,7 @@
 
       if (card.rank === "7") {
         state.mustCoverEightOrAce = false;
-        // 7 liklar jarimasi: har bir 7 uchun +1, o'yinchilar sonidan ortmasin.
+        // 7 liklar jarimasi: har bir ketma-ket 7 uchun +1.
         const previousSevenPenalty = state.pendingDrawType === "seven" ? state.pendingDrawCount : 0;
         // 7 lik zanjiri: har bir javob 7 bilan jarima +1 bo'lib boradi.
         state.pendingDrawCount = previousSevenPenalty + 1;
