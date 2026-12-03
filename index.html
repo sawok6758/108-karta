@@ -3555,6 +3555,58 @@
     const personalStats = readStats();
     function savePersonalStats() {
       try { localStorage.setItem(STATS_KEY, JSON.stringify(personalStats)); } catch (e) {}
+      if (window.__k108QueueStatsSync) window.__k108QueueStatsSync();
+    }
+    let statsCloudTimer = null, statsCloudBusy = false, statsCloudPending = false;
+    function mergeStatsSnapshot(remote) {
+      if (!remote || typeof remote !== "object" || Number(remote.schema) !== 1 || String(remote.playerId || "") !== String(profile.playerId || "")) return false;
+      const localMatches = Array.isArray(personalStats.matches) ? personalStats.matches : [];
+      const remoteMatches = Array.isArray(remote.stats && remote.stats.matches) ? remote.stats.matches : [];
+      const byId = new Map();
+      [...localMatches, ...remoteMatches].forEach(m => { if (m && typeof m.id === "string" && ["win","loss"].includes(m.result) && ["bots","online"].includes(m.mode)) byId.set(m.id, m); });
+      const mergedMatches = Array.from(byId.values()).sort((a,b) => Number(a.date)-Number(b.date)).slice(-1500);
+      const localHistory = Array.isArray(personalStats.startedHistory) ? personalStats.startedHistory : [];
+      const remoteHistory = Array.isArray(remote.stats && remote.stats.startedHistory) ? remote.stats.startedHistory : [];
+      const historyMap = new Map();
+      [...localHistory, ...remoteHistory].forEach(x => { if (x && Number.isFinite(Number(x.date)) && ["bots","online"].includes(x.mode)) historyMap.set(String(x.date)+":"+x.mode, {date:Number(x.date),mode:x.mode}); });
+      personalStats.startedHistory = Array.from(historyMap.values()).sort((a,b)=>a.date-b.date).slice(-3000);
+      personalStats.matches = mergedMatches;
+      personalStats.completedIds = Array.from(new Set([...(personalStats.completedIds||[]), ...(remote.stats && remote.stats.completedIds || []), ...mergedMatches.map(m=>m.id)])).slice(-3000);
+      ["total","bots","online"].forEach(mode => {
+        const count = key => Math.max(Number(personalStats[key] && personalStats[key][mode])||0, Number(remote.stats && remote.stats[key] && remote.stats[key][mode])||0);
+        personalStats.started[mode] = Math.max(count("started"), personalStats.startedHistory.filter(x=>mode==="total" || x.mode===mode).length);
+        personalStats.completed[mode] = Math.max(count("completed"), mergedMatches.filter(m=>mode==="total" || m.mode===mode).length);
+        personalStats.wins[mode] = Math.max(count("wins"), mergedMatches.filter(m=>(mode==="total" || m.mode===mode) && m.result==="win").length);
+        personalStats.losses[mode] = Math.max(count("losses"), mergedMatches.filter(m=>(mode==="total" || m.mode===mode) && m.result==="loss").length);
+      });
+      personalStats.currentStreak = Math.max(0, Number(remote.stats && remote.stats.updatedAt > (personalStats.updatedAt||0) ? remote.stats.currentStreak : personalStats.currentStreak)||0);
+      personalStats.bestStreak = Math.max(Number(personalStats.bestStreak)||0, Number(remote.stats && remote.stats.bestStreak)||0);
+      if (!personalStats.active && remote.stats && remote.stats.active) personalStats.active = remote.stats.active;
+      personalStats.updatedAt = Math.max(Number(personalStats.updatedAt)||0, Number(remote.stats && remote.stats.updatedAt)||0);
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(personalStats)); } catch (_) {}
+      return true;
+    }
+    async function syncPersonalStatsCloud() {
+      if (!friendsNet || !friendsReadyForId || statsCloudBusy) { statsCloudPending = true; return; }
+      statsCloudBusy = true; statsCloudPending = false;
+      try {
+        const path = "personalStats/" + friendsReadyForId;
+        const remote = await friendsNet.get(path);
+        if (remote) mergeStatsSnapshot(remote);
+        personalStats.updatedAt = Date.now();
+        await friendsNet.set(path, {schema:1, playerId:String(profile.playerId), stats:personalStats, updatedAt:personalStats.updatedAt});
+      } catch (e) {
+        const status = $("statsCloudStatus");
+        if (status) status.textContent = "Bulut sinxronlash hozircha ishlamadi. Mahalliy saqlash davom etmoqda; Firebase qoidalarini tekshirish kerak.";
+      } finally {
+        statsCloudBusy = false;
+        if (statsCloudPending) queuePersonalStatsCloudSync();
+        if ($("statsContent")) renderStats();
+      }
+    }
+    function queuePersonalStatsCloudSync() {
+      clearTimeout(statsCloudTimer);
+      statsCloudTimer = setTimeout(() => syncPersonalStatsCloud().catch(()=>{}), 900);
     }
     function beginStatsMatch(mode, id, startedAt) {
       mode = mode === "online" ? "online" : "bots";
@@ -3638,8 +3690,8 @@
         return `<div class="stats-history-row"><span class="stats-result ${m.result === "win" ? "win" : "loss"}">${resultText}</span><div class="stats-history-main"><b>${modeText}</b><small>${dateText}${playersText}</small></div><span class="stats-history-time">${fmtStatsDuration(m.durationMs)}</span></div>`;
       }).join("") : `<div class="stats-empty">${d.noHistory}</div>`;
       const hasAny = started.total > 0 || completed.total > 0;
-      const backupLabels = ({uz:{export:"Statistikani zaxiralash",import:"Zaxiradan tiklash",hint:"Ma’lumotlar hozircha shu qurilmada saqlanadi. Zaxira fayli orqali boshqa qurilmaga ko‘chirishingiz mumkin."},ru:{export:"Сохранить статистику",import:"Восстановить из копии",hint:"Пока данные хранятся на этом устройстве. Файл копии поможет перенести их на другое устройство."},tr:{export:"İstatistikayı yedekle",import:"Yedekten geri yükle",hint:"Veriler şimdilik bu cihazda saklanır. Yedek dosyası başka cihaza aktarmanıza yardımcı olur."},kk:{export:"Статистиканы сақтау",import:"Көшірмеден қалпына келтіру",hint:"Деректер әзірге осы құрылғыда сақталады. Сақтық көшірме файлы оларды басқа құрылғыға көшіруге көмектеседі."},en:{export:"Back up statistics",import:"Restore from backup",hint:"Statistics are currently stored on this device. Use a backup file to move them to another device."}})[curLang] || {export:"Back up statistics",import:"Restore from backup",hint:"Statistics are stored on this device. Use a backup file to move them."};
-      box.innerHTML = `<p class="stats-intro">${d.intro}</p>
+      const backupLabels = ({uz:{export:"Statistikani zaxiralash",import:"Zaxiradan tiklash",hint:"Statistika ID raqamingiz orqali Firebase bulutiga ham sinxronlanadi. Ulanish yoki ruxsat bo‘lmasa, zaxira faylidan foydalaning."},ru:{export:"Сохранить статистику",import:"Восстановить из копии",hint:"Пока данные хранятся на этом устройстве. Файл копии поможет перенести их на другое устройство."},tr:{export:"İstatistikayı yedekle",import:"Yedekten geri yükle",hint:"Veriler şimdilik bu cihazda saklanır. Yedek dosyası başka cihaza aktarmanıza yardımcı olur."},kk:{export:"Статистиканы сақтау",import:"Көшірмеден қалпына келтіру",hint:"Деректер әзірге осы құрылғыда сақталады. Сақтық көшірме файлы оларды басқа құрылғыға көшіруге көмектеседі."},en:{export:"Back up statistics",import:"Restore from backup",hint:"Statistics are currently stored on this device. Use a backup file to move them to another device."}})[curLang] || {export:"Back up statistics",import:"Restore from backup",hint:"Statistics are stored on this device. Use a backup file to move them."};
+      box.innerHTML = `<p class="stats-intro">${d.intro}</p><p class="stats-backup-hint" id="statsCloudStatus">Statistika qurilmada saqlanadi va Firebase bilan sinxronlashga urinadi.</p>
         <section class="stats-block stats-backup-tools"><div class="stats-backup-actions"><button type="button" class="stats-backup-btn" id="exportStatsBtn">⬇ ${backupLabels.export}</button><button type="button" class="stats-backup-btn secondary" id="importStatsBtn">⬆ ${backupLabels.import}</button><input type="file" id="importStatsFile" accept="application/json,.json" hidden></div><p class="stats-backup-hint">${backupLabels.hint}</p></section>
         ${!hasAny ? `<div class="stats-block"><div class="stats-empty">${d.noData}</div></div>` : ""}
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.overview}</h3></div><div class="stats-kpi-grid">
@@ -3896,7 +3948,7 @@
         document.querySelectorAll("#menuNav .nav-btn").forEach(x => x.classList.toggle("active", x === b));
         document.querySelectorAll(".menu-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + b.dataset.tab));
         const mb = document.querySelector(".menu-body"); if (mb) mb.scrollTop = 0;
-        if (b.dataset.tab === "stats") renderStats();
+        if (b.dataset.tab === "stats") { renderStats(); ensureFriendsConnection().then(() => queuePersonalStatsCloudSync()).catch(() => { const st=$("statsCloudStatus"); if(st) st.textContent="Bulut sinxronlash uchun Firebase ulanishi yoki ruxsati mavjud emas. Qurilmadagi statistika saqlanib turibdi."; }); }
       if (b.dataset.tab === "friends") openFriendsPanel();
       }));
       // Batafsil qoidalar oynasini ochish — alohida funksiya orqali
@@ -4002,6 +4054,8 @@
         clearTimeout(friendsSyncTimer);
         friendsSyncTimer = setTimeout(() => publishMyProfile().catch(() => {}), 700);
       };
+      window.__k108QueueStatsSync = queuePersonalStatsCloudSync;
+      queuePersonalStatsCloudSync();
       return net;
     }
     async function publishMyProfile() {
