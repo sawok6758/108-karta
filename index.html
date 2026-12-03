@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="89v">
+<html lang="uz" data-version="90v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 89v</title>
+  <title>108 Karta — 90v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1263,6 +1263,10 @@
     .card-play-mode-group .seg-btn { flex:1; min-width:0; white-space:normal; line-height:1.25; padding:10px 9px; }
 
     /* Personal statistics pane — independent of playing-card design */
+    .stats-backup-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .stats-backup-btn{flex:1 1 150px;min-height:42px;border:1px solid rgba(215,180,108,.48);border-radius:11px;padding:9px 12px;background:linear-gradient(135deg,rgba(215,180,108,.2),rgba(215,180,108,.08));color:var(--theme-text);font-weight:800;font-size:12px;cursor:pointer}
+    .stats-backup-btn.secondary{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.18)}
+    .stats-backup-hint{margin:8px 0 0;color:var(--theme-muted);font-size:11px;line-height:1.45}
     .stats-layout { display:flex; flex-direction:column; gap:18px; padding:2px 1px 12px; }
     .stats-intro { color:var(--theme-muted); font-size:12px; line-height:1.55; margin:-5px 0 0; }
     .stats-block { border:1px solid var(--theme-edge); background:rgba(0,0,0,.16); border-radius:15px; padding:14px; }
@@ -2470,8 +2474,12 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>89v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
-              <ul><li>Profilga avatar ramkalari, fon ranglari va tanlanadigan unvonlar qo‘shildi; tanlovlar qurilmada saqlanadi va do‘stlar ro‘yxatidagi profil ma’lumotlariga uzatiladi.</li><li>Ekran yo‘nalishi tanlovi asosiy sozlamalar bo‘limining yuqorisiga ko‘chirildi, o‘yin ichidagi sozlamalarda ham mavjud.</li><li>Stol dizaynlari, kutish xonasidagi tayyorlik holati va shaxsiy statistika bo‘limi saqlandi; o‘yin qoidalari o‘zgartirilmadi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Shaxsiy statistika uchun JSON zaxira faylini yuklab olish va boshqa qurilmada tekshirilgan zaxiradan tiklash qo‘shildi.</li><li>Profil ramkalari, fonlari, unvonlari, stol dizaynlari va kutish xonasi imkoniyatlari saqlangan holda bir relizga jamlandi.</li><li>Vertikal va gorizontal ekran tanlovi asosiy menyu hamda o‘yin ichidagi sozlamalarda mavjud. O‘yin qoidalari o‘zgartirilmadi.</li></ul>
+            </article>
+            <article class="release-item">
+              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>89v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <ul><li>Profilga avatar ramkalari, fon ranglari va tanlanadigan unvonlar qo‘shildi.</li><li>Ekran yo‘nalishi tanlovi asosiy sozlamalar bo‘limining yuqorisiga ko‘chirildi, o‘yin ichidagi sozlamalarda ham mavjud.</li><li>Stol dizaynlari, kutish xonasidagi tayyorlik holati va shaxsiy statistika bo‘limi saqlandi.</li></ul>
             </article>            <article class="release-item">
               <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>76v</b></div><span class="release-date">2026-yil 29-noyabr</span></div>
               <ul><li>Onlayn o‘yin holatini tarqatishdagi sun’iy 45 ms kutish olib tashlandi; yangilanishlar darhol navbatga qo‘yiladi.</li><li>Dama tashlanganda mehmon qurilmasida mast tanlash paneli tasdiqni kutmasdan darhol ko‘rinadi; tanlangan mast tasdiqdan keyin avtomatik yuboriladi.</li><li>O‘yinchilar aylana joylashuvi va markaziy stol o‘lchamlari mobil ekranlarda bir-biriga chiqmasligi uchun ixchamlashtirildi.</li><li>Mos kelmaydigan kartalar xiralashtirildi, mos kartalar esa yengil ajratib ko‘rsatiladi.</li></ul>
@@ -3617,7 +3625,10 @@
         return `<div class="stats-history-row"><span class="stats-result ${m.result === "win" ? "win" : "loss"}">${resultText}</span><div class="stats-history-main"><b>${modeText}</b><small>${dateText}${playersText}</small></div><span class="stats-history-time">${fmtStatsDuration(m.durationMs)}</span></div>`;
       }).join("") : `<div class="stats-empty">${d.noHistory}</div>`;
       const hasAny = started.total > 0 || completed.total > 0;
-      box.innerHTML = `<p class="stats-intro">${d.intro}</p>${!hasAny ? `<div class="stats-block"><div class="stats-empty">${d.noData}</div></div>` : ""}
+      const backupLabels = ({uz:{export:"Statistikani zaxiralash",import:"Zaxiradan tiklash",hint:"Ma’lumotlar hozircha shu qurilmada saqlanadi. Zaxira fayli orqali boshqa qurilmaga ko‘chirishingiz mumkin."},ru:{export:"Сохранить статистику",import:"Восстановить из копии",hint:"Пока данные хранятся на этом устройстве. Файл копии поможет перенести их на другое устройство."},tr:{export:"İstatistikayı yedekle",import:"Yedekten geri yükle",hint:"Veriler şimdilik bu cihazda saklanır. Yedek dosyası başka cihaza aktarmanıza yardımcı olur."},kk:{export:"Статистиканы сақтау",import:"Көшірмеден қалпына келтіру",hint:"Деректер әзірге осы құрылғыда сақталады. Сақтық көшірме файлы оларды басқа құрылғыға көшіруге көмектеседі."},en:{export:"Back up statistics",import:"Restore from backup",hint:"Statistics are currently stored on this device. Use a backup file to move them to another device."}})[curLang] || {export:"Back up statistics",import:"Restore from backup",hint:"Statistics are stored on this device. Use a backup file to move them."};
+      box.innerHTML = `<p class="stats-intro">${d.intro}</p>
+        <section class="stats-block stats-backup-tools"><div class="stats-backup-actions"><button type="button" class="stats-backup-btn" id="exportStatsBtn">⬇ ${backupLabels.export}</button><button type="button" class="stats-backup-btn secondary" id="importStatsBtn">⬆ ${backupLabels.import}</button><input type="file" id="importStatsFile" accept="application/json,.json" hidden></div><p class="stats-backup-hint">${backupLabels.hint}</p></section>
+        ${!hasAny ? `<div class="stats-block"><div class="stats-empty">${d.noData}</div></div>` : ""}
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.overview}</h3></div><div class="stats-kpi-grid">
           <div class="stats-kpi"><span class="stats-kpi-label">${d.started}</span><strong class="stats-kpi-value accent">${started.total}</strong></div>
           <div class="stats-kpi"><span class="stats-kpi-label">${d.completed}</span><strong class="stats-kpi-value">${completed.total}</strong></div>
@@ -3628,6 +3639,46 @@
         <section class="stats-block"><div class="stats-kpi-grid"><div class="stats-kpi"><span class="stats-kpi-label">${d.current}</span><strong class="stats-kpi-value accent">${personalStats.currentStreak}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${d.best}</span><strong class="stats-kpi-value">${personalStats.bestStreak}</strong></div><div class="stats-kpi" style="grid-column:1/-1"><span class="stats-kpi-label">${d.average}</span><strong class="stats-kpi-value">${completed.total ? fmtStatsDuration(personalStats.matches.reduce((sum,m)=>sum+(Number(m.durationMs)||0),0) / Math.max(1,personalStats.matches.length)) : "—"}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${extra.fast}</span><strong class="stats-kpi-value">${fastestWin ? fmtStatsDuration(fastestWin.durationMs) : "—"}</strong></div><div class="stats-kpi"><span class="stats-kpi-label">${extra.long}</span><strong class="stats-kpi-value">${longestMatch ? fmtStatsDuration(longestMatch.durationMs) : "—"}</strong></div></div></section>
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.activity}</h3></div><p class="stats-intro">${d.activityHint}</p><div class="stats-chart">${chart}</div></section>
         <section class="stats-block"><div class="stats-block-head"><h3 class="stats-block-title">${d.history}</h3></div><div class="stats-history">${history}</div></section>`;
+      const exportBtn = $("exportStatsBtn"), importBtn = $("importStatsBtn"), importFile = $("importStatsFile");
+      if (exportBtn) exportBtn.addEventListener("click", exportPersonalStatsBackup);
+      if (importBtn && importFile) importBtn.addEventListener("click", () => importFile.click());
+      if (importFile) importFile.addEventListener("change", () => { const file=importFile.files && importFile.files[0]; if(file) importPersonalStatsBackup(file); importFile.value=""; });
+    }
+    function exportPersonalStatsBackup() {
+      const payload={app:"108-karta",kind:"personal-stats",schema:1,playerId:String(profile.playerId||""),exportedAt:new Date().toISOString(),stats:personalStats};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="108-karta-statistika-zaxira.json";document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+    }
+    function importPersonalStatsBackup(file) {
+      const reader=new FileReader();
+      reader.onload=()=>{
+        try {
+          const payload=JSON.parse(String(reader.result||""));
+          if(!payload||payload.app!=="108-karta"||payload.kind!=="personal-stats"||payload.schema!==1||!payload.stats) throw new Error("format");
+          if(!window.confirm("Zaxiradagi statistika hozirgi statistikangizning o‘rniga yoziladi. Davom etasizmi?")) return;
+          const raw=payload.stats, clean=blankStats();
+          ["started","completed","wins","losses"].forEach(group=>{
+            ["total","bots","online"].forEach(mode=>{
+              const n=Number(raw[group]&&raw[group][mode]);
+              clean[group][mode]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
+            });
+          });
+          clean.currentStreak=Math.max(0,Math.floor(Number(raw.currentStreak)||0));
+          clean.bestStreak=Math.max(clean.currentStreak,Math.floor(Number(raw.bestStreak)||0));
+          clean.startedHistory=Array.isArray(raw.startedHistory)?raw.startedHistory.filter(x=>x&&Number.isFinite(Number(x.date))&&["bots","online"].includes(x.mode)).slice(-3000):[];
+          clean.matches=Array.isArray(raw.matches)?raw.matches.filter(m=>m&&["bots","online"].includes(m.mode)&&["win","loss"].includes(m.result)&&Number.isFinite(Number(m.date))).slice(-500):[];
+          clean.completedIds=Array.isArray(raw.completedIds)?raw.completedIds.filter(x=>typeof x==="string").slice(-1000):[];
+          clean.active=null;
+          Object.keys(personalStats).forEach(k=>delete personalStats[k]);
+          Object.assign(personalStats,clean);
+          savePersonalStats();renderStats();
+          alert("Statistika zaxiradan tiklandi.");
+        } catch(e) { alert("Zaxira fayli noto‘g‘ri yoki buzilgan. Statistikangiz o‘zgartirilmadi."); }
+      };
+      reader.onerror=()=>alert("Faylni o‘qib bo‘lmadi. Statistikangiz o‘zgartirilmadi.");
+      reader.readAsText(file);
     }
 
     const LANG_KEY = "karta108_lang";
