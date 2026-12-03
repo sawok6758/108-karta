@@ -4290,8 +4290,8 @@
       clearTimeout(state.botTimer);
       state.online = true;
       const _nc = {};
-      // Timeout-kicked players stay out of future matches in this room.
-      // Keep seat 0 in the order if the host was kicked so host authority survives.
+      // Rebuild the next match from the room's live connection records.
+      // Offline seats are excluded; connected seats are eligible again.
       const previousOrder = (Online.order || []).map(String);
       const previousList = Online.list || [];
       const liveRoomPlayers = toMap(Online.players);
