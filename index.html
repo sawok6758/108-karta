@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="94v">
+<html lang="uz" data-version="95v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 94v</title>
+  <title>108 Karta — 95v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2490,7 +2490,7 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>94v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>95v</b></div><span class="release-date">2026-yil 3-dekabr</span></div>
               <ul><li>Portret telefonlarda qo‘ldagi kartalar ixchamroq va qulayroq joylashadi; yuqoridagi stol va o‘yinchi joylashuvlari o‘zgartirilmadi.</li><li>6 lik va 7 lik jarima zanjirlaridagi sun’iy o‘yinchi-soni cheklovi olib tashlandi: 6 lik +2, 7 lik +1 qilib har bir javob kartasida ketma-ket yig‘iladi.</li><li>Qarg‘a Karol (K♠) amaldagi qoida bo‘yicha +4 karta beradi va 6/7 jarima zanjiriga qo‘shilmaydi.</li></ul>
             </article>
             <article class="release-item"><div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>90v</b></div><span class="release-date">2026-yil 3-dekabr</span></div><ul><li>Shaxsiy statistika uchun JSON zaxira faylini yuklab olish va boshqa qurilmada tekshirilgan zaxiradan tiklash qo‘shildi.</li><li>Profil ramkalari, fonlari, unvonlari, stol dizaynlari va kutish xonasi imkoniyatlari saqlangan holda bir relizga jamlandi.</li><li>Vertikal va gorizontal ekran tanlovi asosiy menyu hamda o‘yin ichidagi sozlamalarda mavjud. O‘yin qoidalari o‘zgartirilmadi.</li></ul></article>
@@ -6652,7 +6652,7 @@
       }
     }
 
-    // ===== QO'L: barcha kartalar ko'rinadi (kerak bo'lsa 2-3 qatorga bo'linadi) + sudrab tashlash =====
+    // ===== QO'L: moslashuvchan bitta qator + surish + sudrab tashlash =====
     let handPeekId = null;
     let handDragging = false;
     let handRenderPending = false;
@@ -6677,67 +6677,57 @@
       const compactPortraitHand = window.matchMedia('(max-width:700px) and (orientation:portrait)').matches;
       const cardW = compactPortraitHand ? 72 : 84;
       const cardH = compactPortraitHand ? 105 : 122;
-      const TOP_PAD = compactPortraitHand ? 8 : 26;
-      const ROW_GAP = compactPortraitHand ? 24 : 36;
-      const MIN_STEP = compactPortraitHand ? 22 : 25;
-      const MAX_STEP = compactPortraitHand ? 40 : 54;
+      const TOP_PAD = compactPortraitHand ? 7 : 22;
+      const MIN_STEP = compactPortraitHand ? 24 : 27;
+      const MAX_STEP = compactPortraitHand ? 42 : 54;
 
       if (handPeekId && !me.hand.some(c => c.id === handPeekId)) handPeekId = null;
 
       if (count > 0) {
         const wrapWidth = wrapEl.clientWidth || window.innerWidth - 36;
-        const maxStageW = Math.max(wrapWidth - 10, 260);
-        const avail = maxStageW - cardW;
+        const maxStageW = Math.max(wrapWidth - 8, 240);
+        const avail = Math.max(0, maxStageW - cardW);
 
-        // Nechta qator kerak: har qatorda kartalar orasi kamida MIN_STEP bo'lsin
-        let rows = 1;
-        while (rows < 5 && count > 1 && avail / (Math.ceil(count / rows) - 1) < MIN_STEP) rows++;
-        const perRow = Math.ceil(count / rows);
-        const step = perRow > 1 ? Math.min(MAX_STEP, Math.floor(avail / (perRow - 1))) : 0;
-
-        const stageWidth = cardW + (perRow - 1) * step;
-        const singleRow = rows === 1;
-        const arcExtra = singleRow ? Math.min(16, count * 2.2) : 0;
-        const stageH = TOP_PAD + cardH + (rows - 1) * ROW_GAP + arcExtra + 12;
+        // Bitta qulay qator: qo'l kengaysa kartalar bir-birini yopib yubormaydi,
+        // zarur bo'lsa faqat pastki karta sohasi gorizontal suriladi.
+        const step = count > 1
+          ? Math.max(MIN_STEP, Math.min(MAX_STEP, Math.floor(avail / (count - 1))))
+          : 0;
+        const stageWidth = cardW + (count - 1) * step;
+        const arcExtra = count <= 6 ? Math.min(12, count * 1.8) : 4;
+        const stageH = TOP_PAD + cardH + arcExtra + 10;
+        const oldScrollLeft = wrapEl.scrollLeft;
         handEl.style.width = `${stageWidth}px`;
         handEl.style.height = `${stageH}px`;
-        wrapEl.style.height = `${stageH}px`;
+        wrapEl.style.height = `${stageH + 8}px`;
+        wrapEl.style.overflowX = stageWidth > maxStageW ? "auto" : "hidden";
+        wrapEl.style.overflowY = "visible";
 
         me.hand.forEach((card, idx) => {
-          const row = Math.floor(idx / perRow);
-          const col = idx % perRow;
-          const inRow = row === rows - 1 ? count - perRow * (rows - 1) : perRow;
-          // Oxirgi qatorni markazga joylash
-          const rowWidth = cardW + (inRow - 1) * step;
-          const xOff = Math.round((stageWidth - rowWidth) / 2);
-
           const playable = isCardPlayable(card, 0);
           const cardEl = renderCardElement(card, isHumanTurn ? (playable ? "playable" : "not-playable") : "");
-
-          let angle = 0, arcDrop = 0;
-          if (singleRow) {
-            const mid = (count - 1) / 2;
-            const maxSpreadAngle = Math.min(26, count * 3.6);
-            const angleStep = count > 1 ? maxSpreadAngle / (count - 1) : 0;
-            const off = idx - mid;
-            const norm = mid > 0 ? off / mid : 0;
-            angle = off * angleStep;
-            arcDrop = Math.pow(norm, 2) * arcExtra;
-          }
+          const mid = (count - 1) / 2;
+          const off = idx - mid;
+          const norm = mid > 0 ? off / mid : 0;
+          const maxSpreadAngle = count <= 6 ? Math.min(16, count * 2.2) : 5;
+          const angle = count > 1 ? off * (maxSpreadAngle / Math.max(1, count - 1)) : 0;
+          const arcDrop = count <= 6 ? Math.pow(norm, 2) * arcExtra : 0;
           const peek = card.id === handPeekId;
-          const lift = (isHumanTurn && playable ? -11 : 0) + (peek ? -18 : 0);
+          const lift = (isHumanTurn && playable ? -8 : 0) + (peek ? -17 : 0);
 
           cardEl.style.bottom = "auto";
-          cardEl.style.top = `${TOP_PAD + row * ROW_GAP}px`;
-          cardEl.style.left = `${xOff + col * step}px`;
-          cardEl.style.zIndex = peek ? 400 : (row * 50 + col + 1);
-          const baseTf = `translateY(${arcDrop + lift}px) rotate(${angle.toFixed(2)}deg)`;
+          cardEl.style.top = `${TOP_PAD + arcDrop + lift}px`;
+          cardEl.style.left = `${idx * step}px`;
+          cardEl.style.zIndex = peek ? 400 : idx + 1;
+          const baseTf = `rotate(${angle.toFixed(2)}deg)`;
           cardEl.style.transform = baseTf;
           cardEl.dataset.baseTf = baseTf;
           cardEl.dataset.cardId = card.id;
           attachCardDrag(cardEl, card, isHumanTurn && playable, isHumanTurn);
           handEl.appendChild(cardEl);
         });
+        if (stageWidth <= maxStageW) wrapEl.scrollLeft = 0;
+        else wrapEl.scrollLeft = Math.min(oldScrollLeft, stageWidth - maxStageW);
       } else {
         handEl.style.width = "100%";
         handEl.style.height = "";
