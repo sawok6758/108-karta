@@ -63,28 +63,19 @@
       const root = document.createElement("div");
       root.id = "k108VoiceControls";
       root.innerHTML =
-        '<button type="button" class="k108-vc-btn is-off" id="k108MicBtn" aria-pressed="false" title="Mikrofonni yoqish"><span class="k108-vc-icon">🎙</span><span class="k108-vc-label">Mikrofon</span></button>' +
         '<button type="button" class="k108-vc-btn" id="k108SpeakerBtn" aria-pressed="true" title="Ovozni o‘chirish">🔊 <span>Ovoz</span></button>' +
         '<span class="k108-vc-status" id="k108VoiceStatus" aria-live="polite">Ovoz o‘chiq</span>';
       top.appendChild(root);
-      this.ui = { root, mic: root.querySelector("#k108MicBtn"), speaker: root.querySelector("#k108SpeakerBtn"), status: root.querySelector("#k108VoiceStatus") };
-      this.ui.mic.addEventListener("click", () => this.toggleMic());
+      this.ui = { root, speaker: root.querySelector("#k108SpeakerBtn"), status: root.querySelector("#k108VoiceStatus") };
       this.ui.speaker.addEventListener("click", () => this.toggleSpeaker());
       this.applyUI();
     },
     applyUI() {
       if (!this.ui) return;
-      this.ui.mic.disabled = this.micBusy;
-      this.ui.mic.classList.toggle("active", this.micOn);
-      this.ui.mic.classList.toggle("is-off", !this.micOn);
       this.ui.speaker.classList.toggle("active", !this.speakerOn);
-      this.ui.mic.setAttribute("aria-pressed", String(this.micOn));
       this.ui.speaker.setAttribute("aria-pressed", String(!this.speakerOn));
-      this.ui.mic.title = this.micOn ? "Mikrofonni o‘chirish" : "Mikrofonni yoqish";
-      this.ui.mic.setAttribute("aria-label", this.ui.mic.title);
       this.ui.speaker.title = this.speakerOn ? "Ovozni o‘chirish" : "Ovozni yoqish";
       this.ui.speaker.setAttribute("aria-label", this.ui.speaker.title);
-      this.ui.mic.querySelector(".k108-vc-label").textContent = this.micOn ? "Mikrofon yoqilgan" : "Mikrofon";
       this.ui.speaker.querySelector("span").textContent = this.speakerOn ? "Ovoz" : "Ovoz o‘chiq";
     },
     async start() {
@@ -295,7 +286,6 @@
         this.applyUI(); this.setStatus("Mikrofon o‘chiq"); return;
       }
       this.micBusy = true;
-      if (this.ui) this.ui.mic.disabled = true;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false
