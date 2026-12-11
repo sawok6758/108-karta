@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="97v">
+<html lang="uz" data-version="98v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 97v</title>
+  <title>108 Karta — 98v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -2305,11 +2305,84 @@
     /* 91v: clear lobby readiness summary and per-player stats storage note. */
     .lobby-ready-summary{margin:7px 0 9px;padding:8px 10px;border:1px solid rgba(159,229,189,.2);border-radius:10px;background:rgba(159,229,189,.055);color:#a9e8c4;font-size:12px;font-weight:800;text-align:center;letter-spacing:.25px}
     .stats-storage-note{margin:12px 2px 4px;color:#91a0b7;font-size:11px;line-height:1.5;text-align:center}
-    /* 94v: portrait phones — compact hand; table and player seats stay untouched */
+    /* 98v: compact premium action controls; opponent seats and center table are untouched. */
+    .player-zone .action-row {
+      display:grid !important;
+      grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) !important;
+      align-items:center;
+      gap:9px !important;
+      width:100%;
+      margin:0;
+      transform:translateY(-5px);
+    }
+    .player-zone .action-row .act-btn {
+      min-width:0 !important;
+      min-height:38px !important;
+      height:38px;
+      padding:0 9px !important;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      font-size:11.5px;
+      font-weight:850;
+      letter-spacing:.12px;
+      line-height:1;
+      white-space:nowrap;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+      box-shadow:0 3px 9px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2);
+      transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
+    }
+    .player-zone .action-row .act-btn:active:not(:disabled) {
+      transform:translateY(1px) scale(.96);
+      filter:brightness(1.12);
+      box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 2px 4px rgba(0,0,0,.18);
+    }
+    .player-zone .action-row .emoji-btn {
+      width:44px;
+      padding:0 !important;
+      border:1px solid rgba(245,200,76,.48);
+      background:linear-gradient(145deg,#263c35,#142820);
+      color:#fff;
+      font-size:19px;
+      box-shadow:0 3px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    .player-zone .action-row .act-btn.draw {
+      border:1px solid rgba(125,211,252,.55);
+      background:linear-gradient(135deg,#256b83,#164e63 58%,#123b4b);
+      color:#f0fbff;
+      box-shadow:0 3px 11px rgba(8,47,73,.38),inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .player-zone .action-row .act-btn.draw::before {
+      content:"＋";
+      font-size:15px;
+      font-weight:900;
+      line-height:1;
+      opacity:.95;
+    }
+    .player-zone .action-row .act-btn.pass {
+      border:1px solid rgba(203,213,225,.34);
+      background:linear-gradient(135deg,#52627a,#34445b 60%,#26364b);
+      color:#f8fafc;
+      box-shadow:0 3px 11px rgba(15,23,42,.38),inset 0 1px 0 rgba(255,255,255,.17);
+    }
+    .player-zone .action-row .act-btn.pass::before {
+      content:"↷";
+      font-size:14px;
+      font-weight:900;
+      line-height:1;
+    }
+    .player-zone .action-row .act-btn:disabled {
+      opacity:.34;
+      filter:saturate(.55);
+      box-shadow:none;
+    }
     @media (max-width:700px) and (orientation:portrait) {
       .player-zone { padding:6px 7px 4px !important; }
       .player-header { margin-bottom:0 !important; gap:5px !important; }
-      .action-row { transform:translateY(-14px); }
+      .player-zone .action-row { transform:translateY(-6px); }
       .hand-fan-wrap { padding:0 0 4px !important; overflow:visible !important; justify-content:center !important; transform:translateY(-8px); }
       .hand-fan-stage { max-width:100%; }
       .hand-fan-stage .playing-card { width:72px !important; height:105px !important; border-radius:10px !important; }
@@ -3274,6 +3347,7 @@
       const toggleEmojiPanel = e => {
         e.preventDefault(); e.stopPropagation();
         const opening = !panel.classList.contains("open");
+        sfx("emoji");
         panel.classList.toggle("open", opening);
         if (opening) placeEmojiPanel();
       };
@@ -3405,6 +3479,14 @@
       emoji() {
         noiseFx(0.045, 900, 2800, 0.04, 0.003, 0.04, 0);
         softTone(740, 0.08, 0.055, 0.008);
+      },
+      drawTap() {
+        noiseFx(0.055, 650, 2500, 0.035, 0.003, 0.05, 0);
+        softTone(520, 0.065, 0.035, 0.006, "triangle");
+      },
+      passTap() {
+        softTone(620, 0.055, 0.034, 0, "sine");
+        softTone(440, 0.075, 0.03, 0.045, "sine");
       }
     };
     function sfx(n) { if (settings.sound && settings.soundFx[n] !== false && SFX[n]) SFX[n](); }
@@ -7018,9 +7100,9 @@
       }
     });
 
-    document.getElementById("drawBtn").addEventListener("click", () => handleDrawAction(0));
+    document.getElementById("drawBtn").addEventListener("click", () => { sfx("drawTap"); handleDrawAction(0); });
     document.getElementById("deckCard").addEventListener("click", () => handleDrawAction(0));
-    document.getElementById("passBtn").addEventListener("click", () => handlePassAction(0));
+    document.getElementById("passBtn").addEventListener("click", () => { sfx("passTap"); handlePassAction(0); });
 
     document.querySelectorAll(".wish-btn").forEach(btn => {
       btn.addEventListener("click", () => {
