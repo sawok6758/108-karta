@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="98v">
+<html lang="uz" data-version="99v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 98v</title>
+  <title>108 Karta — 99v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1137,10 +1137,10 @@
     .player-zone { position:relative; }
     .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(5,1fr); gap:6px; max-height:min(310px,42vh); max-width:calc(100vw - 16px); overflow-y:auto; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
     .emoji-panel.open { display:grid; }
-    .emoji-item { font-size:26px; width:46px; height:46px; min-width:46px; min-height:46px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; line-height:1; touch-action:manipulation; pointer-events:auto; }
+    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; } .sticker-surface { display:block; background-image:url("stickers/reactions.svg"); background-size:600% 600%; background-repeat:no-repeat; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
-    .emoji-bubble { position:fixed; transform:translateX(-50%); font-size:34px; line-height:1; padding:8px 10px; background:#fff; border-radius:18px; box-shadow:0 8px 20px rgba(0,0,0,.5); animation:emojiPop 2.5s ease-out forwards; }
+    .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-surface { width:82px; height:82px; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
     @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,8px) scale(.4); } 12% { opacity:1; transform:translate(-50%,0) scale(1.15); } 22% { transform:translate(-50%,0) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-22px) scale(1); } }
 
     /* ===== ONLINE LOBBY ===== */
@@ -2564,7 +2564,11 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>98v</b></div><span class="release-date">2026-yil 11-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>99v</b></div><span class="release-date">2026-yil 12-dekabr</span></div>
+              <ul><li>Eski oddiy emojilar o‘rniga 36 ta yangi karta-o‘yin reaksiyalari qo‘shildi.</li><li>Stikerlar botlarda ham, online xonalarda ham barcha o‘yinchilarga ko‘rinadi.</li><li>Stikerlar shaffof fonli SVG formatida tayyorlandi; o‘yin stoli va karta joylashuvlari o‘zgartirilmadi.</li></ul>
+            </article>
+            <article class="release-item">
+              <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>98v</b></div><span class="release-date">2026-yil 11-dekabr</span></div>
               <ul><li>«Emoji», «Karta ol» va «O‘tkaz» tugmalari ixcham, qulay premium dizaynga o‘tkazildi.</li><li>Emoji, karta olish va navbatni o‘tkazish tugmalariga alohida ovoz effektlari qo‘shildi.</li><li>Markaziy stol va raqib o‘yinchilarining joylashuvi o‘zgartirilmadi.</li></ul>
             </article>
             <article class="release-item">
@@ -2774,7 +2778,7 @@
         <div id="playerNameBox"><span id="playerAvatarSlot"></span><b id="playerNameText" data-i18n="you">Siz</b> • <span class="player-stats" id="playerScoreText">Jami: 0</span></div>
         <div class="emoji-panel" id="emojiPanel"></div>
         <div class="action-row">
-          <button type="button" class="act-btn emoji-btn" id="emojiBtn">😊</button>
+          <button type="button" class="act-btn emoji-btn" id="emojiBtn"><span class="sticker-surface" style="width:25px;height:25px;background-position:40% 40%"></span></button>
           <button type="button" class="act-btn draw" id="drawBtn">Karta ol</button>
           <button type="button" class="act-btn pass" id="passBtn">O'tkaz</button>
         </div>
@@ -3211,7 +3215,7 @@
 
     /* ===== PROFIL + EMOJI ===== */
     // O‘yin ichidagi stikerlar
-    const EMOJI_LIST = ["😀", "😁", "😂", "🤣", "😅", "😊", "😉", "😍", "😎", "🥳", "🤔", "😮", "😱", "🤯", "😴", "😭", "😤", "😡", "🥺", "🙏", "👏", "🙌", "👍", "👎", "🤝", "💪", "🔥", "❤️", "💀", "✨"];
+    const EMOJI_LIST = Array.from({length:36}, (_, i) => `sticker-${String(i+1).padStart(2,"0")}`);
     const PROFILE_KEY = "karta108_profile_v1";
     const profile = { name: "", avatar: null };
     try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}")); } catch (e) {}
@@ -3297,7 +3301,7 @@
       if (!seat) return;
       const r = seat.getBoundingClientRect();
       const b = document.createElement("div");
-      b.className = "emoji-bubble"; b.textContent = emoji;
+      b.className = "emoji-bubble"; const stickerIndex = Math.max(0, Number(String(emoji).slice(-2)) - 1); const stickerSurface = document.createElement("span"); stickerSurface.className = "sticker-surface"; stickerSurface.style.backgroundPosition = `${(stickerIndex % 6) * 20}% ${Math.floor(stickerIndex / 6) * 20}%`; b.appendChild(stickerSurface);
       b.style.left = (r.left + Math.min(r.width / 2, 40)) + "px";
       b.style.top = (idx === 0 ? r.top - 56 : r.bottom + 6) + "px";
       document.getElementById("emojiLayer").appendChild(b);
@@ -3313,7 +3317,7 @@
     function initSocial() {
       const panel = document.getElementById("emojiPanel");
       const emojiButton = document.getElementById("emojiBtn");
-      panel.innerHTML = EMOJI_LIST.map(e => `<button type="button" class="emoji-item">${e}</button>`).join("");
+      panel.innerHTML = EMOJI_LIST.map((e,i) => `<button type="button" class="emoji-item" data-sticker="${e}" aria-label="Reaksi ${i+1}"><span class="sticker-surface" style="background-position:${(i%6)*20}% ${Math.floor(i/6)*20}%"></span></button>`).join("");
       // Put the picker directly under BODY so game panels/backdrop filters cannot cover its taps.
       if (panel.parentElement !== document.body) document.body.appendChild(panel);
       const placeEmojiPanel = () => {
@@ -3331,7 +3335,7 @@
       let lastEmojiPointerAt = 0;
       const chooseEmoji = (e, btn) => {
         e.preventDefault(); e.stopPropagation();
-        const emoji = btn.textContent;
+        const emoji = btn.dataset.sticker;
         panel.classList.remove("open");
         if (Date.now() - lastEmojiAt < 1200) return;
         lastEmojiAt = Date.now();
@@ -3378,14 +3382,14 @@
       playCard = function (idx, cardId) {
         const p = state.players[idx], card = p && p.hand.find(c => c.id === cardId);
         const res = _play.apply(this, arguments);
-        if (card && p && !p.isHuman && card.rank === "K" && card.suit === "spades") botEmoji(idx, ["😎", "😈", "🔥"], 0.8);
+        if (card && p && !p.isHuman && card.rank === "K" && card.suit === "spades") botEmoji(idx, ["sticker-15", "sticker-31", "sticker-34"], 0.8);
         return res;
       };
       const _fin = finishRound;
       finishRound = function (winnerIdx) {
         const res = _fin.apply(this, arguments);
-        if (winnerIdx !== 0) botEmoji(winnerIdx, ["😎", "👏", "🔥"], 0.7);
-        else botEmoji(1 + Math.floor(Math.random() * Math.max(1, state.players.length - 1)), ["😢", "😮", "👏"], 0.7);
+        if (winnerIdx !== 0) botEmoji(winnerIdx, ["sticker-15", "sticker-19", "sticker-34"], 0.7);
+        else botEmoji(1 + Math.floor(Math.random() * Math.max(1, state.players.length - 1)), ["sticker-11", "sticker-20", "sticker-27"], 0.7);
         return res;
       };
     }
