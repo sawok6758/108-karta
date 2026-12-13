@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="100v">
+<html lang="uz" data-version="101v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 100v</title>
+  <title>108 Karta — 101v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1135,9 +1135,9 @@
     #profileName:focus { border-color:#f5c84c; }
     .emoji-btn { padding:0 12px; font-size:18px; }
     .player-zone { position:relative; }
-    .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(5,1fr); gap:6px; max-height:min(310px,42vh); max-width:calc(100vw - 16px); overflow-y:auto; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
+    .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(5,1fr); gap:6px; max-height:min(310px,42vh); max-width:calc(101vw - 16px); overflow-y:auto; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
     .emoji-panel.open { display:grid; }
-    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; } .sticker-surface { display:block; background-image:url("stickers/reactions.png?v=100v"); background-size:600% 600%; background-repeat:no-repeat; }
+    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; } .sticker-surface { display:block; background-image:url("stickers/reactions.png?v=101v"); background-size:600% 600%; background-repeat:no-repeat; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
     .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-surface { width:82px; height:82px; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
@@ -1172,7 +1172,7 @@
     .chat-fab { position:fixed; right:12px; top:128px; z-index:55; width:46px; height:46px; border-radius:50%; border:1px solid rgba(232,194,106,.65); background:rgba(6,24,15,.92); color:#f7d97a; font-size:21px; display:none; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(0,0,0,.5); cursor:pointer; }
     .chat-badge { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:#ef4444; color:#fff; font-size:11px; font-weight:800; display:none; align-items:center; justify-content:center; }
     .chat-toast { position:fixed; right:66px; top:134px; z-index:55; max-width:62%; padding:7px 11px; border-radius:12px; background:rgba(6,24,15,.96); border:1px solid rgba(232,194,106,.5); color:#f3ead0; font-size:12.5px; display:none; word-break:break-word; }
-     .chat-panel { position:fixed; left:auto; right:12px; bottom:12px; z-index:90; width:min(420px,calc(100vw - 24px)); height:min(48vh,360px); min-height:260px; margin:0; display:none; flex-direction:column; background:linear-gradient(165deg,#0f3b27,#082417); border:1px solid rgba(232,194,106,.5); border-radius:18px; box-shadow:0 8px 32px rgba(0,0,0,.58); }
+     .chat-panel { position:fixed; left:auto; right:12px; bottom:12px; z-index:90; width:min(420px,calc(101vw - 24px)); height:min(48vh,360px); min-height:260px; margin:0; display:none; flex-direction:column; background:linear-gradient(165deg,#0f3b27,#082417); border:1px solid rgba(232,194,106,.5); border-radius:18px; box-shadow:0 8px 32px rgba(0,0,0,.58); }
     .chat-panel.open { display:flex; }
     .chat-head { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 6px; color:#fdf3d0; font-weight:800; font-size:14px; }
     .chat-head button { background:none; border:none; color:#fdf3d0; font-size:20px; cursor:pointer; }
@@ -1566,7 +1566,7 @@
       top: 50% !important; left: 50% !important;
       right: auto !important; bottom: auto !important;
       transform: translate(-50%, -50%) !important;
-      width: min(88vw, 430px); max-width: calc(100vw - 28px);
+      width: min(88vw, 430px); max-width: calc(101vw - 28px);
       z-index: 2147483000 !important; pointer-events: none;
       margin: 0 !important; padding: 15px 17px;
       border-radius: 16px; text-align: left;
@@ -2270,7 +2270,7 @@
       #lobbyOverlay > .start-card { max-height:calc(100dvh - 12px); }
     }
     @media (min-width:701px) {
-      .menu-shell { max-width:min(980px,calc(100vw - 36px)); }
+      .menu-shell { max-width:min(980px,calc(101vw - 36px)); }
       .menu-body { max-width:100%; }
     }
 
@@ -2564,7 +2564,7 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>100v</b></div><span class="release-date">2026-yil 12-dekabr</span></div>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>101v</b></div><span class="release-date">2026-yil 12-dekabr</span></div>
               <ul><li>Foydalanuvchi yuborgan asl 36 talik stiker rasmi bevosita o‘yin reaksiyalariga ulandi.</li><li>Stikerlar asl PNG tasvirdan olinadi; qayta chizish yoki boshqa emoji bilan almashtirish yo‘q.</li><li>Bot va online reaksiyalarining ko‘rinishi saqlandi; o‘yin stoli va karta joylashuvlari o‘zgartirilmadi.</li></ul>
             </article>
             <article class="release-item">
