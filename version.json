@@ -1,5 +1,5 @@
 {
-  "version": "102v",
-  "url": "https://sawok6758.github.io/108-karta/?v=102v",
-  "release_note": "102v: Stiker paneli 6 × 6 PNG sprite tartibiga moslandi. Kataklar qat’iy o‘lchamda, panel ixcham va qo‘shni stikerlar kesishmaydi."
+  "version": "103v",
+  "url": "https://sawok6758.github.io/108-karta/?v=103v",
+  "release_note": "103v: Reaksiya stikerlari PNG o‘rniga tekshirilgan 6×6 SVG sprite orqali chiqariladi. Har bir katakda fon o‘lchami va kesish chegarasi qat’iy belgilandi; stikerlar bir-biriga aralashmaydi."
 }
