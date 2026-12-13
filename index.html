@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="101v">
+<html lang="uz" data-version="102v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1135,9 +1135,9 @@
     #profileName:focus { border-color:#f5c84c; }
     .emoji-btn { padding:0 12px; font-size:18px; }
     .player-zone { position:relative; }
-    .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(5,1fr); gap:6px; max-height:min(310px,42vh); max-width:calc(101vw - 16px); overflow-y:auto; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
+    .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(6,46px); grid-auto-rows:46px; justify-content:start; align-content:start; gap:6px; width:max-content; max-width:calc(100vw - 16px); max-height:min(340px,46vh); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
     .emoji-panel.open { display:grid; }
-    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; } .sticker-surface { display:block; background-image:url("stickers/reactions.png?v=101v"); background-size:600% 600%; background-repeat:no-repeat; }
+    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; } .sticker-surface { display:block; background-image:url("stickers/reactions.png?v=102v"); background-size:600% 600%; background-repeat:no-repeat; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
     .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-surface { width:82px; height:82px; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
