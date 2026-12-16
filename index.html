@@ -1137,10 +1137,10 @@
     .player-zone { position:relative; }
     .emoji-panel { position:fixed; left:8px; top:8px; right:auto; bottom:auto; display:none; grid-template-columns:repeat(6,46px); grid-auto-rows:46px; justify-content:start; align-content:start; gap:6px; width:max-content; max-width:calc(100vw - 16px); max-height:min(340px,46vh); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:8px; background:#0f3b27; border:1px solid rgba(232,194,106,.6); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.6); z-index:10000; pointer-events:auto; touch-action:pan-y; }
     .emoji-panel.open { display:grid; }
-    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .emoji-item .sticker-surface { width:42px; height:42px; flex:0 0 42px; background-size:600% 600% !important; } .sticker-surface { display:block; background-image:url("stickers/reactions.svg?v=105v"); background-size:600% 600% !important; background-repeat:no-repeat; background-position:0 0; overflow:hidden; }
+    .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .sticker-img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; -webkit-user-drag:none; } .emoji-item .sticker-img { width:42px; height:42px; flex:0 0 42px; } .emoji-btn .sticker-img { width:25px; height:25px; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
-    .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-surface { width:82px; height:82px; flex:0 0 82px; background-size:600% 600% !important; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
+    .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-img { width:82px; height:82px; flex:0 0 82px; object-fit:contain; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
     @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,8px) scale(.4); } 12% { opacity:1; transform:translate(-50%,0) scale(1.15); } 22% { transform:translate(-50%,0) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-22px) scale(1); } }
 
     /* ===== ONLINE LOBBY ===== */
@@ -2778,7 +2778,7 @@
         <div id="playerNameBox"><span id="playerAvatarSlot"></span><b id="playerNameText" data-i18n="you">Siz</b> • <span class="player-stats" id="playerScoreText">Jami: 0</span></div>
         <div class="emoji-panel" id="emojiPanel"></div>
         <div class="action-row">
-          <button type="button" class="act-btn emoji-btn" id="emojiBtn"><span class="sticker-surface" style="width:25px;height:25px;background-position:40% 40%"></span></button>
+          <button type="button" class="act-btn emoji-btn" id="emojiBtn"><img class="sticker-img" src="stickers/reaction-15.png?v=106v" alt="" draggable="false"></button>
           <button type="button" class="act-btn draw" id="drawBtn">Karta ol</button>
           <button type="button" class="act-btn pass" id="passBtn">O'tkaz</button>
         </div>
@@ -3301,7 +3301,7 @@
       if (!seat) return;
       const r = seat.getBoundingClientRect();
       const b = document.createElement("div");
-      b.className = "emoji-bubble"; const stickerIndex = Math.max(0, Number(String(emoji).slice(-2)) - 1); const stickerSurface = document.createElement("span"); stickerSurface.className = "sticker-surface"; stickerSurface.style.backgroundPosition = `${(stickerIndex % 6) * 20}% ${Math.floor(stickerIndex / 6) * 20}%`; b.appendChild(stickerSurface);
+      b.className = "emoji-bubble"; const stickerMatch = String(emoji).match(/(\d+)/); const stickerNumber = Math.min(36, Math.max(1, Number(stickerMatch && stickerMatch[1]) || 1)); const stickerImage = document.createElement("img"); stickerImage.className = "sticker-img"; stickerImage.alt = ""; stickerImage.draggable = false; stickerImage.src = `stickers/reaction-${String(stickerNumber).padStart(2,"0")}.png?v=106v`; b.appendChild(stickerImage);
       b.style.left = (r.left + Math.min(r.width / 2, 40)) + "px";
       b.style.top = (idx === 0 ? r.top - 56 : r.bottom + 6) + "px";
       document.getElementById("emojiLayer").appendChild(b);
@@ -3317,7 +3317,7 @@
     function initSocial() {
       const panel = document.getElementById("emojiPanel");
       const emojiButton = document.getElementById("emojiBtn");
-      panel.innerHTML = EMOJI_LIST.map((e,i) => `<button type="button" class="emoji-item" data-sticker="${e}" aria-label="Reaksi ${i+1}"><span class="sticker-surface" style="background-position:${(i%6)*20}% ${Math.floor(i/6)*20}%"></span></button>`).join("");
+      panel.innerHTML = EMOJI_LIST.map((e,i) => `<button type="button" class="emoji-item" data-sticker="${e}" aria-label="Reaksi ${i+1}"><img class="sticker-img" src="stickers/reaction-${String(i+1).padStart(2,"0")}.png?v=106v" alt="" draggable="false"></button>`).join("");
       // Put the picker directly under BODY so game panels/backdrop filters cannot cover its taps.
       if (panel.parentElement !== document.body) document.body.appendChild(panel);
       const placeEmojiPanel = () => {
