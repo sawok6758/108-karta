@@ -1,5 +1,5 @@
 {
-  "version": "104v",
-  "url": "https://sawok6758.github.io/108-karta/?v=104v",
-  "release_note": "104v: Reaksiya paneli va o‘yin ichidagi stiker animatsiyalari GitHub’dagi shaffof PNG sprite’dan foydalanadi. 36 ta stiker 6×6 katakda ko‘rsatiladi; bot/online yuborish mexanizmi saqlanadi."
+  "version": "105v",
+  "url": "https://sawok6758.github.io/108-karta/?v=105v",
+  "release_note": "105v: Reaksiya stikerlari teng 6×6 katakli shaffof SVG sprite’dan olinadi. Panel va o‘yin stolidagi stikerlarning kesilishi tuzatildi; bot/online yuborish mexanizmi saqlandi."
 }
