@@ -4049,7 +4049,29 @@
       "Profil bezagi saqlandi.":["Оформление профиля сохранено.","Profil süslemesi kaydedildi.","Профиль безендіруі сақталды.","Profile appearance saved."],
       "Statistika zaxiradan tiklandi.":["Статистика восстановлена из резервной копии.","İstatistikler yedekten geri yüklendi.","Статистика сақтық көшірмеден қалпына келтірілді.","Statistics restored from backup."],
       "Zaxira fayli noto‘g‘ri yoki buzilgan. Statistikangiz o‘zgartirilmadi.":["Резервный файл неверен или повреждён. Статистика не изменена.","Yedek dosyası geçersiz veya bozuk. İstatistikleriniz değiştirilmedi.","Сақтық көшірме файлы қате немесе бүлінген. Статистика өзгертілмеді.","The backup file is invalid or damaged. Your statistics were not changed."],
-      "Faylni o‘qib bo‘lmadi. Statistikangiz o‘zgartirilmadi.":["Не удалось прочитать файл. Статистика не изменена.","Dosya okunamadı. İstatistikleriniz değiştirilmedi.","Файл оқылмады. Статистика өзгертілмеді.","Could not read the file. Your statistics were not changed."]
+      "Faylni o‘qib bo‘lmadi. Statistikangiz o‘zgartirilmadi.":["Не удалось прочитать файл. Статистика не изменена.","Dosya okunamadı. İstatistikleriniz değiştirilmedi.","Файл оқылмады. Статистика өзгертілмеді.","Could not read the file. Your statistics were not changed."],
+      "ONLINE":["ОНЛАЙН","ÇEVRİMİÇİ","ОНЛАЙН","ONLINE"],
+      "Menyu":["Меню","Menü","Мәзір","Menu"],
+      "Tayyorlanmoqda...":["Подготовка...","Hazırlanıyor...","Дайындалуда...","Preparing..."],
+      "O'yin boshlanmoqda...":["Игра начинается...","Oyun başlıyor...","Ойын басталуда...","Game starting..."],
+      "Siz":["Вы","Siz","Сіз","You"],
+      "Jami: 0":["Всего: 0","Toplam: 0","Барлығы: 0","Total: 0"],
+      "♠️ Qarg'a":["♠️ Пики","♠️ Maça","♠️ Қарға","♠️ Spades"],
+      "♣️ Jtan":["♣️ Трефы","♣️ Sinek","♣️ Шыбын","♣️ Clubs"],
+      "♥️ Olma":["♥️ Червы","♥️ Kupa","♥️ Жүрек","♥️ Hearts"],
+      "♦️ Qiyiq":["♦️ Бубны","♦️ Karo","♦️ Бубна","♦️ Diamonds"],
+      "⚙ O‘yin sozlamalari":["⚙ Настройки игры","⚙ Oyun ayarları","⚙ Ойын баптаулары","⚙ Game settings"],
+      "USHBU XONA KODI":["КОД ЭТОЙ КОМНАТЫ","BU ODANIN KODU","ОСЫ БӨЛМЕНІҢ КОДЫ","THIS ROOM CODE"],
+      "Nusxalash":["Копировать","Kopyala","Көшіру","Copy"],
+      "Do‘stlaringiz shu kod orqali xonaga qo‘shilishi mumkin.":["Друзья могут войти в комнату по этому коду.","Arkadaşlarınız bu kodla odaya katılabilir.","Достарыңыз осы код арқылы бөлмеге қосыла алады.","Friends can join this room using this code."],
+      "📊 Hisob va natijalar":["📊 Счёт и результаты","📊 Skor ve sonuçlar","📊 Есеп және нәтижелер","📊 Score and results"],
+      "📖 O‘yin qoidalari":["📖 Правила игры","📖 Oyun kuralları","📖 Ойын ережелері","📖 Game rules"],
+      "Tanlangan holat shu qurilmada saqlanadi.":["Выбранный режим сохраняется на этом устройстве.","Seçilen durum bu cihazda saklanır.","Таңдалған күй осы құрылғыда сақталады.","The selected setting is saved on this device."],
+      "soniya":["сек.","sn.","сек.","sec"],
+      "Tushunarli":["Понятно","Anladım","Түсінікті","Got it"],
+      "108 Karta O'yini Qoidalari":["Правила игры 108 Karta","108 Karta Oyun Kuralları","108 Karta ойын ережелері","108 Karta Game Rules"],
+      "Ushbu qo‘llanma o‘yinda amalda ishlatilayotgan qoidalarni sodda va batafsil tushuntiradi.":["Это руководство простым и подробным языком объясняет правила, действующие в игре.","Bu kılavuz oyunda geçerli kuralları açık ve ayrıntılı biçimde açıklar.","Бұл нұсқаулық ойында қолданылатын ережелерді қарапайым әрі толық түсіндіреді.","This guide explains the rules currently used in the game in clear detail."]
+
     };
     function translateExtraText(value) {
       const raw = String(value == null ? "" : value);
@@ -4077,9 +4099,104 @@
         });
       });
     }
+
+    const RULES_I18N = {
+      ru: [
+        ["1. Колода и карты:","В игре используются 36 карт: четыре масти (пики ♠, трефы ♣, червы ♥, бубны ♦) и значения 6, 7, 8, 9, 10, валет (J), дама (Q), король (K), туз (A). В начале каждого раунда каждому игроку раздают по 4 карты."],
+        ["2. Начало первого раунда:","В новой игре одна карта открывается из колоды. Если это специальная карта, её эффект применяется сразу. В следующих раундах новая карта не открывается: игрок с наибольшим общим счётом начинает, сбрасывая любую карту. Если он начинает с 8, её также необходимо закрыть."],
+        ["3. Сброс обычной карты:","В свой ход положите карту той же масти или того же значения, что и верхняя карта сброса. Даму (Q) можно положить в любой ситуации. Если подходящей карты нет, действует обязательный порядок добора."],
+        ["4. Шестёрка — накапливающийся штраф:","После первой 6 следующий игрок должен взять 2 карты. Если он отвечает ещё одной 6, штраф увеличивается ещё на 2: 2 → 4 → 6 → 8 и так далее. Игрок, который не может продолжить цепочку, берёт все накопленные карты за один раз."],
+        ["5. Семёрка — штраф по одной карте:","После 7 следующий игрок должен взять 1 карту. Каждая следующая 7 увеличивает штраф на одну: 1 → 2 → 3 → 4 и так далее. Если ответа нет, следующий игрок берёт все накопленные карты."],
+        ["6. Король пик (K♠) — 4 карты:","Эту карту можно положить, если верхняя карта имеет масть пик или если сверху лежит другой король. Следующий игрок берёт 4 карты. Нельзя сбрасывать её свободно поверх обычной карты другой масти."],
+        ["7. Восьмёрка — обязательно закрыть:","Игрок, положивший 8, обязан закрыть её в свой ход, взяв карту из колоды. Даже если других карт в руке не осталось, обязанность закрыть 8 сохраняется: с последней 8 игрок не выходит сразу."],
+        ["8. Туз (A) — пропуск хода:","Если в игре 3 или более активных игроков, туз пропускает ход следующего игрока. Если осталось только 2 игрока, туз нужно закрыть, как восьмёрку. При 3 и более игроках можно выйти с последним тузом."],
+        ["9. Дама (Q) — выбор масти:","После дамы игрок выбирает масть для продолжения игры. Выбранная масть определяет ход следующего игрока. После обычной дамы ход переходит дальше. Дама пик (Q♠) автоматически задаёт пики."],
+        ["10. Обязательный добор карт:","Если действует штраф или требование закрыть карту, а игрок не может положить нужную карту, система выдаёт предусмотренные карты и продолжает ход. Добор не отменяет цепочку штрафа; ориентируйтесь на сообщение игрового статуса."],
+        ["11. Стоимость карт и общий счёт:","Карты 6–10 стоят по своему номиналу; валет (J) = 2, дама (Q) = 3, король (K) = 4, туз (A) = 11. В конце раунда стоимость оставшихся карт добавляется к общему счёту. Одна оставшаяся дама пик даёт +40, один король пик — +80."],
+        ["12. Бонусы за выход:","При выходе с дамой из общего счёта вычитается 20 очков, с дамой пик — 40, с королём пик — 80."],
+        ["13. Порог 108:","Если общий счёт превышает 108, игрок выбывает. Ровно 108 обнуляет счёт. Ровно 107 уменьшает его до 54. Эти особые результаты применяются только при точных значениях."],
+        ["14. Конец раунда и игры:","После раунда окно результатов показывает очки каждого игрока за раунд и общий счёт. Кнопка «Продолжить» запускает следующий раунд. После завершения игры показываются победитель и итоговые результаты."],
+        ["15. Таймер и бездействующий игрок в онлайне:","На каждый ход даётся 60 секунд. Если игрок не сыграл карту и не завершил ход вовремя, ход пропускается автоматически. В онлайн-игре с 3 и более игроками первое нарушение вызывает предупреждение. Если в следующем ходе игрок снова не сделает ход за 60 секунд, он удаляется из игры. Его карты убираются, ход переходит следующему активному игроку. Если остаётся один активный игрок, игра завершается. При своевременном ходе счётчик предупреждений сбрасывается. Правило действует только онлайн при 3 и более игроках."],
+        ["16. Потеря связи и повторное подключение:","Игрок, потерявший интернет или покинувший комнату, временно исключается из раунда. Это отдельный случай, не связанный с двумя пропущенными ходами по таймеру. После восстановления связи он может вернуться в следующем раунде согласно системе."],
+        ["17. Особые ситуации хода:","Туз (A) пропускает следующего игрока при 3 и более активных игроках; при двух игроках его нужно закрыть, как 8. После 8 обязательно взять карту для закрытия. Дама (Q) задаёт масть, дама пик задаёт пики. Штрафы за 6 и 7 накапливаются цепочкой; король пик заставляет взять 4 карты."]
+      ],
+      en: [
+        ["1. Deck and cards:","The game uses 36 cards: four suits (spades ♠, clubs ♣, hearts ♥, diamonds ♦) and ranks 6, 7, 8, 9, 10, Jack (J), Queen (Q), King (K), and Ace (A). Each player receives 4 cards at the start of a round."],
+        ["2. Starting the first round:","In a new game, one card is revealed from the deck. If it is a special card, its effect applies immediately. In later rounds, no new card is revealed: the player with the highest total score starts by playing any card. If the starting card is an 8, it must also be covered."],
+        ["3. Playing a regular card:","On your turn, play a card matching the suit or rank of the top discard. A Queen (Q) may be played at any time. If you have no matching card, the mandatory draw procedure applies."],
+        ["4. Six — cumulative penalty:","After the first 6, the next player must draw 2 cards. If they respond with another 6, 2 more cards are added: 2 → 4 → 6 → 8, and so on. A player who cannot continue the chain takes all accumulated cards at once."],
+        ["5. Seven — penalty increases by one:","After a 7, the next player must draw 1 card. Each consecutive 7 adds one more: 1 → 2 → 3 → 4, and so on. If there is no response, the next player draws the accumulated cards."],
+        ["6. King of Spades (K♠) — 4 cards:","This card may be played when the top card is a Spade or another King. The next player draws 4 cards. It cannot be freely played on an ordinary card of another suit."],
+        ["7. Eight — must be covered:","A player who plays an 8 must cover it during their turn by drawing from the deck. This requirement remains even if they have no other cards; a player cannot immediately go out with an 8 as their final card."],
+        ["8. Ace (A) — skip a turn:","With 3 or more active players, an Ace skips the next player's turn. If only 2 players remain, the Ace must be covered like an 8. With 3 or more players, a player may go out on a final Ace."],
+        ["9. Queen (Q) — choose a suit:","When a Queen is played, the player chooses the suit for the game to continue. The chosen suit affects the next player's move. After a regular Queen, the turn passes to the next player. The Queen of Spades (Q♠) automatically selects Spades."],
+        ["10. Mandatory card draw:","If a penalty or cover requirement is active and the player cannot play the required card, the system draws the specified cards and advances the turn. Drawing does not cancel a penalty chain; follow the status banner shown in the game."],
+        ["11. Card values and total score:","Cards 6–10 are worth their face value; Jack (J) = 2, Queen (Q) = 3, King (K) = 4, and Ace (A) = 11. At the end of a round, the value of cards left in hand is added to the total score. A lone Queen of Spades adds +40; a lone King of Spades adds +80."],
+        ["12. Going-out bonuses:","Going out with a Queen subtracts 20 points from the total score; the Queen of Spades subtracts 40, and the King of Spades subtracts 80."],
+        ["13. The 108 score limit:","If the total score exceeds 108, the player is eliminated. Exactly 108 resets the score to 0. Exactly 107 reduces it to 54. These special results apply only at those exact values."],
+        ["14. Round and game end:","After a round, the results window shows each player's round score and total score. The Continue button starts the next round. When the game ends, the winner and final results are displayed."],
+        ["15. Timer and inactive players online:","Each turn has a 60-second timer. If a player does not play a card or finish their turn in time, the turn is skipped automatically. In online games with 3 or more players, the first missed turn triggers a warning. If the player misses the next 60-second turn as well, they are removed from the game. Their cards are removed and the next active player takes the turn. If only one active player remains, the game ends. Making a move on time resets the warning counter. This rule applies only to online games with 3 or more players."],
+        ["16. Connection loss and reconnecting:","A player who loses internet access or leaves the room is temporarily removed from the round. This is separate from the two missed-turn timer rule. If the connection returns, the player may rejoin in the next round according to the system."],
+        ["17. Special turn situations:","An Ace skips the next player when 3 or more players are active; with 2 players, it must be covered like an 8. An 8 must be covered. A Queen selects a suit, while the Queen of Spades selects Spades. Penalties from 6s and 7s stack; the King of Spades makes the next player draw 4 cards."]
+      ],
+      tr: [
+        ["1. Deste ve kartlar:","Oyunda 36 kart kullanılır: dört tür (maça ♠, sinek ♣, kupa ♥, karo ♦) ve 6, 7, 8, 9, 10, Vale (J), Kız (Q), Papaz (K), As (A) değerleri. Her oyuncuya tur başında 4 kart dağıtılır."],
+        ["2. İlk turun başlaması:","Yeni oyunda desteden bir kart açılır. Özel kartsa etkisi hemen uygulanır. Sonraki turlarda yeni kart açılmaz: toplam puanı en yüksek oyuncu istediği kartı atarak başlar. Başlangıçta 8 atılırsa kapatma zorunluluğu da uygulanır."],
+        ["3. Normal kart atma:","Sıra size geldiğinde yerdeki son kartla aynı türe veya değere sahip kart atın. Kız (Q) her durumda atılabilir. Uygun kart yoksa zorunlu kart çekme kuralı uygulanır."],
+        ["4. Altı — biriken ceza:","İlk 6 atıldığında sonraki oyuncu 2 kart çeker. Yanıt olarak bir 6 daha atarsa cezaya 2 kart daha eklenir: 2 → 4 → 6 → 8. Zinciri sürdüremeyen oyuncu biriken tüm kartları tek seferde çeker."],
+        ["5. Yedi — birer artan ceza:","7 atıldığında sonraki oyuncu 1 kart çeker. Her yeni 7 cezayı bir artırır: 1 → 2 → 3 → 4. Yanıt gelmezse sonraki oyuncu biriken kartları çeker."],
+        ["6. Maça Papazı (K♠) — 4 kart:","Bu kart yalnızca yerdeki kart Maça türündeyse veya üstte başka bir Papaz varsa atılabilir. Sonraki oyuncu 4 kart çeker. Başka türdeki sıradan bir kartın üzerine serbestçe atılamaz."],
+        ["7. Sekiz — kapatılması zorunlu:","8 atan oyuncu kendi sırasında desteden kart çekerek onu kapatmalıdır. Elinde başka kart kalmasa bile bu zorunluluk devam eder; son kartı 8 olan oyuncu hemen oyundan çıkamaz."],
+        ["8. As (A) — sıra atlama:","3 veya daha fazla aktif oyuncu varsa As sonraki oyuncunun sırasını atlatır. Yalnızca 2 oyuncu kaldığında As, 8 gibi kapatılmalıdır. 3 veya daha fazla oyuncuda son kart As olabilir."],
+        ["9. Kız (Q) — tür seçme:","Kız atıldığında oyuncu devam edilecek türü seçer. Seçilen tür sonraki oyuncunun hamlesini belirler. Normal Kızdan sonra sıra sonraki oyuncuya geçer. Maça Kızı (Q♠) otomatik olarak Maça türünü seçer."],
+        ["10. Zorunlu kart çekme:","Ceza veya kapatma zorunluluğu varken oyuncu gereken kartı atamazsa sistem belirtilen kartları çeker ve sırayı ilerletir. Kart çekmek ceza zincirini iptal etmez; oyun durum mesajını izleyin."],
+        ["11. Kart değerleri ve toplam puan:","6–10 kartları kendi değerindedir; Vale (J) = 2, Kız (Q) = 3, Papaz (K) = 4, As (A) = 11. Tur sonunda elde kalan kartların değeri toplam puana eklenir. Tek Maça Kızı +40, tek Maça Papazı +80 ekler."],
+        ["12. Oyundan çıkış bonusları:","Kız ile çıkan oyuncunun toplam puanından 20, Maça Kızı ile çıkarsa 40, Maça Papazı ile çıkarsa 80 puan düşülür."],
+        ["13. 108 puan sınırı:","Toplam puan 108'i aşarsa oyuncu elenir. Tam 108 puan 0'a sıfırlanır. Tam 107 puan 54'e düşürülür. Bu özel sonuçlar yalnızca belirtilen kesin değerlerde uygulanır."],
+        ["14. Tur ve oyun sonu:","Tur bittiğinde sonuç penceresinde her oyuncunun tur puanı ve toplam puanı gösterilir. Devam Et düğmesi sonraki turu başlatır. Oyun sona erdiğinde kazanan ve nihai sonuçlar gösterilir."],
+        ["15. Çevrimiçi oyunda süre ve pasif oyuncu:","Her hamle için 60 saniye verilir. Oyuncu zamanında kart atmaz veya sırasını bitirmezse hamlesi otomatik atlanır. 3 veya daha fazla oyunculu çevrimiçi oyunda ilk ihlalde uyarı verilir. Sonraki sırasında da 60 saniye içinde hamle yapmazsa oyundan çıkarılır. Kartları kaldırılır ve sıra sonraki aktif oyuncuya geçer. Tek aktif oyuncu kalırsa oyun biter. Zamanında hamle yapmak uyarı sayacını sıfırlar. Bu kural yalnızca 3+ oyunculu çevrimiçi oyunlarda geçerlidir."],
+        ["16. Bağlantının kesilmesi ve yeniden bağlanma:","İnterneti kesilen veya odadan çıkan oyuncu geçici olarak turdan çıkarılır. Bu durum iki kez süre aşımı kuralından ayrıdır. Bağlantı geri gelirse sistemin işleyişine göre sonraki turda dönebilir."],
+        ["17. Özel sıra durumları:","3+ aktif oyuncuda As sonraki oyuncuyu atlatır; 2 oyuncu kaldığında 8 gibi kapatılır. 8 mutlaka kapatılmalıdır. Kız tür seçtirir, Maça Kızı Maça türünü belirler. 6 ve 7 cezaları zincir halinde birikir; Maça Papazı 4 kart çektirir."]
+      ],
+      kk: [
+        ["1. Колода және карталар:","Ойында 36 карта қолданылады: төрт масть (қарға ♠, шыбын ♣, жүрек ♥, бубна ♦) және 6, 7, 8, 9, 10, валет (J), дама (Q), король (K), тұз (A). Әр раунд басында әр ойыншыға 4 карта таратылады."],
+        ["2. Бірінші раундтың басталуы:","Жаңа ойында колодадан бір карта ашылады. Егер ол арнайы карта болса, әсері бірден орындалады. Кейінгі раундтарда жаңа карта ашылмайды: жалпы ұпайы ең жоғары ойыншы кез келген картаны тастап бастайды. Егер 8 тасталса, оны жабу міндеті де орындалады."],
+        ["3. Қарапайым картаны тастау:","Кезегіңіз келгенде ортадағы жоғарғы картаның мастіне немесе мәніне сәйкес карта тастаңыз. Даманы (Q) кез келген жағдайда тастауға болады. Сәйкес карта болмаса, міндетті карта алу тәртібі қолданылады."],
+        ["4. Алты — жиналмалы айып:","Алғашқы 6 тасталғанда келесі ойыншы 2 карта алады. Ол жауап ретінде тағы 6 тастаса, айыпқа тағы 2 қосылады: 2 → 4 → 6 → 8. Тізбекті жалғастыра алмаған ойыншы жиналған карталардың бәрін бірден алады."],
+        ["5. Жеті — бір-бірден қосылатын айып:","7 тасталғанда келесі ойыншы 1 карта алады. Әрбір келесі 7 айыпты бір картаға арттырады: 1 → 2 → 3 → 4. Жауап болмаса, келесі ойыншы жиналған карталарды алады."],
+        ["6. Қарға королі (K♠) — 4 карта:","Бұл картаны ортадағы жоғарғы карта Қарға мастінде болса немесе үстінде басқа король тұрса тастауға болады. Келесі ойыншы 4 карта алады. Оны басқа мастьтегі жай картаның үстіне еркін тастауға болмайды."],
+        ["7. Сегіз — міндетті түрде жабу:","8 тастаған ойыншы өз кезегінде колодадан карта алып, оны жабуы керек. Қолында басқа карта қалмаса да, бұл міндет сақталады; соңғы картасы 8 болса, ойыншы бірден шықпайды."],
+        ["8. Тұз (A) — кезекті өткізу:","3 немесе одан көп белсенді ойыншы болса, тұз келесі ойыншының кезегін өткізеді. Тек 2 ойыншы қалса, тұзды 8 сияқты жабу керек. 3+ ойыншыда соңғы карта тұз болуы мүмкін."],
+        ["9. Дама (Q) — масть таңдау:","Дама тасталғанда ойыншы жалғасатын мастьті таңдайды. Таңдалған масть келесі ойыншының жүрісіне әсер етеді. Қарапайым дамадан кейін кезек келесі ойыншыға өтеді. Қарға дамасы (Q♠) автоматты түрде Қарға мастін таңдайды."],
+        ["10. Міндетті карта алу:","Айып немесе картаны жабу талабы болып, ойыншы қажетті картаны тастай алмаса, жүйе белгіленген карталарды беріп, кезекті жалғастырады. Карта алу айып тізбегін жоймайды; ойын күйі хабарламасын басшылыққа алыңыз."],
+        ["11. Карталардың мәні және жалпы ұпай:","6–10 карталары өз санына тең; валет (J) = 2, дама (Q) = 3, король (K) = 4, тұз (A) = 11. Раунд соңында қолда қалған карталардың мәні жалпы ұпайға қосылады. Жалғыз Қарға дамасы +40, жалғыз Қарға королі +80 қосады."],
+        ["12. Ойыннан шығу бонусы:","Дамамен шықса жалпы ұпайдан 20, Қарға дамасымен шықса 40, Қарға королімен шықса 80 ұпай шегеріледі."],
+        ["13. 108 ұпай шегі:","Жалпы ұпай 108-ден асса, ойыншы ойыннан шығады. Дәл 108 болса, ұпай 0 болады. Дәл 107 болса, 54-ке түседі. Бұл арнайы нәтиже тек нақты көрсетілген мәндерде қолданылады."],
+        ["14. Раунд пен ойынның аяқталуы:","Раунд біткенде нәтиже терезесінде әр ойыншының раундтық және жалпы ұпайы көрсетіледі. «Жалғастыру» батырмасы келесі раундты бастайды. Ойын аяқталғанда жеңімпаз бен соңғы нәтижелер көрсетіледі."],
+        ["15. Онлайн ойындағы уақыт және белсенді емес ойыншы:","Әр жүріске 60 секунд беріледі. Ойыншы уақытында карта тастамаса немесе кезегін аяқтамаса, кезегі автоматты өткізіледі. 3+ ойыншысы бар онлайн ойында бірінші рет ескерту беріледі. Келесі кезекте де 60 секунд ішінде жүрмесе, ойыннан шығарылады. Оның карталары алынып, кезек келесі белсенді ойыншыға өтеді. Бір белсенді ойыншы қалса, ойын аяқталады. Уақытында жүрсе, ескерту санағы нөлге түседі. Бұл ереже тек 3+ ойыншысы бар онлайн ойындарға қатысты."],
+        ["16. Байланыстың үзілуі және қайта қосылу:","Интернеті үзілген немесе бөлмеден шыққан ойыншы раундтан уақытша шығарылады. Бұл екі рет уақыт өткізіп алу ережесінен бөлек. Байланыс қалпына келсе, жүйе тәртібі бойынша келесі раундта қайта қосыла алады."],
+        ["17. Кезектегі ерекше жағдайлар:","3+ белсенді ойыншыда тұз келесі ойыншыны өткізеді; 2 ойыншы қалса, 8 сияқты жабылады. 8 міндетті түрде жабылады. Дама масть таңдатады, Қарға дамасы Қарғаны белгілейді. 6 және 7 айыптары тізбекпен қосылады; Қарға королі 4 карта алғызады."]
+      ]
+    };
+    function applyRulesLanguage() {
+      if (curLang === "uz") return;
+      const pack = RULES_I18N[curLang];
+      if (!pack) return;
+      const title = document.querySelector("#rulesModal h2");
+      const intro = document.querySelector("#rulesModal .rules-intro");
+      const items = document.querySelectorAll("#rulesModal .rules-detailed > li");
+      const close = document.getElementById("closeRulesBtn");
+      const titles = {ru:"Правила игры 108 Karta",tr:"108 Karta Oyun Kuralları",kk:"108 Karta ойын ережелері",en:"108 Karta Game Rules"};
+      const intros = {ru:"Это руководство простым и подробным языком объясняет правила, действующие в игре.",tr:"Bu kılavuz oyunda geçerli kuralları açık ve ayrıntılı biçimde açıklar.",kk:"Бұл нұсқаулық ойында қолданылатын ережелерді қарапайым әрі толық түсіндіреді.",en:"This guide explains the rules currently used in the game in clear detail."};
+      const closes = {ru:"Понятно",tr:"Anladım",kk:"Түсінікті",en:"Got it"};
+      if(title)title.textContent=titles[curLang];if(intro)intro.textContent=intros[curLang];if(close)close.textContent=closes[curLang];
+      items.forEach((li,i)=>{if(pack[i])li.innerHTML="<b>"+pack[i][0]+"</b> "+pack[i][1];});
+    }
+
     let extraUiObserver = null;
     function initExtraUiTranslations() {
       applyExtraUiTranslations();
+      applyRulesLanguage();
       if (extraUiObserver || !document.body || !window.MutationObserver) return;
       extraUiObserver = new MutationObserver(records => {
         records.forEach(record => {
