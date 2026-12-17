@@ -4531,13 +4531,13 @@
       for (let i = 0; i < Online.max; i++) {
         const p = pm[i];
         const readyText = (({uz:["Tayyor","Kutyapti"],ru:["Готов","Ожидает"],tr:["Hazır","Bekliyor"],kk:["Дайын","Күтуде"],en:["Ready","Waiting"]})[curLang] || ["Ready","Waiting"])[p && p.ready ? 0 : 1];
-        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}${p.profileTitle ? ' <small class="profile-title-chip">'+esc(p.profileTitle)+'</small>' : ''}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>${(({'uz':'XONA EGASI','ru':'ВЛАДЕЛЕЦ','tr':'ODA SAHİBİ','kk':'БӨЛМЕ ИЕСІ','en':'HOST'})[curLang]||'HOST')}</span>" : ""}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">Kutilmoqda…</div>`;
+        h += p ? `<div class="lobby-slot">${avatarHTML({ name: p.name, avatar: p.avatar, avatarFrame:p.avatarFrame, profileBackground:p.profileBackground }, 34)}<b>${esc(p.name)}${p.profileTitle ? ' <small class="profile-title-chip">'+esc(p.profileTitle)+'</small>' : ''}</b><small class="lobby-player-ready">${readyText}</small>${i === 0 ? "<span class='host-tag'>" + ({uz:"XONA EGASI",ru:"ВЛАДЕЛЕЦ",tr:"ODA SAHİBİ",kk:"БӨЛМЕ ИЕСІ",en:"HOST"}[curLang] || "HOST") + "</span>"}${Online.isHost && i !== 0 ? `<button type="button" class="lobby-kick" data-kick-seat="${i}">×</button>` : ""}</div>` : `<div class="lobby-slot empty">${({uz:"Kutilmoqda…",ru:"Ожидание…",tr:"Bekleniyor…",kk:"Күтуде…",en:"Waiting…"}[curLang] || "Waiting…")}</div>`;
       }
       $("lobbyPlayers").innerHTML = h;
       const activeLobbyPlayers = Object.values(pm).filter(Boolean);
       const readyCount = activeLobbyPlayers.filter(p => p.ready === true).length;
       const readySummary = $("lobbyReadySummary");
-      if (readySummary) readySummary.textContent = `Tayyor: ${readyCount} / ${activeLobbyPlayers.length} o‘yinchi`;
+      if (readySummary) readySummary.textContent = `${({uz:"Tayyor",ru:"Готовы",tr:"Hazır",kk:"Дайын",en:"Ready"}[curLang] || "Ready")}: ${readyCount} / ${activeLobbyPlayers.length}`;
       renderLobbyFriendInvites();
       $("lobbyPlayers").querySelectorAll("[data-kick-seat]").forEach(b => b.addEventListener("click", () => {
         if (!Online.isHost || !Online.net) return;
@@ -4558,7 +4558,7 @@
       const allReady = activeLobbyPlayers.length >= 2 && activeLobbyPlayers.every(p => p.ready === true);
       sb.style.display = Online.isHost ? "block" : "none";
       sb.disabled = !allReady;
-      sb.title = allReady ? "Barcha o‘yinchilar tayyor" : "Boshlash uchun barcha o‘yinchilar TAYYORMAN tugmasini bosishi kerak";
+      sb.title = allReady ? ({uz:"Barcha o‘yinchilar tayyor",ru:"Все игроки готовы",tr:"Tüm oyuncular hazır",kk:"Барлық ойыншы дайын",en:"All players are ready"}[curLang]) : ({uz:"Boshlash uchun barcha o‘yinchilar TAYYORMAN tugmasini bosishi kerak",ru:"Чтобы начать, все игроки должны нажать ГОТОВ",tr:"Başlamak için tüm oyuncular HAZIRIM düğmesine basmalı",kk:"Бастау үшін барлық ойыншы ДАЙЫНМЫН түймесін басуы керек",en:"All players must press READY before the game can start"}[curLang]);
       $("lobbyWait").style.display = Online.isHost ? "none" : "block";
     }
     const NO_NET = "Avval pastdagi maydonga Firebase manzilini kiriting va SAQLASH ni bosing (yoki internetni tekshiring).";
