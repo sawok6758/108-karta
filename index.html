@@ -7304,6 +7304,11 @@
         }
 
         // Avval eng ustki ochiq panel yoki modal yopiladi.
+        if (isOpen("emojiPanel")) {
+          $id("emojiPanel").classList.remove("open");
+          pushGuard();
+          return;
+        }
         if (isOpen("chatPanel")) {
           $id("chatPanel").classList.remove("open");
           pushGuard();
