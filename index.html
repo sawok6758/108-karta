@@ -4214,10 +4214,10 @@
       extraUiObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
     }
 
-    initExtraUiTranslations();
     const LANG_KEY = "karta108_lang";
     let curLang = "uz";
     try { const l = localStorage.getItem(LANG_KEY); if (I18N[l]) curLang = l; } catch (e) {}
+    initExtraUiTranslations();
     const t = k => (I18N[curLang] && I18N[curLang][k]) || I18N.en[k] || k;
     function applyLang() {
       document.documentElement.lang = curLang;
