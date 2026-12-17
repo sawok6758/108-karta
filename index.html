@@ -5445,7 +5445,7 @@
     }
 
     /* chat */
-    let chatUnread = 0, lastChatT = 0, toastT = null, chatNotifyAfter = 0;
+    let chatUnread = 0, lastChatT = 0, toastT = null;
     const chatToastQueue = [];
     function clearChatToastQueue() {
       chatToastQueue.length = 0;
@@ -5474,7 +5474,7 @@
         avatar: player.avatar || (seat === String(Online.seat) ? profile.avatar : "") || m.avatar || ""
       });
     }
-    function addChatMsg(m) {
+    function addChatMsg(m, notify = true) {
       if (!m || m.sticker) return; // Stikerlar alohida reaksiya sifatida qoladi.
       const mine = String(m.seat) === String(Online.seat);
       const sender = chatSenderInfo(m), nm = sender.name;
@@ -5487,8 +5487,7 @@
       list.appendChild(el);
       while (list.children.length > 120) list.removeChild(list.firstChild);
       if (near || mine) list.scrollTop = list.scrollHeight;
-      const isNewForThisPlayer = Number(m.t || 0) >= chatNotifyAfter;
-      if (!mine && isNewForThisPlayer && !$("chatPanel").classList.contains("open")) {
+      if (!mine && notify && !$("chatPanel").classList.contains("open")) {
         chatUnread++;
         const b = $("chatBadge"); b.textContent = chatUnread > 99 ? "99+" : String(chatUnread); b.style.display = "flex";
         chatToastQueue.push({ sender, name: nm, text: txt });
@@ -5601,8 +5600,25 @@
       const net = Online.net, code = Online.code, me = String(Online.seat);
       buildOnlineNames();
       $("chatBtn").style.display = "flex";
-      chatNotifyAfter = Date.now(); // Xonaga kirishdan oldingi eski xabarlar bildirishnoma bo‘lib qayta chiqmasin.
-      net.onAdd(`rooms/${code}/chat`, m => addChatMsg(m));
+      // Avvalgi chat tarixini ko‘rsatamiz, lekin eski xabarlarga yangi bildirishnoma chiqarmaymiz.
+      // Listener snapshotdan oldin ulanadi, shuning uchun shu oradagi yangi xabarlar ham yo‘qolmaydi.
+      const chatPath = `rooms/${code}/chat`;
+      let chatInitialReady = false;
+      const chatPending = [];
+      net.onAdd(chatPath, (m, key) => {
+        if (!chatInitialReady) { chatPending.push({ m, key }); return; }
+        addChatMsg(m, true);
+      });
+      net.db.ref(chatPath).once("value").then(snapshot => {
+        const oldKeys = new Set(Object.keys(snapshot.val() || {}));
+        chatPending.forEach(item => addChatMsg(item.m, !oldKeys.has(item.key)));
+        chatPending.length = 0;
+        chatInitialReady = true;
+      }).catch(() => {
+        chatPending.forEach(item => addChatMsg(item.m, false));
+        chatPending.length = 0;
+        chatInitialReady = true;
+      });
       net.on(`rooms/${code}/ended`, v => { if (v && !Online.ended) showEnded(v); });
       let n = 0;
       const beat = () => { try { Promise.resolve(net.set(`rooms/${code}/presence/${me}`, ++n)).catch(() => {}); } catch (e) {} };
