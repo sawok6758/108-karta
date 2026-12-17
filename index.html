@@ -1140,12 +1140,13 @@
     .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .sticker-img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; -webkit-user-drag:none; } .emoji-item .sticker-img { width:42px; height:42px; flex:0 0 42px; } .emoji-btn .sticker-img { width:25px; height:25px; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
-    .emoji-bubble { position:fixed; display:flex; flex-direction:column; align-items:center; gap:1px; width:66px; padding:2px 3px 4px; background:rgba(5,20,17,.78); border:1px solid rgba(232,194,106,.55); border-radius:11px; box-shadow:0 3px 10px rgba(0,0,0,.28); transform:translateX(-50%); pointer-events:none; animation:emojiPop 2.1s ease-out forwards; box-sizing:border-box; }
-    .emoji-bubble .sticker-img { display:block; width:52px; height:52px; flex:0 0 52px; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
-    .emoji-sender { display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-width:0; color:#fff4d1; font-size:10px; line-height:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
-    .emoji-sender .avatar { width:16px!important; height:16px!important; flex:0 0 16px; font-size:8px!important; border-width:1px; }
-    .emoji-sender-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,7px) scale(.55); } 12% { opacity:1; transform:translate(-50%,0) scale(1.04); } 22% { transform:translate(-50%,0) scale(1); } 76% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-12px) scale(.98); } }
+    .emoji-bubble { position:fixed; display:flex; flex-direction:column; align-items:center; gap:2px; width:92px; padding:3px 4px 5px; background:rgba(3,16,14,.94); border:1px solid rgba(255,218,125,.9); border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.48); transform:translateX(-50%); pointer-events:none; animation:emojiPop 2.8s ease-out forwards; box-sizing:border-box; z-index:99999; }
+    .emoji-bubble .sticker-img { display:block; width:54px; height:54px; flex:0 0 54px; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+    .emoji-sender { display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-width:0; min-height:22px; padding:2px 4px; box-sizing:border-box; color:#fff; background:rgba(255,255,255,.13); border-radius:7px; font-size:11px; line-height:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+    .emoji-sender .avatar { width:18px!important; height:18px!important; flex:0 0 18px; font-size:9px!important; border-width:1px; }
+    .emoji-sender-name { display:block; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+    @media (max-width:600px) { .emoji-bubble { width:108px; padding:4px 5px 6px; gap:3px; } .emoji-bubble .sticker-img { width:58px; height:58px; flex-basis:58px; } .emoji-sender { min-height:25px; font-size:12px; line-height:17px; gap:6px; } .emoji-sender .avatar { width:20px!important; height:20px!important; flex-basis:20px; font-size:10px!important; } }
+    @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,7px) scale(.65); } 10% { opacity:1; transform:translate(-50%,0) scale(1.03); } 20% { transform:translate(-50%,0) scale(1); } 82% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-10px) scale(.99); } }
 
     /* ===== ONLINE LOBBY ===== */
     #onlineBtn { background:rgba(0,0,0,.3); color:#f7d97a; border:1px solid rgba(232,194,106,.6); box-shadow:none; }
@@ -3338,14 +3339,14 @@
       /* Bitta o'yinchining yangi stikeri eskisini almashtiradi; umumiy qatlam 4 tadan oshmaydi. */
       layer.querySelectorAll('.emoji-bubble[data-sender-seat="' + idx + '"]').forEach(el => el.remove());
       while (layer.querySelectorAll(".emoji-bubble").length >= 4) layer.firstElementChild && layer.firstElementChild.remove();
-      const width = 66, height = 80;
+      const width = window.innerWidth <= 600 ? 108 : 92, height = window.innerWidth <= 600 ? 94 : 86;
       const left = Math.max(width / 2 + 5, Math.min(window.innerWidth - width / 2 - 5, r.left + Math.min(r.width / 2, 40)));
       let top = idx === 0 ? r.top - height - 4 : r.bottom + 4;
       top = Math.max(6, Math.min(window.innerHeight - height - 6, top));
       b.style.left = left + "px";
       b.style.top = top + "px";
       layer.appendChild(b);
-      setTimeout(() => b.remove(), 2200);
+      setTimeout(() => b.remove(), 2900);
     }
     function sendEmoji(idx, emoji) {
       showEmoji(idx, emoji);
