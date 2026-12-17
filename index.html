@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" data-version="104v">
+<html lang="uz" data-version="106v">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>108 Karta — 104v</title>
+  <title>108 Karta — 106v</title>
   <style>
     :root {
       --felt-dark: #061e13;
@@ -1176,7 +1176,16 @@
     .turn-timer.urgent i { background:#ef4444; }
     .chat-fab { position:fixed; right:12px; top:128px; z-index:55; width:46px; height:46px; border-radius:50%; border:1px solid rgba(232,194,106,.65); background:rgba(6,24,15,.92); color:#f7d97a; font-size:21px; display:none; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(0,0,0,.5); cursor:pointer; }
     .chat-badge { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:#ef4444; color:#fff; font-size:11px; font-weight:800; display:none; align-items:center; justify-content:center; }
-    .chat-toast { position:fixed; right:66px; top:134px; z-index:55; max-width:62%; padding:7px 11px; border-radius:12px; background:rgba(6,24,15,.96); border:1px solid rgba(232,194,106,.5); color:#f3ead0; font-size:12.5px; display:none; word-break:break-word; }
+    .chat-toast { position:fixed; right:68px; top:184px; z-index:54; width:min(290px,calc(100vw - 92px)); max-width:290px; padding:9px 11px; border-radius:13px; background:rgba(6,24,15,.97); border:1px solid rgba(232,194,106,.62); color:#f3ead0; font-size:12.5px; display:none; word-break:break-word; box-shadow:0 8px 24px rgba(0,0,0,.42); pointer-events:none; }
+    .chat-toast-head { display:flex; align-items:center; gap:7px; min-width:0; margin-bottom:5px; color:#f7d97a; font-size:11.5px; font-weight:800; }
+    .chat-toast-head .avatar { width:25px !important; height:25px !important; font-size:12px !important; }
+    .chat-toast-head b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .chat-toast-text { line-height:1.35; max-height:3.9em; overflow:hidden; white-space:pre-wrap; }
+    .chat-msg-head { display:flex; align-items:center; gap:6px; margin-bottom:3px; color:#f7d97a; font-size:11px; font-weight:800; min-width:0; }
+    .chat-msg-head .avatar { width:20px !important; height:20px !important; font-size:10px !important; }
+    .chat-msg-head b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .chat-msg.me .chat-msg-head { justify-content:flex-end; }
+    .chat-msg-body { white-space:pre-wrap; }
      .chat-panel { position:fixed; left:auto; right:12px; bottom:12px; z-index:90; width:min(420px,calc(101vw - 24px)); height:min(48vh,360px); min-height:260px; margin:0; display:none; flex-direction:column; background:linear-gradient(165deg,#0f3b27,#082417); border:1px solid rgba(232,194,106,.5); border-radius:18px; box-shadow:0 8px 32px rgba(0,0,0,.58); }
     .chat-panel.open { display:flex; }
     .chat-head { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 6px; color:#fdf3d0; font-weight:800; font-size:14px; }
@@ -2571,8 +2580,8 @@
           <div class="updates-intro"><span class="updates-live-dot"></span><div><h3>Har bir yangilanish shu yerda</h3><p>Yangi versiyalar chiqarilganda bajarilgan ishlar ro‘yxatning eng yuqorisiga qo‘shiladi. Quyida so‘nggi versiyalardan boshlab o‘zgarishlar tarixi keltirilgan.</p></div></div>
           <div class="release-list">
             <article class="release-item release-current">
-              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>105v</b></div><span class="release-date">2026-yil 16-dekabr</span></div>
-              <ul><li>36 ta reaksiya stikeri teng 6 × 6 katakli shaffof SVG sprite’dan olinadi.</li><li>Stiker tanlash paneli va o‘yin stolida chiqadigan animatsiyalarning kesilishi tuzatildi.</li><li>Bot va online rejimdagi yuborish mexanizmi hamda boshqa o‘yin funksiyalari o‘zgartirilmadi.</li></ul>
+              <div class="release-head"><div><span class="release-tag">JORIY VERSIYA</span><b>106v</b></div><span class="release-date">2026-yil 17-dekabr</span></div>
+              <ul><li>Onlayn chat xabarlarida yuboruvchining haqiqiy ismi va avatari ko‘rsatiladi.</li><li>Yangi xabar o‘yin ekranining chetida 3 soniyalik bildirishnoma sifatida navbat bilan chiqadi.</li><li>Kommentariya tugmasidagi o‘qilmagan xabarlar hisoblagichi yaxshilandi; o‘yin qoidalari va karta harakatlari o‘zgartirilmadi.</li></ul>
             </article>
             <article class="release-item">
               <div class="release-head"><div><span class="release-tag">OLDINGI VERSIYA</span><b>98v</b></div><span class="release-date">2026-yil 11-dekabr</span></div>
@@ -2683,7 +2692,7 @@
 
   <!-- MAIN GAME APP -->
   <div id="emojiLayer"></div>
-  <div class="chat-toast" id="chatToast"></div>
+  <div class="chat-toast" id="chatToast" role="status" aria-live="polite"></div>
   <div class="chat-panel" id="chatPanel">
     <div class="chat-head"><span>💬 O'yin chati</span><button type="button" id="chatClose">✕</button></div>
     <div class="chat-list" id="chatList"><div class="chat-empty" id="chatEmpty">Hali xabar yo'q. Birinchi bo'lib yozing!</div></div>
@@ -5390,7 +5399,7 @@
       clearTimeout(state.botTimer);
       ["wishBar"].forEach(id => $(id).classList.remove("open"));
       ["scoreModal", "rulesModal", "chatPanel"].forEach(id => $(id).classList.remove("open"));
-      $("chatBtn").style.display = "none"; $("chatToast").style.display = "none"; $("turnTimerBar").style.display = "none";
+      $("chatBtn").style.display = "none"; clearChatToastQueue(); $("turnTimerBar").style.display = "none";
       const mine = String(info.seat) === String(Online.seat);
       const nm = (Online.names && Online.names[info.seat]) || info.name || "Player";
       state.endMessages = {
@@ -5436,23 +5445,54 @@
     }
 
     /* chat */
-    let chatUnread = 0, lastChatT = 0, toastT = null;
+    let chatUnread = 0, lastChatT = 0, toastT = null, chatNotifyAfter = 0;
+    const chatToastQueue = [];
+    function clearChatToastQueue() {
+      chatToastQueue.length = 0;
+      clearTimeout(toastT); toastT = null;
+      const t = $("chatToast"); if (t) t.style.display = "none";
+    }
+    function showNextChatToast() {
+      const t = $("chatToast");
+      if (!t || toastT || !chatToastQueue.length) return;
+      const item = chatToastQueue.shift();
+      t.innerHTML = '<div class="chat-toast-head">' + avatarHTML(item.sender, 25) + '<b>' + esc(item.name) + '</b></div><div class="chat-toast-text">' + esc(item.text) + '</div>';
+      t.style.display = "block";
+      toastT = setTimeout(() => {
+        t.style.display = "none"; toastT = null;
+        showNextChatToast();
+      }, 3000);
+    }
+    function chatSenderInfo(m) {
+      const seat = String(m && m.seat != null ? m.seat : "");
+      const roomPlayers = toMap(Online.players);
+      const player = roomPlayers[seat] || {};
+      const mappedName = Online.names && Online.names[seat];
+      const name = (mappedName && mappedName !== "Do'st" ? mappedName : "") || player.name || m.name || (seat === String(Online.seat) ? myName() : "O'yinchi");
+      return Object.assign({}, player, {
+        name: String(name),
+        avatar: player.avatar || (seat === String(Online.seat) ? profile.avatar : "") || m.avatar || ""
+      });
+    }
     function addChatMsg(m) {
-      if (!m || m.sticker) return; // O‘yin stikerlari chatga matn/xabarnoma bo‘lib tushmasin.
+      if (!m || m.sticker) return; // Stikerlar alohida reaksiya sifatida qoladi.
       const mine = String(m.seat) === String(Online.seat);
-      const nm = (Online.names && Online.names[m.seat]) || m.name || "O'yinchi";
+      const sender = chatSenderInfo(m), nm = sender.name;
       const txt = String(m.text || "").slice(0, 200);
+      if (!txt) return;
       const emp = $("chatEmpty"); if (emp) emp.remove();
       const list = $("chatList"), near = list.scrollHeight - list.scrollTop - list.clientHeight < 70;
-      const el = document.createElement("div"); el.className = "chat-msg" + (mine ? " me" : "") + (m.sticker ? " sticker" : "");
-      el.innerHTML = (mine ? "" : `<b>${esc(nm)}</b>`) + esc(txt);
+      const el = document.createElement("div"); el.className = "chat-msg" + (mine ? " me" : "");
+      el.innerHTML = '<div class="chat-msg-head">' + avatarHTML(sender, 20) + '<b>' + esc(nm) + '</b></div><div class="chat-msg-body">' + esc(txt) + '</div>';
       list.appendChild(el);
       while (list.children.length > 120) list.removeChild(list.firstChild);
       if (near || mine) list.scrollTop = list.scrollHeight;
-      if (!mine && !$("chatPanel").classList.contains("open")) {
-        chatUnread++; const b = $("chatBadge"); b.textContent = chatUnread > 9 ? "9+" : chatUnread; b.style.display = "flex";
-        const t = $("chatToast"); t.textContent = nm + ": " + txt; t.style.display = "block";
-        clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = "none"; }, 4000);
+      const isNewForThisPlayer = Number(m.t || 0) >= chatNotifyAfter;
+      if (!mine && isNewForThisPlayer && !$("chatPanel").classList.contains("open")) {
+        chatUnread++;
+        const b = $("chatBadge"); b.textContent = chatUnread > 99 ? "99+" : String(chatUnread); b.style.display = "flex";
+        chatToastQueue.push({ sender, name: nm, text: txt });
+        showNextChatToast();
         try { sfx("emoji"); } catch (e) {}
       }
     }
@@ -5561,6 +5601,7 @@
       const net = Online.net, code = Online.code, me = String(Online.seat);
       buildOnlineNames();
       $("chatBtn").style.display = "flex";
+      chatNotifyAfter = Date.now(); // Xonaga kirishdan oldingi eski xabarlar bildirishnoma bo‘lib qayta chiqmasin.
       net.onAdd(`rooms/${code}/chat`, m => addChatMsg(m));
       net.on(`rooms/${code}/ended`, v => { if (v && !Online.ended) showEnded(v); });
       let n = 0;
@@ -5873,7 +5914,7 @@
 
     function initOnlineExtras() {
       $("chatBtn").addEventListener("click", () => {
-        $("chatPanel").classList.add("open"); chatUnread = 0; $("chatBadge").style.display = "none"; $("chatToast").style.display = "none";
+        $("chatPanel").classList.add("open"); chatUnread = 0; $("chatBadge").style.display = "none"; clearChatToastQueue();
         const l = $("chatList"); l.scrollTop = l.scrollHeight; setTimeout(() => $("chatInput").focus(), 60);
       });
       $("chatClose").addEventListener("click", () => $("chatPanel").classList.remove("open"));
