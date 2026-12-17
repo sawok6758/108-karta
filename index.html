@@ -3919,6 +3919,7 @@
     };
     function applyPageLang(){
       const a=(PAGE_I18N[curLang]||PAGE_I18N.uz).split('|');
+      const nav=({uz:["Muallif","Yangilanish"],ru:["Автор","Обновления"],tr:["Yazar","Güncellemeler"],kk:["Автор","Жаңартулар"],en:["Author","Updates"]})[curLang]||["Author","Updates"];const navA=document.querySelector('#menuNav [data-tab="author"] span'),navU=document.querySelector('#menuNav [data-tab="updates"] span');if(navA)navA.textContent=nav[0];if(navU)navU.textContent=nav[1];
       const put=(s,i)=>{const e=document.querySelector(s);if(e)e.textContent=a[i];};
       put('#pane-project .pane-title',0);put('#pane-project .project-hero h2',1);put('#pane-project .project-lead',2);
       const blocks=document.querySelectorAll('#pane-project .story-block');[[3,4],[5,6],[7,8]].forEach((k,i)=>{if(blocks[i]){const h=blocks[i].querySelector('h3'),p=blocks[i].querySelector('p');if(h)h.textContent=a[k[0]];if(p)p.textContent=a[k[1]];}});
