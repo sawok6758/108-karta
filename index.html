@@ -3932,10 +3932,176 @@
       if(room){const putR=(s,v)=>{const e=document.querySelector(s);if(e)e.textContent=v;};putR("#lobbyOverlay .game-logo h1",room[0]);putR("#fbSaveBtn",room[2]);putR("#createRoomBtn",room[3]);putR("#joinRoomBtn",room[6]);putR("#lobbyStartBtn",room[10]);putR("#lobbyWait",room[11]);putR("#lobbyBackBtn",room[12]);const labs=document.querySelectorAll("#lobbyHome .option-label");if(labs[0])labs[0].textContent=room[1];if(labs[1])labs[1].textContent=room[4];const roomLabel=document.querySelector("#lobbyRoom .option-label");if(roomLabel)roomLabel.textContent=room[7];const invite=document.querySelector("#lobbyRoom .friends-section h3");if(invite)invite.textContent=room[8];const loading=document.querySelector("#lobbyFriendInviteList .friend-empty");if(loading)loading.textContent=room[9];const code=document.querySelector("#joinCode");if(code)code.placeholder=room[5];}
       if(Online.active && $("lobbyOverlay") && $("lobbyOverlay").style.display!=="none") renderLobbyRoom();
     }
+
+    // Additional UI translations: covers static labels and dynamically rendered messages
+    // that are not part of the original data-i18n dictionary.
+    const EXTRA_UI_I18N = {
+      "Do‘stlar":["Друзья","Arkadaşlar","Достар","Friends"],
+      "Stol dizayni":["Дизайн стола","Masa tasarımı","Үстел дизайны","Table design"],
+      "Loyiha":["О проекте","Proje","Жоба","Project"],
+      "Muallif":["Автор","Yazar","Автор","Author"],
+      "Yangilanish":["Обновления","Güncellemeler","Жаңартулар","Updates"],
+      "Raqobatni his et. Mahoratingni ko‘rsat.":["Почувствуй дух соперничества. Покажи своё мастерство.","Rekabeti hisset. Becerini göster.","Бәсекені сезін. Шеберлігіңді көрсет.","Feel the competition. Show your skill."],
+      "SIZNING 9 XONALI ID RAQAMINGIZ":["ВАШ 9-ЗНАЧНЫЙ ID","9 HANELİ KULLANICI ID'NİZ","СІЗДІҢ 9 ТАҢБАЛЫ ID НӨМІРІҢІЗ","YOUR 9-DIGIT PLAYER ID"],
+      "NUSXA":["КОПИРОВАТЬ","KOPYALA","КӨШІРУ","COPY"],
+      "Do‘stlaringizni ID raqami yoki ismi orqali toping.":["Найдите друзей по ID или имени.","Arkadaşlarınızı ID veya isimle bulun.","Достарыңызды ID немесе аты бойынша табыңыз.","Find friends by player ID or name."],
+      "QIDIRISH":["ПОИСК","ARA","ІЗДЕУ","SEARCH"],
+      "Do‘stlar xizmatiga ulanish uchun qidiruvni boshlang.":["Начните поиск, чтобы подключиться к сервису друзей.","Arkadaşlar hizmetine bağlanmak için aramayı başlatın.","Достар қызметіне қосылу үшін іздеуді бастаңыз.","Start a search to connect to the friends service."],
+      "👥 Do‘stlar ro‘yxati":["👥 Список друзей","👥 Arkadaş listesi","👥 Достар тізімі","👥 Friends list"],
+      "Hozircha do‘stlar yo‘q.":["Пока нет друзей.","Henüz arkadaş yok.","Әзірге достар жоқ.","No friends yet."],
+      "📩 Kelgan so‘rovlar":["📩 Входящие запросы","📩 Gelen istekler","📩 Келген сұраулар","📩 Incoming requests"],
+      "Hozircha so‘rov yo‘q.":["Пока нет запросов.","Henüz istek yok.","Әзірге сұраулар жоқ.","No requests yet."],
+      "📤 Yuborilgan so‘rovlar":["📤 Отправленные запросы","📤 Gönderilen istekler","📤 Жіберілген сұраулар","📤 Sent requests"],
+      "Yuborilgan so‘rovlar yo‘q.":["Нет отправленных запросов.","Gönderilmiş istek yok.","Жіберілген сұраулар жоқ.","No sent requests."],
+      "🎮 O‘yin takliflari":["🎮 Приглашения в игру","🎮 Oyun davetleri","🎮 Ойынға шақырулар","🎮 Game invitations"],
+      "Taklif yo‘q.":["Нет приглашений.","Davet yok.","Шақыру жоқ.","No invitations."],
+      "O‘yin stolining ko‘rinishini tanlang. Onlayn xonada tanlovni xona egasi belgilaydi.":["Выберите оформление игрового стола. В онлайн-комнате его выбирает владелец комнаты.","Oyun masasının görünümünü seçin. Çevrimiçi odada seçimi oda sahibi yapar.","Ойын үстелінің көрінісін таңдаңыз. Онлайн бөлмеде таңдауды бөлме иесі белгілейді.","Choose the game table appearance. In an online room, the host chooses it."],
+      "O‘YINCHI ID":["ID ИГРОКА","OYUNCU ID'Sİ","ОЙЫНШЫ ID","PLAYER ID"],
+      "Yoki premium belgini tanlang":["Или выберите премиум-значок","Ya da premium simge seçin","Немесе премиум белгісін таңдаңыз","Or choose a premium emblem"],
+      "Avatar ramkasi":["Рамка аватара","Avatar çerçevesi","Аватар жақтауы","Avatar frame"],
+      "Profil foni":["Фон профиля","Profil arka planı","Профиль фоны","Profile background"],
+      "Unvon":["Титул","Unvan","Атақ","Title"],
+      "Tanlovlaringiz shu qurilmada saqlanadi.":["Ваш выбор сохраняется на этом устройстве.","Seçimleriniz bu cihazda saklanır.","Таңдауларыңыз осы құрылғыда сақталады.","Your selections are saved on this device."],
+      "ℹ️ Loyiha haqida":["ℹ️ О проекте","ℹ️ Proje hakkında","ℹ️ Жоба туралы","ℹ️ About the project"],
+      "Sevimli o‘yin — endi masofadan ham birga.":["Любимая игра — теперь можно играть вместе и на расстоянии.","Sevilen oyun — artık uzaktan da birlikte.","Сүйікті ойын — енді қашықтан да бірге.","A favourite game — now you can play together from anywhere."],
+      "G‘oyaning maqsadi":["Цель проекта","Projenin amacı","Жобаның мақсаты","The purpose"],
+      "An’anadan raqamli muhitga":["От традиции к цифровому формату","Gelenekten dijital ortama","Дәстүрден цифрлық ортаға","From tradition to digital"],
+      "Birgalikda ishlab chiqildi":["Совместная разработка","Birlikte geliştirildi","Бірлесіп әзірленді","Built collaboratively"],
+      "LOYIHA BOSHLANGAN SANA":["ДАТА НАЧАЛА ПРОЕКТА","PROJENİN BAŞLANGIÇ TARİHİ","ЖОБАНЫҢ БАСТАЛҒАН КҮНІ","PROJECT START DATE"],
+      "Rivojlanishda davom etmoqda":["Разработка продолжается","Geliştirme devam ediyor","Әзірлеу жалғасуда","Development is ongoing"],
+      "👤 Muallif haqida":["👤 Об авторе","👤 Yazar hakkında","👤 Автор туралы","👤 About the author"],
+      "LOYIHA MUALLIFI":["АВТОР ПРОЕКТА","PROJENİN YAZARI","ЖОБА АВТОРЫ","PROJECT AUTHOR"],
+      "108 Karta onlayn versiyasi muallifi va ishlab chiquvchisi":["Автор и разработчик онлайн-версии 108 Karta","108 Karta çevrimiçi sürümünün yazarı ve geliştiricisi","108 Karta онлайн нұсқасының авторы және әзірлеушісі","Creator and developer of the online version of 108 Karta"],
+      "Men bilan bog‘laning":["Связаться со мной","Benimle iletişime geçin","Менімен байланысыңыз","Contact me"],
+      "Savol, taklif yoki fikringiz bo‘lsa, quyidagi sahifalar orqali yozishingiz mumkin.":["Если у вас есть вопросы, предложения или отзывы, напишите мне через следующие страницы.","Sorunuz, öneriniz veya görüşünüz varsa aşağıdaki sayfalardan ulaşabilirsiniz.","Сұрағыңыз немесе ұсынысыңыз болса, төмендегі парақшалар арқылы хабарласыңыз.","For questions, suggestions or feedback, contact me through the pages below."],
+      "AI HAMKORLAR":["ИИ-ПОМОЩНИКИ","YAPAY ZEKÂ İŞ ORTAKLARI","ЖИ КӨМЕКШІЛЕРІ","AI COLLABORATORS"],
+      "🆕 Yangilanishlar tarixi":["🆕 История обновлений","🆕 Güncelleme geçmişi","🆕 Жаңарту тарихы","🆕 Update history"],
+      "Har bir yangilanish shu yerda":["Все обновления — здесь","Her güncelleme burada","Барлық жаңарту осында","Every update is listed here"],
+      "JORIY VERSIYA":["ТЕКУЩАЯ ВЕРСИЯ","GÜNCEL SÜRÜM","АҒЫМДАҒЫ НҰСҚА","CURRENT VERSION"],
+      "OLDINGI VERSIYA":["ПРЕДЫДУЩАЯ ВЕРСИЯ","ÖNCEKİ SÜRÜM","АЛДЫҢҒЫ НҰСҚА","PREVIOUS VERSION"],
+      "Keyingi yangilanishlar":["Следующие обновления","Gelecek güncellemeler","Келесі жаңартулар","Future updates"],
+      "Ekran yo‘nalishi":["Ориентация экрана","Ekran yönü","Экран бағыты","Screen orientation"],
+      "📱 Vertikal":["📱 Вертикально","📱 Dikey","📱 Тік","📱 Portrait"],
+      "📲 Gorizontal":["📲 Горизонтально","📲 Yatay","📲 Көлденең","📲 Landscape"],
+      "Telefonni aylantirish orqali ekran holatini o‘zgartirishingiz mumkin.":["Вы можете изменить ориентацию, повернув телефон.","Telefonu döndürerek ekran yönünü değiştirebilirsiniz.","Телефонды бұру арқылы экран бағытын өзгертуге болады.","Rotate your phone to change screen orientation."],
+      "Ovoz effektlari":["Звуковые эффекты","Ses efektleri","Дыбыс әсерлері","Sound effects"],
+      "Karta tashlash":["Сброс карты","Kart atma","Карта тастау","Play a card"],
+      "Karta olish":["Взять карту","Kart çekme","Карта алу","Draw a card"],
+      "Navbat":["Ход","Sıra","Кезек","Turn"],
+      "Jarima":["Штраф","Ceza","Айып","Penalty"],
+      "G‘alaba":["Победа","Galibiyet","Жеңіс","Win"],
+      "Mag‘lubiyat":["Поражение","Mağlubiyet","Жеңіліс","Loss"],
+      "Umumiy ovoz":["Общая громкость","Genel ses","Жалпы дыбыс","Master volume"],
+      "💬 O'yin chati":["💬 Игровой чат","💬 Oyun sohbeti","💬 Ойын чаты","💬 Game chat"],
+      "Hali xabar yo'q. Birinchi bo'lib yozing!":["Сообщений пока нет. Напишите первым!","Henüz mesaj yok. İlk mesajı siz yazın!","Әзірге хабарлама жоқ. Бірінші болып жазыңыз!","No messages yet. Be the first to write!"],
+      "Yuborish":["Отправить","Gönder","Жіберу","Send"],
+      "O'yinchi":["Игрок","Oyuncu","Ойыншы","Player"],
+      "Raund":["Раунд","Tur","Раунд","Round"],
+      "Jami":["Всего","Toplam","Барлығы","Total"],
+      "Holat":["Статус","Durum","Күйі","Status"],
+      "Davom etish":["Продолжить","Devam et","Жалғастыру","Continue"],
+      "O‘yin qoidalari":["Правила игры","Oyun kuralları","Ойын ережелері","Game rules"],
+      "Ushbu holat shu qurilmada saqlanadi.":["Это состояние сохраняется на этом устройстве.","Bu durum bu cihazda saklanır.","Бұл күй осы құрылғыда сақталады.","This setting is saved on this device."],
+      "🌐 Internet va o‘yin ulanishi":["🌐 Интернет и подключение к игре","🌐 İnternet ve oyun bağlantısı","🌐 Интернет және ойын байланысы","🌐 Internet and game connection"],
+      "Tekshirilmoqda":["Проверка…","Kontrol ediliyor","Тексерілуде","Checking"],
+      "Server javobi (ping)":["Ответ сервера (ping)","Sunucu yanıtı (ping)","Сервер жауабы (ping)","Server response (ping)"],
+      "Internet turi":["Тип интернета","İnternet türü","Интернет түрі","Internet type"],
+      "Taxminiy tezlik":["Примерная скорость","Tahmini hız","Шамамен жылдамдық","Estimated speed"],
+      "Ulanish":["Подключение","Bağlantı","Байланыс","Connection"],
+      "Ma’lumot yig‘ilmoqda…":["Сбор данных…","Veriler toplanıyor…","Деректер жиналуда…","Collecting data…"],
+      "O‘yin davomidagi kuzatilgan holatlar":["События, замеченные во время игры","Oyun sırasında gözlemlenen durumlar","Ойын кезінде байқалған жағдайлар","Events observed during the game"],
+      "Hozircha muammo qayd etilmadi.":["Проблем пока не обнаружено.","Şimdilik sorun kaydedilmedi.","Әзірге мәселе тіркелмеді.","No issues detected so far."],
+      "Kartani tashlash usuli":["Способ сброса карты","Kart atma yöntemi","Карта тастау тәсілі","Card play method"],
+      "Sudrab tashlash":["Перетащить","Sürükleyip bırak","Сүйреп тастау","Drag to play"],
+      "Bir marta bosish":["Одно нажатие","Tek dokunuş","Бір рет басу","Single tap"],
+      "Ovoz sozlamalari":["Настройки звука","Ses ayarları","Дыбыс баптаулары","Sound settings"],
+      "Ovoz: yoqilgan":["Звук: включён","Ses: açık","Дыбыс: қосулы","Sound: on"],
+      "Tebranish: yoqilgan":["Вибрация: включена","Titreşim: açık","Діріл: қосулы","Vibration: on"],
+      "Qabul":["Принять","Kabul et","Қабылдау","Accept"],
+      "Rad":["Отклонить","Reddet","Қабылдамау","Decline"],
+      "Bekor qilish":["Отменить","İptal et","Болдырмау","Cancel"],
+      "Taklif":["Пригласить","Davet et","Шақыру","Invite"],
+      "O‘chirish":["Удалить","Kaldır","Өшіру","Remove"],
+      "Kirish":["Войти","Katıl","Кіру","Join"],
+      "Yopish":["Закрыть","Kapat","Жабу","Close"],
+      "Do‘st":["Друг","Arkadaş","Дос","Friend"],
+      "Do'st":["Друг","Arkadaş","Дос","Friend"],
+      "Onlayn":["В сети","Çevrimiçi","Желіде","Online"],
+      "Oflayn":["Не в сети","Çevrimdışı","Желіде емес","Offline"],
+      "Mos o‘yinchi topilmadi.":["Игрок не найден.","Oyuncu bulunamadı.","Ойыншы табылмады.","No matching player found."],
+      "Hozircha so‘rov yo‘q.":["Пока нет запросов.","Henüz istek yok.","Әзірге сұраулар жоқ.","No requests yet."],
+      "Yuborilgan so‘rov yo‘q.":["Нет отправленных запросов.","Gönderilmiş istek yok.","Жіберілген сұраулар жоқ.","No sent requests."],
+      "Hozircha do‘stlar yo‘q.":["Пока нет друзей.","Henüz arkadaş yok.","Әзірге достар жоқ.","No friends yet."],
+      "Taklif yo‘q.":["Нет приглашений.","Davet yok.","Шақыру жоқ.","No invitations."],
+      "Do‘stlar topilmadi. Avval asosiy menyudagi Do‘stlar bo‘limidan do‘st qo‘shing.":["Друзья не найдены. Сначала добавьте друзей в разделе «Друзья» главного меню.","Arkadaş bulunamadı. Önce ana menüdeki Arkadaşlar bölümünden arkadaş ekleyin.","Достар табылмады. Алдымен бас мәзірдегі «Достар» бөлімінен дос қосыңыз.","No friends found. Add friends from the Friends section in the main menu first."],
+      "Ulandi. ID yoki ism orqali do‘st qidiring.":["Подключено. Найдите друга по ID или имени.","Bağlandı. ID veya isimle arkadaş arayın.","Қосылды. ID немесе аты бойынша дос іздеңіз.","Connected. Find a friend by ID or name."],
+      "Ulandi. ID yoki ism orqali do‘st qidiring.":["Подключено. Найдите друга по ID или имени.","Bağlandı. ID veya isimle arkadaş arayın.","Қосылды. ID немесе аты бойынша дос іздеңіз.","Connected. Find a friend by ID or name."],
+      "ID raqami yoki ism kiriting.":["Введите ID или имя.","ID numarası veya isim girin.","ID нөмірін немесе атын енгізіңіз.","Enter a player ID or name."],
+      "Qidirilmoqda…":["Поиск…","Aranıyor…","Ізделуде…","Searching…"],
+      "Bu ID bo‘yicha o‘yinchi topilmadi.":["Игрок с таким ID не найден.","Bu ID ile oyuncu bulunamadı.","Бұл ID бойынша ойыншы табылмады.","No player found with this ID."],
+      "O‘yinchi topilmadi.":["Игрок не найден.","Oyuncu bulunamadı.","Ойыншы табылмады.","Player not found."],
+      "Do‘stlik so‘rovi yuborildi.":["Запрос на добавление в друзья отправлен.","Arkadaşlık isteği gönderildi.","Достық сұрауы жіберілді.","Friend request sent."],
+      "Do‘stlik so‘rovi bekor qilindi.":["Запрос на добавление в друзья отменён.","Arkadaşlık isteği iptal edildi.","Достық сұрауы тоқтатылды.","Friend request cancelled."],
+      "Taklif yuborish uchun avval online xona yarating yoki unga kiring.":["Чтобы отправить приглашение, сначала создайте онлайн-комнату или войдите в неё.","Davet göndermek için önce çevrimiçi oda oluşturun veya odaya katılın.","Шақыру жіберу үшін алдымен онлайн бөлме құрыңыз немесе оған кіріңіз.","Create or join an online room before sending an invitation."],
+      "O‘yinga taklif yuborildi.":["Приглашение в игру отправлено.","Oyun daveti gönderildi.","Ойынға шақыру жіберілді.","Game invitation sent."],
+      "Bu o‘yinchini do‘stlar ro‘yxatidan o‘chirasizmi?":["Удалить этого игрока из списка друзей?","Bu oyuncuyu arkadaş listenizden kaldırmak istiyor musunuz?","Бұл ойыншыны достар тізімінен өшіресіз бе?","Remove this player from your friends list?"],
+      "ID nusxalandi.":["ID скопирован.","ID kopyalandı.","ID көшірілді.","ID copied."],
+      "Profil bezagi saqlandi.":["Оформление профиля сохранено.","Profil süslemesi kaydedildi.","Профиль безендіруі сақталды.","Profile appearance saved."],
+      "Statistika zaxiradan tiklandi.":["Статистика восстановлена из резервной копии.","İstatistikler yedekten geri yüklendi.","Статистика сақтық көшірмеден қалпына келтірілді.","Statistics restored from backup."],
+      "Zaxira fayli noto‘g‘ri yoki buzilgan. Statistikangiz o‘zgartirilmadi.":["Резервный файл неверен или повреждён. Статистика не изменена.","Yedek dosyası geçersiz veya bozuk. İstatistikleriniz değiştirilmedi.","Сақтық көшірме файлы қате немесе бүлінген. Статистика өзгертілмеді.","The backup file is invalid or damaged. Your statistics were not changed."],
+      "Faylni o‘qib bo‘lmadi. Statistikangiz o‘zgartirilmadi.":["Не удалось прочитать файл. Статистика не изменена.","Dosya okunamadı. İstatistikleriniz değiştirilmedi.","Файл оқылмады. Статистика өзгертілмеді.","Could not read the file. Your statistics were not changed."]
+    };
+    function translateExtraText(value) {
+      const raw = String(value == null ? "" : value);
+      const trimmed = raw.trim();
+      const entry = EXTRA_UI_I18N[trimmed];
+      if (!entry) return raw;
+      const translated = entry[({ru:0,tr:1,kk:2,en:3})[curLang]];
+      return translated ? raw.replace(trimmed, translated) : raw;
+    }
+    function applyExtraUiTranslations(root = document.body) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const next = translateExtraText(node.nodeValue);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      });
+      if (root.querySelectorAll) root.querySelectorAll("input[placeholder],textarea[placeholder], [title], [aria-label]").forEach(el => {
+        ["placeholder","title","aria-label"].forEach(attr => {
+          if (el.hasAttribute(attr)) {
+            const next = translateExtraText(el.getAttribute(attr));
+            if (next !== el.getAttribute(attr)) el.setAttribute(attr,next);
+          }
+        });
+      });
+    }
+    let extraUiObserver = null;
+    function initExtraUiTranslations() {
+      applyExtraUiTranslations();
+      if (extraUiObserver || !document.body || !window.MutationObserver) return;
+      extraUiObserver = new MutationObserver(records => {
+        records.forEach(record => {
+          if (record.type === "characterData") {
+            const next = translateExtraText(record.target.nodeValue);
+            if (next !== record.target.nodeValue) record.target.nodeValue = next;
+          } else record.addedNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const next = translateExtraText(node.nodeValue);
+              if (next !== node.nodeValue) node.nodeValue = next;
+            } else if (node.nodeType === Node.ELEMENT_NODE) applyExtraUiTranslations(node);
+          });
+        });
+      });
+      extraUiObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+    }
+
+    initExtraUiTranslations();
     const LANG_KEY = "karta108_lang";
     let curLang = "uz";
     try { const l = localStorage.getItem(LANG_KEY); if (I18N[l]) curLang = l; } catch (e) {}
-    const t = k => (I18N[curLang] && I18N[curLang][k]) || I18N.uz[k] || k;
+    const t = k => (I18N[curLang] && I18N[curLang][k]) || I18N.en[k] || k;
     function applyLang() {
       document.documentElement.lang = curLang;
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -3944,6 +4110,7 @@
       refreshCardPlayModeButtons();
       applyTableAndProfileLabels();
       applyPageLang();
+      applyExtraUiTranslations();
       const uiText={uz:["Karta ol","O'tkaz","KOLODA","O'RTA"],ru:["Взять карту","Пас","КОЛОДА","СТОЛ"],tr:["Kart çek","Pas geç","DESTE","ORTA"],kk:["Карта алу","Өткізу","КОЛОДА","ОРТА"],kaa:["Karta alıw","Ótkiziw","KOLODA","ORTA"],en:["Draw card","Pass","DECK","DISCARD"]}[curLang] || ["Karta ol","O'tkaz","KOLODA","O'RTA"];
       if($("drawBtn"))$("drawBtn").textContent=uiText[0]; if($("passBtn"))$("passBtn").textContent=uiText[1];
       const pileLabels=document.querySelectorAll(".pile-label"); if(pileLabels[0])pileLabels[0].textContent=uiText[2]; if(pileLabels[1])pileLabels[1].textContent=uiText[3];
@@ -6018,7 +6185,7 @@
     function formatGameMessage(message) {
       if (!message || !message.__gameMessage) return String(message == null ? "" : message);
       const lang = GAME_I18N[curLang] || GAME_I18N.uz;
-      const template = lang[message.__gameMessage] || GAME_I18N.uz[message.__gameMessage] || message.__gameMessage;
+      const template = lang[message.__gameMessage] || GAME_I18N.en[message.__gameMessage] || message.__gameMessage;
       return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => {
         const value = message.args && message.args[key];
         if (value && value.__gameMessage) return formatGameMessage(value);
