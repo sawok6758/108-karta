@@ -1145,7 +1145,7 @@
     .emoji-sender { display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-width:0; min-height:22px; padding:2px 4px; box-sizing:border-box; color:#fff; background:rgba(255,255,255,.13); border-radius:7px; font-size:11px; line-height:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
     .emoji-sender .avatar { width:18px!important; height:18px!important; flex:0 0 18px; font-size:9px!important; border-width:1px; }
     .emoji-sender-name { display:block; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:center; }
-    @media (max-width:600px) { .emoji-bubble { width:108px; padding:4px 5px 6px; gap:3px; } .emoji-bubble .sticker-img { width:58px; height:58px; flex-basis:58px; } .emoji-sender { min-height:25px; font-size:12px; line-height:17px; gap:6px; } .emoji-sender .avatar { width:20px!important; height:20px!important; flex-basis:20px; font-size:10px!important; } }
+    @media (max-width:600px) { .emoji-bubble { flex-direction:row; justify-content:center; width:126px; height:66px; padding:3px 5px; gap:4px; border-radius:10px; } .emoji-bubble .sticker-img { width:54px; height:54px; flex:0 0 54px; } .emoji-sender { flex:1 1 0; width:58px; min-width:0; min-height:0; height:56px; padding:2px; flex-direction:column; gap:1px; font-size:9px; line-height:11px; } .emoji-sender .avatar { width:25px!important; height:25px!important; flex:0 0 25px; font-size:10px!important; } .emoji-sender-name { max-width:58px; font-size:9px; line-height:11px; } }
     @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,7px) scale(.65); } 10% { opacity:1; transform:translate(-50%,0) scale(1.03); } 20% { transform:translate(-50%,0) scale(1); } 82% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-10px) scale(.99); } }
 
     /* ===== ONLINE LOBBY ===== */
@@ -3339,7 +3339,7 @@
       /* Bitta o'yinchining yangi stikeri eskisini almashtiradi; umumiy qatlam 4 tadan oshmaydi. */
       layer.querySelectorAll('.emoji-bubble[data-sender-seat="' + idx + '"]').forEach(el => el.remove());
       while (layer.querySelectorAll(".emoji-bubble").length >= 4) layer.firstElementChild && layer.firstElementChild.remove();
-      const width = window.innerWidth <= 600 ? 108 : 92, height = window.innerWidth <= 600 ? 94 : 86;
+      const width = window.innerWidth <= 600 ? 126 : 92, height = window.innerWidth <= 600 ? 66 : 86;
       const left = Math.max(width / 2 + 5, Math.min(window.innerWidth - width / 2 - 5, r.left + Math.min(r.width / 2, 40)));
       let top = idx === 0 ? r.top - height - 4 : r.bottom + 4;
       top = Math.max(6, Math.min(window.innerHeight - height - 6, top));
@@ -5129,7 +5129,7 @@
     /* chat */
     let chatUnread = 0, lastChatT = 0, toastT = null;
     function addChatMsg(m) {
-      if (!m) return;
+      if (!m || m.sticker) return; // O‘yin stikerlari chatga matn/xabarnoma bo‘lib tushmasin.
       const mine = String(m.seat) === String(Online.seat);
       const nm = (Online.names && Online.names[m.seat]) || m.name || "O'yinchi";
       const txt = String(m.text || "").slice(0, 200);
