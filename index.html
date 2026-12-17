@@ -1140,8 +1140,12 @@
     .emoji-item { display:grid; place-items:center; width:46px; height:46px; min-width:46px; min-height:46px; padding:2px; border-radius:12px; border:1px solid rgba(232,194,106,.25); background:rgba(0,0,0,.25); cursor:pointer; touch-action:manipulation; pointer-events:auto; } .sticker-img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; -webkit-user-drag:none; } .emoji-item .sticker-img { width:42px; height:42px; flex:0 0 42px; } .emoji-btn .sticker-img { width:25px; height:25px; }
     .emoji-item:active { transform:scale(.9); }
     #emojiLayer { position:fixed; inset:0; pointer-events:none; z-index:60; }
-    .emoji-bubble { position:fixed; width:82px; height:82px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; transform:translateX(-50%); animation:emojiPop 2.5s ease-out forwards; } .emoji-bubble .sticker-img { width:82px; height:82px; flex:0 0 82px; object-fit:contain; filter:drop-shadow(0 5px 5px rgba(0,0,0,.48)); }
-    @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,8px) scale(.4); } 12% { opacity:1; transform:translate(-50%,0) scale(1.15); } 22% { transform:translate(-50%,0) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-22px) scale(1); } }
+    .emoji-bubble { position:fixed; display:flex; flex-direction:column; align-items:center; gap:1px; width:66px; padding:2px 3px 4px; background:rgba(5,20,17,.78); border:1px solid rgba(232,194,106,.55); border-radius:11px; box-shadow:0 3px 10px rgba(0,0,0,.28); transform:translateX(-50%); pointer-events:none; animation:emojiPop 2.1s ease-out forwards; box-sizing:border-box; }
+    .emoji-bubble .sticker-img { display:block; width:52px; height:52px; flex:0 0 52px; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+    .emoji-sender { display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-width:0; color:#fff4d1; font-size:10px; line-height:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+    .emoji-sender .avatar { width:16px!important; height:16px!important; flex:0 0 16px; font-size:8px!important; border-width:1px; }
+    .emoji-sender-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    @keyframes emojiPop { 0% { opacity:0; transform:translate(-50%,7px) scale(.55); } 12% { opacity:1; transform:translate(-50%,0) scale(1.04); } 22% { transform:translate(-50%,0) scale(1); } 76% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-12px) scale(.98); } }
 
     /* ===== ONLINE LOBBY ===== */
     #onlineBtn { background:rgba(0,0,0,.3); color:#f7d97a; border:1px solid rgba(232,194,106,.6); box-shadow:none; }
@@ -3294,18 +3298,54 @@
       rd.readAsDataURL(file);
     }
 
-    /* Emoji: showEmoji(o'yinchi indeksi, emoji) — online rejimda ham shu ishlatiladi */
+    /* Emoji: stiker yuboruvchisi va ixcham ko'rinish */
     let lastEmojiAt = 0;
     function showEmoji(idx, emoji) {
       const seat = idx === 0 ? document.getElementById("playerNameBox") : document.getElementById("botsRow").children[idx - 1];
-      if (!seat) return;
+      const layer = document.getElementById("emojiLayer");
+      if (!seat || !layer) return;
       const r = seat.getBoundingClientRect();
+      let sender = (state.players && state.players[idx]) || { name: idx === 0 ? myName() : "O'yinchi" };
+      if (Online.active && Online.order && Online.order.length) {
+        const absoluteIndex = (Online.idx + idx) % Online.n;
+        const seatId = String(Online.order[absoluteIndex]);
+        const roomPlayers = toMap(Online.players);
+        sender = roomPlayers[seatId] || sender;
+        sender = Object.assign({}, sender, { name: (Online.names && Online.names[seatId]) || sender.name || "O'yinchi" });
+      }
+      const senderName = String(sender.name || (idx === 0 ? myName() : "O'yinchi"));
+      const stickerMatch = String(emoji).match(/(\d+)/);
+      const stickerNumber = Math.min(36, Math.max(1, Number(stickerMatch && stickerMatch[1]) || 1));
       const b = document.createElement("div");
-      b.className = "emoji-bubble"; const stickerMatch = String(emoji).match(/(\d+)/); const stickerNumber = Math.min(36, Math.max(1, Number(stickerMatch && stickerMatch[1]) || 1)); const stickerImage = document.createElement("img"); stickerImage.className = "sticker-img"; stickerImage.alt = ""; stickerImage.draggable = false; stickerImage.src = `stickers/reaction-${String(stickerNumber).padStart(2,"0")}.png?v=106v`; b.appendChild(stickerImage);
-      b.style.left = (r.left + Math.min(r.width / 2, 40)) + "px";
-      b.style.top = (idx === 0 ? r.top - 56 : r.bottom + 6) + "px";
-      document.getElementById("emojiLayer").appendChild(b);
-      setTimeout(() => b.remove(), 2600);
+      b.className = "emoji-bubble";
+      b.dataset.senderSeat = String(idx);
+      const stickerImage = document.createElement("img");
+      stickerImage.className = "sticker-img";
+      stickerImage.alt = "";
+      stickerImage.draggable = false;
+      stickerImage.src = `stickers/reaction-${String(stickerNumber).padStart(2,"0")}.png?v=106v`;
+      b.appendChild(stickerImage);
+      const senderLine = document.createElement("div");
+      senderLine.className = "emoji-sender";
+      const avatarHolder = document.createElement("span");
+      avatarHolder.innerHTML = avatarHTML({ name: senderName, avatar: sender.avatar || "", avatarFrame: sender.avatarFrame, profileBackground: sender.profileBackground }, 16);
+      senderLine.appendChild(avatarHolder.firstElementChild);
+      const name = document.createElement("span");
+      name.className = "emoji-sender-name";
+      name.textContent = senderName;
+      senderLine.appendChild(name);
+      b.appendChild(senderLine);
+      /* Bitta o'yinchining yangi stikeri eskisini almashtiradi; umumiy qatlam 4 tadan oshmaydi. */
+      layer.querySelectorAll('.emoji-bubble[data-sender-seat="' + idx + '"]').forEach(el => el.remove());
+      while (layer.querySelectorAll(".emoji-bubble").length >= 4) layer.firstElementChild && layer.firstElementChild.remove();
+      const width = 66, height = 80;
+      const left = Math.max(width / 2 + 5, Math.min(window.innerWidth - width / 2 - 5, r.left + Math.min(r.width / 2, 40)));
+      let top = idx === 0 ? r.top - height - 4 : r.bottom + 4;
+      top = Math.max(6, Math.min(window.innerHeight - height - 6, top));
+      b.style.left = left + "px";
+      b.style.top = top + "px";
+      layer.appendChild(b);
+      setTimeout(() => b.remove(), 2200);
     }
     function sendEmoji(idx, emoji) {
       showEmoji(idx, emoji);
